@@ -904,6 +904,9 @@ TROPHY_XP = {"bronze": 2, "silver": 5, "gold": 10, "platinum": 100}
 GUNPLA_STAGE_XP = {"built": 40, "panel": 10, "decals": 10, "topcoat": 15, "section": 5}
 GUNPLA_STAGE_NAME = {"built": "built", "panel": "panel lines", "decals": "decals", "topcoat": "top coat", "section": "decal section"}
 GUNPLA_GRADE_MULT = {"SD": 0.75, "EG": 0.75, "HG": 1, "RG": 1.5, "MG": 2, "PG": 4}
+# Nov 29: video making (Tim's MTG channel). One VIDEO event per posted video, with its link; same link counts once.
+VIDEO_XP = {"pack": 20, "lore": 40}
+VIDEO_NAME = {"pack": "Pack a Day", "lore": "MTG Lore Drop"}
 
 
 def read_builds(url):
@@ -927,6 +930,28 @@ def read_builds(url):
             if stage == "section" and (not part or sum(1 for k in out if k.startswith(kit.lower() + "|section|")) >= 10):
                 continue  # a decal section needs a name; at most 10 sections per kit
             out[f"{kit.lower()}|{stage}" + (f"|{part.lower()}" if stage == "section" else "")] = (kit + (f" / {part}" if stage == "section" else ""), grade, stage)
+    return out
+
+
+def read_videos(url):
+    """VIDEO events in the mailbox calendar -> {link key: (kind, title)}. A video only counts with an http(s) link."""
+    import icalendar
+    import recurring_ical_events
+    cal = icalendar.Calendar.from_ical(get(url))
+    start = datetime.combine(date.fromisoformat(GAME_START), datetime.min.time(), ET)
+    out = {}
+    for ev in recurring_ical_events.of(cal).between(start, datetime.now(ET) + timedelta(days=2)):
+        if not str(ev.get("SUMMARY", "")).strip().upper().startswith("VIDEO"):
+            continue
+        body = str(ev.get("DESCRIPTION", "") or "")
+        try:
+            j = json.loads(body[body.index("{"): body.rindex("}") + 1])
+            kind, link = str(j["kind"]).lower(), str(j["link"]).strip()
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+        if kind in VIDEO_XP and link.lower().startswith(("http://", "https://")):
+            key = link.lower().split("#")[0].rstrip("/")[:300]
+            out.setdefault(key, (kind, str(j.get("title", "")).strip()[:80]))
     return out
 
 
@@ -955,6 +980,19 @@ def hobby_quests(state, url):
     for key in [k for k in hob["builds"] if k not in builds]:
         state["xp"] -= hob["builds"].pop(key)
         notes.append(f"Removed a Gunpla stage ({key.replace('|', ', ')})")
+    try:  # Nov 29: videos posted (XP only); a failure here never stops trophies or Gunpla
+        vids = read_videos(url)
+        hob.setdefault("videos", {})
+        for key, (kind, title) in vids.items():
+            if key not in hob["videos"]:
+                hob["videos"][key] = VIDEO_XP[kind]
+                state["xp"] += VIDEO_XP[kind]
+                notes.append(f"\U0001F3AC +{VIDEO_XP[kind]} XP video: {VIDEO_NAME[kind]}" + (f" \u2014 {title}" if title else ""))
+        for key in [k for k in hob["videos"] if k not in vids]:
+            state["xp"] -= hob["videos"].pop(key)
+            notes.append("Removed a video quest")
+    except Exception as ex:
+        print(f"Game: video quests failed ({type(ex).__name__}: {str(ex)[:120]})")
     return notes[:7] + ([f"...and {len(notes) - 7} more"] if len(notes) > 7 else [])
 
 
