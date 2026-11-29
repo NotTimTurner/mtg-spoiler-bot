@@ -34,7 +34,7 @@ DRY_RUN = os.environ.get("DRY_RUN") == "1"
 UA = "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)"
 
 # ---- goals (Lose It goals, Oct 30 2026) ----
-GOALS = {"protein": 140, "sat_fat": 15, "carbs": 180, "sugar": 60, "fiber": 30, "chol": 200, "water": 100, "steps": 10000}
+GOALS = {"protein": 140, "sat_fat": 15, "fat": 51, "carbs": 180, "sugar": 60, "fiber": 30, "chol": 200, "water": 100, "steps": 10000}
 
 # ---- workout plan: 3 lifts after work (Mon/Wed/Fri); pedal only to catch up on steps ----
 LIFT_DAYS = {0: "A", 2: "B", 4: "C"}  # weekday -> workout
@@ -96,6 +96,7 @@ def hits(s):
         "sat_fat": None if g("sat_fat") is None else g("sat_fat") < GOALS["sat_fat"],
         "carbs": None if g("carbs") is None else g("carbs") < GOALS["carbs"], "sugar": None if g("sugar") is None else g("sugar") < GOALS["sugar"],
         "fiber": None if g("fiber") is None else g("fiber") >= GOALS["fiber"],
+        "fat": None if g("fat") is None else g("fat") < GOALS["fat"],  # Nov 29: total fat < 51 g (25% of 1,834), XP only
         "chol": None if g("chol") is None else g("chol") < GOALS["chol"],
         "water": None if g("water") is None else g("water") >= GOALS["water"],
         "steps": None if g("steps") is None else g("steps") >= GOALS["steps"],
@@ -109,7 +110,7 @@ def score(day, s):
     h = hits(s)
     xp, lines = 10, ["+10 logged"]
     table = [("cal", 20, "calories ≤ budget"), ("protein", 25, "protein 140 g+"), ("sat_fat", 20, "sat fat < 15 g"),
-             ("carbs", 10, "carbs < 180 g"), ("fiber", 10, "fiber 30 g+"),
+             ("carbs", 10, "carbs < 180 g"), ("fiber", 10, "fiber 30 g+"), ("fat", 10, "fat < 51 g"),
              ("water", 10, "water 100 oz+"), ("steps", 15, "10k steps"), ("pedal", 10, "pedal session"), ("pills", 5, "all 4 pills")]
     for k, pts, label in table:
         if h[k]:
@@ -557,6 +558,7 @@ def day_post(day, s, xp, h, lines):
     parts = [mark("cal", "calories", f"{s.get('cal')}/{s.get('budget')}"),
              mark("protein", "protein", s.get("protein"), " g"), mark("sat_fat", "sat fat", s.get("sat_fat"), " g"),
              mark("carbs", "carbs", s.get("carbs"), " g"), mark("fiber", "fiber", s.get("fiber"), " g"),
+             mark("fat", "fat", s.get("fat"), " g"),
              mark("water", "water", s.get("water"), " oz"),
              mark("steps", "steps", f"{s.get('steps'):,}" if s.get("steps") is not None else None),
              ("✅ workout " + WORKOUTS.get(s["workout"], (s["workout"],))[0]) if s.get("workout") else
@@ -1221,7 +1223,7 @@ def main():
     }
     try:  # Nov 24: streaks and Strength/Agility totals for the Day page (display only)
         state["board"]["streaks"] = {k: streak(state, hk, today) for k, hk in (
-            ("log", "logged"), ("cal", "cal"), ("protein", "protein"), ("sat_fat", "sat_fat"), ("carbs", "carbs"), ("fiber", "fiber"), ("steps", "steps"))}
+            ("log", "logged"), ("cal", "cal"), ("protein", "protein"), ("sat_fat", "sat_fat"), ("carbs", "carbs"), ("fiber", "fiber"), ("fat", "fat"), ("steps", "steps"))}
         num = lambda x: x if isinstance(x, (int, float)) and not isinstance(x, bool) else 0
         tot, d0 = {"str": [0, 0], "agi": [0, 0]}, date.fromisoformat(GAME_START)
         for i in range((today - d0).days + 1):  # [through yesterday, through today]
