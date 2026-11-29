@@ -11,6 +11,7 @@ Env vars:
   GAMING_NEWS_WEBHOOK_URL   webhook in #gaming-news
   GUNPLA_NEWS_WEBHOOK_URL   webhook in #gunpla-news
   MTG_NEWS_WEBHOOK_URL      webhook in #mtg-news
+  DEALS_DISCORD_WEBHOOK_URL webhook in #deals (forum) for the Slickdeals searches below
   DRY_RUN=1                 print instead of posting
 """
 import html
@@ -18,6 +19,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -32,6 +34,21 @@ FEEDS = [
     # dormant until the MTG_NEWS_WEBHOOK_URL secret exists (MonitoRSS still posts MTG Rocks until then)
     ("MTG Rocks", "https://mtgrocks.com/feed/", "MTG_NEWS_WEBHOOK_URL", 0x8E24AA),
 ]
+
+# Slickdeals searches posted into their own #deals forum thread (Tim, Nov 28 2026).
+# MonitoRSS (3-feed free tier) already covers "magic the gathering booster" and
+# "magic the gathering" into the "Slickdeals: MTG Sealed" thread; these add more.
+SLICKDEALS = "https://slickdeals.net/newsearch.php?q={}&searcharea=deals&searchin=first&rss=1"
+DEAL_THREAD = {
+    "key": "thread:slickdeals_extra",         # shared seen list, so a deal found by 2 searches posts once
+    "name": "Slickdeals: Secret Lair, Collector & Commander",
+    "file": Path(__file__).with_name("slickdeals_thread.txt"),
+    "tags": ["1572361864002666497", "1572361916251377806"],   # Sealed, Secret Lair (same IDs as deals_bot.py)
+    "title_re": re.compile(r"magic|\bmtg\b|secret lair|commander deck|collector booster", re.I),
+}
+for _q in ("secret lair", "collector booster", "commander deck", "mtg"):
+    FEEDS.append((f"Slickdeals: {_q}", SLICKDEALS.format(_q.replace(" ", "+")),
+                  "DEALS_DISCORD_WEBHOOK_URL", 0x1E88E5, DEAL_THREAD))
 STATE_FILE = Path(__file__).with_name("rss_seen.json")
 MAX_PER_FEED = 3          # per run, so a busy feed can't flood the channel
 MAX_AGE = timedelta(days=3)
@@ -114,7 +131,28 @@ def fetch(url):
     return urllib.request.urlopen(req, timeout=30).read()
 
 
-def post(webhook, name, color, item):
+def thread_post(webhook, payload, thread):
+    """Post into the feed's forum thread; start the thread (and save its id) if it's missing."""
+    tid = thread["file"].read_text().strip() if thread["file"].exists() else ""
+    if tid:
+        try:
+            send(webhook + "?wait=true&thread_id=" + tid, payload)
+            return
+        except urllib.error.HTTPError as ex:
+            print(f"RSS: thread {tid} unusable ({ex.code}); starting a new one")
+    msg = send(webhook + "?wait=true", {**payload, "thread_name": thread["name"], "applied_tags": thread["tags"]})
+    thread["file"].write_text(msg["channel_id"] + "\n")
+    print(f"RSS: started thread {thread['name']!r}")
+
+
+def send(url, payload):
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": UA})
+    raw = urllib.request.urlopen(req, timeout=30).read()
+    return json.loads(raw) if raw else {}
+
+
+def post(webhook, name, color, item, thread=None):
     embed = {
         "title": html.unescape(item["title"])[:256],
         "url": item["link"] or None,
@@ -127,12 +165,13 @@ def post(webhook, name, color, item):
     if item["image"]:
         embed["image"] = {"url": item["image"]}
     if DRY_RUN:
-        print("WOULD POST:", name, "|", embed["title"], "|", item["link"])
+        print("WOULD POST:", name, "|", embed["title"], "|", item["link"], "| thread:" if thread else "", thread["name"] if thread else "")
         return
     payload = {"username": name[:80], "embeds": [embed], "allowed_mentions": {"parse": []}}
-    req = urllib.request.Request(webhook, data=json.dumps(payload).encode(),
-                                 headers={"Content-Type": "application/json", "User-Agent": UA})
-    urllib.request.urlopen(req, timeout=30).read()
+    if thread:
+        thread_post(webhook, payload, thread)
+    else:
+        send(webhook, payload)
     time.sleep(2)
 
 
@@ -140,7 +179,8 @@ def main():
     state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
     now = datetime.now(timezone.utc)
     total = 0
-    for name, url, env, color in FEEDS:
+    for name, url, env, color, *rest in FEEDS:
+        thread = rest[0] if rest else None
         webhook = os.environ.get(env, "")
         if not webhook and not DRY_RUN:
             print(f"RSS: {name}: {env} not set; skipping")
@@ -153,7 +193,11 @@ def main():
         first_run = name not in state
         seen = state.get(name, [])
         seen_set = set(seen)
-        new = [i for i in items if i["id"] not in seen_set]
+        if thread:   # keep Magic deals only, and skip deals another search already posted
+            items = [i for i in items if thread["title_re"].search(i["title"])]
+            group = state.setdefault(thread["key"], [])
+            group_set = set(group)
+        new = [i for i in items if i["id"] not in seen_set and not (thread and i["link"] in group_set)]
         fresh = [i for i in new if not i["date"] or now - i["date"] <= MAX_AGE]
         fresh.sort(key=lambda i: i["date"] or now)  # oldest first, so channel reads in order
         to_post = fresh[-1:] if first_run else fresh[:MAX_PER_FEED]
@@ -162,8 +206,10 @@ def main():
         posted_ids = set()
         for item in to_post:
             try:
-                post(webhook, name, color, item)
+                post(webhook, name, color, item, thread)
                 posted_ids.add(item["id"]); total += 1
+                if thread:
+                    group.append(item["link"]); group_set.add(item["link"])
             except Exception as ex:
                 print(f"RSS: {name}: post error: {ex}")
                 break
@@ -172,6 +218,10 @@ def main():
             if i["id"] in posted_ids or first_run or i not in fresh:
                 seen.append(i["id"])
         state[name] = seen[-KEEP:]
+        if thread:
+            if first_run:   # links seen on a first run count as already posted for the other searches too
+                group.extend(i["link"] for i in new if i["link"] not in group_set)
+            state[thread["key"]] = group[-KEEP:]
     if not DRY_RUN:
         STATE_FILE.write_text(json.dumps(state, indent=1) + "\n")
     print(f"RSS: {total} article(s) posted")
