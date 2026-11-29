@@ -27,6 +27,7 @@ MAX_POSTS = 10           # per run
 RUN_HOURS_UTC = {12, 23}  # ~7-8 AM and ~6-7 PM ET; only first 15 min of the hour
 SEEN_FILE = "mtgcompare_seen.json"
 THREAD_FILE = "deals_thread.txt"
+DEFAULT_THREAD = "1572958267640913930"  # "Sealed & Secret Lair Finds" (same fallback as deals_bot.py; deals_thread.txt only exists after a thread is re-created)
 UA = "NotTimTurner-mtg-spoiler-bot (+https://github.com/NotTimTurner/mtg-spoiler-bot)"
 
 LINK_RE = re.compile(r'<a\b[^>]*href="(?:https://mtgcompare\.app)?(/us/p/[^"#?]+)"[^>]*>(.*?)</a>', re.S | re.I)
@@ -96,7 +97,7 @@ def main():
     if not webhook and not dry:
         print("MTGCompare: no DEALS_DISCORD_WEBHOOK_URL, skipping")
         return
-    thread_id = open(THREAD_FILE).read().strip() if os.path.exists(THREAD_FILE) else ""
+    thread_id = (open(THREAD_FILE).read().strip() if os.path.exists(THREAD_FILE) else "") or DEFAULT_THREAD
     if not thread_id and not dry:
         print("MTGCompare: no deals_thread.txt yet, skipping")
         return
