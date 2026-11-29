@@ -94,16 +94,36 @@
     "logged": true
    },
    "sig": "{\"budget\": 1834, \"cal\": 2014, \"carbs\": 144.8, \"fiber\": 22.6, \"pills\": 4, \"protein\": 122.3, \"sat_fat\": 33.5, \"steps\": 9901}"
+  },
+  "2026-11-28": {
+   "xp": 60,
+   "hits": {
+    "cal": false,
+    "protein": true,
+    "sat_fat": false,
+    "carbs": false,
+    "sugar": null,
+    "fiber": false,
+    "chol": null,
+    "water": null,
+    "steps": true,
+    "lift": false,
+    "pedal": null,
+    "pills": false,
+    "logged": true
+   },
+   "sig": "{\"activity\": true, \"budget\": 1834, \"cal\": 2853, \"carbs\": 324.3, \"fiber\": 25.4, \"pills\": 3, \"protein\": 160, \"sat_fat\": 61.8, \"steps\": 15478}"
   }
  },
- "xp": 462,
+ "xp": 522,
  "posted": [
   "2026-11-19",
   "2026-11-23",
   "2026-11-24",
   "2026-11-25",
   "2026-11-26",
-  "2026-11-27"
+  "2026-11-27",
+  "2026-11-28"
  ],
  "plans": [
   "2026-11-21",
@@ -116,11 +136,11 @@
  "boardId": "1573737384003244195",
  "boardDay": "2026-11-21",
  "todayLine": {
-  "date": "2026-11-28",
-  "level": "HG \u00b7 462 XP",
-  "yesterday": 35,
+  "date": "2026-11-29",
+  "level": "HG \u00b7 522 XP",
+  "yesterday": 60,
   "workout": "Rest day (walk; pedal if under 10k)",
-  "money": "$21 balance",
+  "money": "$27 balance",
   "boss": "\ud83d\udc09 Sat Fat Dragon 1/5"
  },
  "guideId": "1573752484277780714",
@@ -155,6 +175,11 @@
    "amount": 1,
    "date": "2026-11-27",
    "note": "missions"
+  },
+  "day:2026-11-28": {
+   "amount": 6,
+   "date": "2026-11-28",
+   "note": "missions"
   }
  },
  "practice": {},
@@ -184,41 +209,37 @@
   "2026-11-28|8",
   "2026-11-28|9"
  ],
- "boardHour": "2026-11-28 23",
+ "boardHour": "2026-11-29 00",
  "fitbit": {
   "ok": true,
-  "checked": "2026-11-28T23:45-05:00",
-  "today_steps": 15478
+  "checked": "2026-11-29T00:00-05:00",
+  "today_steps": null
  },
  "board": {
-  "date": "2026-11-28",
-  "asOf": "Sat 11:45 PM",
+  "date": "2026-11-29",
+  "asOf": "Sun 12:00 AM",
   "testWeek": false,
   "practiceWeek": 0,
-  "balance": 21,
-  "week": 11,
-  "yesterday": 1,
+  "balance": 27,
+  "week": 17,
+  "yesterday": 6,
   "busted": false,
   "owed": 0,
   "due": "",
   "level": "HG",
-  "xp": 462,
+  "xp": 522,
   "next": "RG",
-  "toNext": 438,
+  "toNext": 378,
   "levelSpan": 600,
   "nextReward": 15,
   "boss": "\ud83d\udc09 Sat Fat Dragon 1/5",
-  "steps": 15478,
-  "stepsAt": "23:45",
+  "steps": null,
+  "stepsAt": "00:00",
   "stepTarget": 10000,
-  "fitWalk": true,
+  "fitWalk": false,
   "fitLift": false,
   "pedalMin": 0,
   "history": [
-   {
-    "d": "2026-10-31",
-    "amt": null
-   },
    {
     "d": "2026-11-01",
     "amt": null
@@ -326,6 +347,10 @@
    {
     "d": "2026-11-27",
     "amt": 1
+   },
+   {
+    "d": "2026-11-28",
+    "amt": 6
    }
   ],
   "weights": [
@@ -347,13 +372,13 @@
    }
   ],
   "streaks": {
-   "log": 5,
+   "log": 6,
    "cal": 0,
-   "protein": 0,
+   "protein": 1,
    "sat_fat": 0,
-   "carbs": 1,
+   "carbs": 0,
    "fiber": 0,
-   "steps": 0
+   "steps": 1
   },
   "stats": {
    "str": [
@@ -361,11 +386,11 @@
     0
    ],
    "agi": [
-    1,
+    4,
     4
    ],
    "vit": [
-    0,
+    1,
     1
    ]
   },
@@ -432,13 +457,7 @@
      478,
      "23:19"
     ]
-   ],
-   "d": "2026-11-28",
-   "min": 478,
-   "asleep": "23:19",
-   "long": true,
-   "bed": null,
-   "xp": 10
+   ]
   },
   "recovery": {
    "rhr": 71.0,
@@ -450,16 +469,10 @@
   },
   "games": [
    {
-    "d": "2026-11-28",
+    "d": "2026-11-30",
     "t": "19:30",
-    "label": "Flyers vs NYI",
+    "label": "Flyers at TOR",
     "tv": "NBC Sports Phil"
-   },
-   {
-    "d": "2026-11-28",
-    "t": "20:30",
-    "label": "Sixers at HOU",
-    "tv": "NBA TV"
    }
   ]
  },
