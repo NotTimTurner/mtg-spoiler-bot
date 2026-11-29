@@ -318,21 +318,111 @@ def read_fitbit(since, today):
         print(f"Nutrition test failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:300])
     except Exception as ex:
         print(f"Nutrition test failed: {type(ex).__name__}: {str(ex)[:200]}")
-    try:  # TEST ONLY (Nov 22): can the bot read Fitbit sleep? Read and print, nothing else
-        sf = urllib.parse.quote(f'sleep.interval.civil_end_time >= "{(today - timedelta(days=3)).isoformat()}"')
-        sl = health_api(tok, f"dataTypes/sleep/dataPoints?filter={sf}").get("dataPoints", [])
-        for p in sl:
-            z = p.get("sleep", {})
-            print("Sleep test: " + json.dumps({"interval": z.get("interval"), "type": z.get("type"), "metadata": z.get("metadata"), "summary": {a: b for a, b in z.get("summary", {}).items() if a != "stagesSummary"}, "keys": sorted(z)}, sort_keys=True)[:900])
-        if not sl:
-            print("Sleep test: no data")
+    try:  # Nov 28: sleep for Sleep XP and Vitality; a failure never breaks the run
+        for k, v in read_sleep(tok, today).items():
+            fit.setdefault(k, {})["sleep"] = v
+        print(f"Game: sleep ok, {sum('sleep' in v for v in fit.values())} nights")
     except urllib.error.HTTPError as ex:
-        print(f"Sleep test failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:300])
+        print(f"Game: sleep read failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:200])
     except Exception as ex:
-        print(f"Sleep test failed: {type(ex).__name__}: {str(ex)[:200]}")
+        print(f"Game: sleep read failed: {type(ex).__name__}: {str(ex)[:200]}")
     print(f"Game: Fitbit {start}..{today}: {sum('steps' in v for v in fit.values())} step days, "
           f"{sum('weight' in v for v in fit.values())} weigh-ins, {sum(len(v.get('exercises', [])) for v in fit.values())} workouts")
     return fit
+
+
+# ---------- Sleep XP (Nov 28; XP only, counts toward the level like hobby XP) ----------
+SLEEP_START = "2026-11-28"   # first scored night = the one that ends (wake-up) on this date
+SLEEP_MIN = 420              # 7 hours asleep
+SLEEP_XP, BED_XP, SLEEP_WEEK_XP = 10, 5, 15
+BED_BY = (23, 30)            # asleep by 11:30 PM on work nights (Sun-Thu nights = wake-up Mon-Fri)
+SLEEP_WEEK_NIGHTS = 5        # 7+ hour nights needed in a Mon-Sun game week (by wake-up day)
+
+
+def read_sleep(tok, today):
+    """{wake-up date: {"min": minutes asleep, "asleep": "HH:MM", "on": date fell asleep}} for the last 10 nights, main sleep only."""
+    flt = urllib.parse.quote(f'sleep.interval.civil_end_time >= "{(today - timedelta(days=10)).isoformat()}"')
+    out, token = {}, ""
+    for _ in range(5):
+        res = health_api(tok, f"dataTypes/sleep/dataPoints?filter={flt}" + (f"&pageToken={token}" if token else ""))
+        for p in res.get("dataPoints", []):
+            z = p.get("sleep", {})
+            iv, sm = z.get("interval", {}), z.get("summary", {})
+            try:
+                st = datetime.fromisoformat(iv["startTime"].replace("Z", "+00:00")).astimezone(ET)
+                en = datetime.fromisoformat(iv["endTime"].replace("Z", "+00:00")).astimezone(ET)
+                mins = int(float(sm.get("minutesAsleep", 0)))
+                st += timedelta(minutes=int(float(sm.get("minutesToFallAsleep", 0) or 0)))
+            except (KeyError, ValueError, TypeError):
+                continue
+            main = (z.get("metadata") or {}).get("mainSleep")
+            k = en.date().isoformat()
+            cur = out.get(k)
+            if cur and (cur["main"] and not main or (bool(cur["main"]) == bool(main) and cur["min"] >= mins)):
+                continue
+            out[k] = {"min": mins, "asleep": st.strftime("%H:%M"), "on": st.date().isoformat(), "main": bool(main)}
+        token = res.get("nextPageToken") or ""
+        if not token:
+            break
+    return {k: {a: b for a, b in v.items() if a != "main"} for k, v in out.items()}
+
+
+def sleep_hits(wake, n):
+    """(7+ hours?, asleep on time? or None when it isn't a work night) for the night ending on `wake`."""
+    w = date.fromisoformat(wake)
+    long_ok = n.get("min", 0) >= SLEEP_MIN
+    if w.weekday() > 4:  # Fri and Sat nights aren't work nights
+        return long_ok, None
+    hh, mm = map(int, n.get("asleep", "99:99").split(":"))
+    return long_ok, n.get("on") == (w - timedelta(days=1)).isoformat() and (hh, mm) <= BED_BY
+
+
+def sleep_quests(state, fit, today):
+    """Keep sleep XP matching the nights on record (re-scores a night if Fitbit changes it). Returns lines to post."""
+    sl = state.setdefault("sleep", {})
+    nights, weeks = sl.setdefault("nights", {}), sl.setdefault("weeks", {})
+    notes = []
+    for k, v in sorted(fit.items()):
+        n = v.get("sleep")
+        if not n or k < SLEEP_START or k > today.isoformat():
+            continue
+        long_ok, bed = sleep_hits(k, n)
+        xp = SLEEP_XP * long_ok + BED_XP * bool(bed)
+        old = nights.get(k)
+        nights[k] = dict(n, xp=xp)
+        state["xp"] += xp - (old["xp"] if old else 0)
+        if not old and xp:
+            notes.append(f"😴 +{xp} XP sleep: {n['min'] // 60}h{n['min'] % 60:02d} asleep"
+                         + (f", asleep {n['asleep']}" if bed else ""))
+    for k in [k for k in nights if k < (today - timedelta(days=60)).isoformat()]:
+        nights.pop(k)
+    for mon in sorted({week_start(date.fromisoformat(k)).isoformat() for k in nights}):
+        wk = [(date.fromisoformat(mon) + timedelta(days=i)).isoformat() for i in range(7)]
+        got = sum(nights[d]["min"] >= SLEEP_MIN for d in wk if d in nights)
+        xp = SLEEP_WEEK_XP if got >= SLEEP_WEEK_NIGHTS else 0
+        if xp != weeks.get(mon, 0):
+            state["xp"] += xp - weeks.get(mon, 0)
+            weeks[mon] = xp
+            if xp:
+                notes.append(f"😴 +{xp} XP: 7+ hours on {got} nights this week")
+    return notes
+
+
+def sleep_board(state, today):
+    """Last night's sleep and the counts for the Day page."""
+    nights = state.get("sleep", {}).get("nights", {})
+    t = today.isoformat()
+    last = nights.get(t)
+    mon = week_start(today)
+    wk = [(mon + timedelta(days=i)).isoformat() for i in range(7)]
+    out = {"n7": sum(nights[d]["min"] >= SLEEP_MIN for d in [(today - timedelta(days=i)).isoformat() for i in range(7)] if d in nights),
+           "week": sum(nights[d]["min"] >= SLEEP_MIN for d in wk if d in nights), "weekNeed": SLEEP_WEEK_NIGHTS,
+           "weekBonus": bool(state.get("sleep", {}).get("weeks", {}).get(mon.isoformat())), "goalMin": SLEEP_MIN,
+           "bedBy": "%02d:%02d" % BED_BY}
+    if last:
+        long_ok, bed = sleep_hits(t, last)
+        out.update({"d": t, "min": last["min"], "asleep": last["asleep"], "long": long_ok, "bed": bed, "xp": last.get("xp", 0)})
+    return out
 
 
 def fit_lift(f):
@@ -901,6 +991,10 @@ def main():
             notes += hobby_quests(state, url)
     except Exception as ex:
         print(f"Game: hobby quests failed ({type(ex).__name__}: {str(ex)[:120]})")
+    try:  # Nov 28: Sleep XP (XP only); never allowed to break the game
+        notes += sleep_quests(state, fit, today)
+    except Exception as ex:
+        print(f"Game: sleep XP failed ({type(ex).__name__}: {str(ex)[:120]})")
     print(f"Game: {len(stats)} STATS days, {len(changed)} new/changed, {state['xp']} XP, "
           f"balance {usd(balance(state))}, owed ${owed(state):g}, {len(msgs)} money events")
 
@@ -1022,6 +1116,28 @@ def main():
                     tot["agi"][j] += agi
                     tot["str"][j] += lift
         state["board"]["stats"] = tot
+    except Exception as ex:
+        print(f"Game: board extras failed ({type(ex).__name__}: {str(ex)[:120]})")
+    try:  # Nov 28: last night's sleep + Vitality (+1 for 7+ h, +1 asleep on time on a work night, +3 for the 5-of-7 week)
+        state["board"]["sleep"] = sleep_board(state, today)
+        vit = [0, 0]
+        for k, n in state.get("sleep", {}).get("nights", {}).items():
+            if k > today.isoformat():
+                continue
+            long_ok, bed = sleep_hits(k, n)
+            for j in (0, 1):
+                if j == 1 or k < today.isoformat():
+                    vit[j] += int(long_ok) + int(bool(bed))
+        nights = state.get("sleep", {}).get("nights", {})
+        for mon, xp in state.get("sleep", {}).get("weeks", {}).items():
+            if xp:
+                wk = [(date.fromisoformat(mon) + timedelta(days=i)).isoformat() for i in range(7)]
+                vit[1] += 3
+                vit[0] += 3 * (sum(nights[d]["min"] >= SLEEP_MIN for d in wk if d in nights and d < today.isoformat()) >= SLEEP_WEEK_NIGHTS)
+        state["board"].setdefault("stats", {})["vit"] = vit
+    except Exception as ex:
+        print(f"Game: sleep board failed ({type(ex).__name__}: {str(ex)[:120]})")
+    try:
         if not os.environ.get("GAME_TEST_STATS") or os.environ.get("GAME_TEST_SPORTS"):
             days2 = (today.isoformat(), (today + timedelta(days=1)).isoformat())
             state["board"]["games"] = [g for g in philly_games(state, now) if g["d"] in days2]
