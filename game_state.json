@@ -96,7 +96,7 @@
    "sig": "{\"budget\": 1834, \"cal\": 2014, \"carbs\": 144.8, \"fiber\": 22.6, \"pills\": 4, \"protein\": 122.3, \"sat_fat\": 33.5, \"steps\": 9901}"
   }
  },
- "xp": 452,
+ "xp": 462,
  "posted": [
   "2026-11-19",
   "2026-11-23",
@@ -117,7 +117,7 @@
  "boardDay": "2026-11-21",
  "todayLine": {
   "date": "2026-11-28",
-  "level": "HG \u00b7 452 XP",
+  "level": "HG \u00b7 462 XP",
   "yesterday": 35,
   "workout": "Rest day (walk; pedal if under 10k)",
   "money": "$21 balance",
@@ -186,12 +186,12 @@
  "boardHour": "2026-11-28 20",
  "fitbit": {
   "ok": true,
-  "checked": "2026-11-28T20:00-05:00",
+  "checked": "2026-11-28T20:02-05:00",
   "today_steps": 15284
  },
  "board": {
   "date": "2026-11-28",
-  "asOf": "Sat 8:00 PM",
+  "asOf": "Sat 8:02 PM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 21,
@@ -201,14 +201,14 @@
   "owed": 0,
   "due": "",
   "level": "HG",
-  "xp": 452,
+  "xp": 462,
   "next": "RG",
-  "toNext": 448,
+  "toNext": 438,
   "levelSpan": 600,
   "nextReward": 15,
   "boss": "\ud83d\udc09 Sat Fat Dragon 1/5",
   "steps": 15284,
-  "stepsAt": "20:00",
+  "stepsAt": "20:02",
   "stepTarget": 10000,
   "fitWalk": true,
   "fitLift": false,
@@ -362,7 +362,25 @@
    "agi": [
     1,
     4
+   ],
+   "vit": [
+    0,
+    1
    ]
+  },
+  "sleep": {
+   "n7": 1,
+   "week": 1,
+   "weekNeed": 5,
+   "weekBonus": false,
+   "goalMin": 420,
+   "bedBy": "23:30",
+   "d": "2026-11-28",
+   "min": 478,
+   "asleep": "23:19",
+   "long": true,
+   "bed": null,
+   "xp": 10
   },
   "games": [
    {
@@ -471,5 +489,16 @@
     "tv": "NBC Sports Phil"
    }
   ]
+ },
+ "sleep": {
+  "nights": {
+   "2026-11-28": {
+    "min": 478,
+    "asleep": "23:19",
+    "on": "2026-11-27",
+    "xp": 10
+   }
+  },
+  "weeks": {}
  }
 }
