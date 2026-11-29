@@ -38,14 +38,15 @@ GOALS = {"protein": 140, "sat_fat": 15, "carbs": 180, "sugar": 60, "fiber": 30, 
 
 # ---- workout plan: 3 lifts after work (Mon/Wed/Fri); pedal only to catch up on steps ----
 LIFT_DAYS = {0: "A", 2: "B", 4: "C"}  # weekday -> workout
-WORKOUTS = {
-    "A": ("Push (bench day)", ["Bench press 4×6–8", "DB lateral raise 3×12", "DB flyes 3×12",
-                               "DB lying triceps extension 3×12", "Plank 3×30 s"]),
-    "B": ("Legs", ["DB goblet squat 4×10", "Barbell Romanian deadlift 3×8", "DB reverse lunge 3×10/leg",
-                   "DB calf raise 3×15", "Dead bug 3×10/side"]),
-    "C": ("Pull", ["Barbell bent-over row 4×8", "One-arm DB row 3×10/side", "Barbell deadlift 3×5 (moderate)",
-                   "DB rear-delt fly 3×12", "DB curl 3×12"]),
+WORKOUTS = {  # Nov 28: 3-day full-body split (full sets; until FULL_SETS_FROM it's 2 sets of 12, lighter)
+    "A": ("Full body A", ["DB goblet squat 4×8–10", "Bench press 4×6–8", "One-arm DB row 3×10/side",
+                          "DB Romanian deadlift 3×10", "Farmer carry 3×40 steps", "Dead bug 3×10/side"]),
+    "B": ("Full body B", ["Barbell Romanian deadlift 4×8", "Incline DB press 3×10", "DB pullover 3×12",
+                          "DB reverse lunge 3×10/leg", "DB lateral raise 3×12", "Side plank 3×30 s/side"]),
+    "C": ("Full body C", ["Barbell deadlift 3×5", "DB split squat 3×8/leg", "Barbell bent-over row 4×8",
+                          "Push-ups 3×as many as good form allows", "Suitcase carry 3×30 steps/side", "Plank 3×30–45 s"]),
 }
+FULL_SETS_FROM = "2026-12-28"  # first month: 2 sets of 12 with lighter weight (carries 2×40 / 2×30 steps, planks 2×30 s)
 PEDAL_GOAL = 10  # minutes for the pedal XP bonus
 STEP_TARGET = 10000  # Tim's daily step target; short of it at 5 PM -> pedal to catch up
 PEDAL_STEPS_PER_MIN = 100  # rough steps Fitbit credits per pedal minute (tune if it reads differently)
@@ -318,6 +319,15 @@ def read_fitbit(since, today):
         print(f"Nutrition test failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:300])
     except Exception as ex:
         print(f"Nutrition test failed: {type(ex).__name__}: {str(ex)[:200]}")
+    try:  # Nov 28: resting heart rate + HRV for the Day page's recovery line (display only; counts go in the public log, never values)
+        rec = read_recovery(tok, today)
+        for k, v in rec.items():
+            fit.setdefault(k, {}).update(v)
+        print(f"Game: recovery ok, RHR {sum('rhr' in v for v in rec.values())} days, HRV {sum('hrv' in v for v in rec.values())} days")
+    except urllib.error.HTTPError as ex:
+        print(f"Game: recovery read failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:200])
+    except Exception as ex:
+        print(f"Game: recovery read failed: {type(ex).__name__}: {str(ex)[:200]}")
     try:  # Nov 28: sleep for Sleep XP and Vitality; a failure never breaks the run
         for k, v in read_sleep(tok, today).items():
             fit.setdefault(k, {})["sleep"] = v
@@ -367,6 +377,103 @@ def read_sleep(tok, today):
     return {k: {a: b for a, b in v.items() if a != "main"} for k, v in out.items()}
 
 
+def bedtime_line(state, today):
+    wake = today + timedelta(days=1)
+    if wake.weekday() == 0:
+        return "A new sleep week starts tonight: 5 nights of 7+ hours by Sunday is +15 XP."
+    nights = state.get("sleep", {}).get("nights", {})
+    mon = week_start(wake)
+    got = sum(nights[d]["min"] >= SLEEP_MIN for d in [(mon + timedelta(days=i)).isoformat() for i in range(7)] if d in nights)
+    return f"This week so far: {got} of {SLEEP_WEEK_NIGHTS} nights at 7+ hours" + (" (+15 XP earned ✓)." if got >= SLEEP_WEEK_NIGHTS else ".")
+
+
+def _civil_date(o):
+    """First {year, month, day} found in a data point (the API's civil date), as an ISO string."""
+    if isinstance(o, dict):
+        if all(isinstance(o.get(k), int) for k in ("year", "month", "day")):
+            return date(o["year"], o["month"], o["day"]).isoformat()
+        for k in sorted(o, key=lambda k: k != "date"):
+            if k != "metadata":
+                r = _civil_date(o[k])
+                if r:
+                    return r
+    elif isinstance(o, list):
+        for x in o:
+            r = _civil_date(x)
+            if r:
+                return r
+    return None
+
+
+def _number(o, want):
+    """First numeric value whose key matches `want` (field names in the daily vitals aren't documented, so match loosely)."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == "metadata":
+                continue
+            if want(k.lower()) and not isinstance(v, (dict, list, bool)):
+                try:
+                    return float(v)
+                except (TypeError, ValueError):
+                    pass
+            r = _number(v, want) if isinstance(v, (dict, list)) else None
+            if r is not None:
+                return r
+    elif isinstance(o, list):
+        for x in o:
+            r = _number(x, want)
+            if r is not None:
+                return r
+    return None
+
+
+def read_recovery(tok, today):
+    """{date: {"rhr": bpm, "hrv": ms}} for about the last 3 weeks (Google Health daily vitals; list only, no rollup)."""
+    out = {}
+    since = (today - timedelta(days=21)).isoformat()
+    for kind, field, key, want in (("daily-resting-heart-rate", "daily_resting_heart_rate", "rhr", lambda k: "beatsperminute" in k or k in ("bpm", "restingheartrate", "value")),
+                                   ("daily-heart-rate-variability", "daily_heart_rate_variability", "hrv", lambda k: "rmssd" in k or ("variability" in k and "millisecond" in k) or k in ("hrv", "hrvms"))):
+        try:
+            try:
+                res = health_api(tok, f"dataTypes/{kind}/dataPoints?filter=" + urllib.parse.quote(f'{field}.date >= "{since}"'))
+            except urllib.error.HTTPError as ex:
+                if ex.code != 400:
+                    raise
+                res = health_api(tok, f"dataTypes/{kind}/dataPoints?pageSize=60")  # filter syntax not accepted: read the latest page instead
+        except urllib.error.HTTPError as ex:  # one vital failing never hides the other
+            print(f"Game: recovery {key} read failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:160])
+            continue
+        except Exception as ex:
+            print(f"Game: recovery {key} read failed: {type(ex).__name__}: {str(ex)[:160]}")
+            continue
+        for p in res.get("dataPoints", []):
+            d, v = _civil_date(p), _number(p, want)
+            if d and v and d >= since and d <= today.isoformat():
+                out.setdefault(d, {})[key] = round(v, 1)
+        if res.get("dataPoints") and not any(key in v for v in out.values()):
+            paths = lambda o, pre="": [q for k, v in o.items() for q in ([pre + k] if not isinstance(v, dict) else paths(v, pre + k + "."))] if isinstance(o, dict) else []
+            print(f"Game: recovery {key}: {len(res['dataPoints'])} points but no value found; fields: " + ",".join(paths(res["dataPoints"][0]))[:300])
+    return out
+
+
+def recovery_board(state, fit, today):
+    """Latest resting HR / HRV and the average of the 14 readings before it (display only)."""
+    log = state.setdefault("recovery", {})
+    for k, v in fit.items():
+        if "rhr" in v or "hrv" in v:
+            log[k] = {a: v[a] for a in ("rhr", "hrv") if a in v}
+    for k in [k for k in log if k < (today - timedelta(days=30)).isoformat()]:
+        log.pop(k)
+    out = {}
+    for key in ("rhr", "hrv"):
+        days = sorted(k for k, v in log.items() if key in v and k <= today.isoformat())
+        if not days:
+            continue
+        prev = [log[k][key] for k in days[-15:-1]]
+        out.update({key: log[days[-1]][key], key + "D": days[-1], key + "Avg": round(sum(prev) / len(prev), 1) if len(prev) >= 3 else None})
+    return out
+
+
 def sleep_hits(wake, n):
     """(7+ hours?, asleep on time? or None when it isn't a work night) for the night ending on `wake`."""
     w = date.fromisoformat(wake)
@@ -396,6 +503,12 @@ def sleep_quests(state, fit, today):
                          + (f", asleep {n['asleep']}" if bed else ""))
     for k in [k for k in nights if k < (today - timedelta(days=60)).isoformat()]:
         nights.pop(k)
+    hist = sl.setdefault("hist", {})  # every night Fitbit has (display only, also before SLEEP_START), for the caffeine chart
+    for k, v in fit.items():
+        if v.get("sleep") and k <= today.isoformat():
+            hist[k] = [v["sleep"]["min"], v["sleep"]["asleep"]]
+    for k in [k for k in hist if k < (today - timedelta(days=30)).isoformat()]:
+        hist.pop(k)
     for mon in sorted({week_start(date.fromisoformat(k)).isoformat() for k in nights}):
         wk = [(date.fromisoformat(mon) + timedelta(days=i)).isoformat() for i in range(7)]
         got = sum(nights[d]["min"] >= SLEEP_MIN for d in wk if d in nights)
@@ -419,6 +532,8 @@ def sleep_board(state, today):
            "week": sum(nights[d]["min"] >= SLEEP_MIN for d in wk if d in nights), "weekNeed": SLEEP_WEEK_NIGHTS,
            "weekBonus": bool(state.get("sleep", {}).get("weeks", {}).get(mon.isoformat())), "goalMin": SLEEP_MIN,
            "bedBy": "%02d:%02d" % BED_BY}
+    hist = state.get("sleep", {}).get("hist", {})
+    out["hist"] = [[d] + hist[d] for d in sorted(hist)[-14:]]
     if last:
         long_ok, bed = sleep_hits(t, last)
         out.update({"d": t, "min": last["min"], "asleep": last["asleep"], "long": long_ok, "bed": bed, "xp": last.get("xp", 0)})
@@ -455,6 +570,10 @@ def day_post(day, s, xp, h, lines):
 def guide_payload():
     days = {"A": "Monday", "B": "Wednesday", "C": "Friday"}
     embeds = []
+    if datetime.now(ET).date().isoformat() < FULL_SETS_FROM:
+        embeds.append({"title": "First month: 2 sets of 12, lighter", "color": 0xF57C00, "description":
+                       "Until Mon Dec 28 do **2 sets of 12** of every move with about 25% less weight, finishing each set with 2–3 reps left "
+                       "(carries 2×40 / 2×30 steps, planks 2×30 s, push-ups 2×12 on your knees or the bench if needed). The full sets below start Dec 28."})
     for key, (title, moves) in WORKOUTS.items():
         lines = []
         for m in moves:
@@ -510,15 +629,16 @@ FORFEIT_AFTER = 3            # this many busted weeks in a row cancels the next 
 # reminders: (weekdays, "HH:MM" ET, text). Tim works from home 9-5 M-F, lunch hour at noon.
 REMINDERS = [
     ((0, 1, 2, 3, 4), "12:00", "🍽️ Lunch hour: log breakfast + lunch in Lose It, aim for 40 g protein, take a 10-min walk."),
-    ((0,), "17:00", "🏋️ Work's done. **Lift A: Push** when Daisy's home (~5:30). +$3 / −$3"),
+    ((0,), "17:00", "🏋️ Work's done. **Lift A: Full body** when Daisy's home (~5:30). +$3 / −$3"),
     ((1,), "17:00", "🚶 Work's done. Daisy's home ~7:30: take a walk for steps."),
-    ((2,), "17:00", "🏋️ Work's done. **Lift B: Legs** tonight (+$3 / −$3), and **cook extra** so Daisy has Thursday lunch (+$1 / −$1)."),
+    ((2,), "17:00", "🏋️ Work's done. **Lift B: Full body** tonight (+$3 / −$3), and **cook extra** so Daisy has Thursday lunch (+$1 / −$1)."),
     ((3,), "17:00", "🚶 Work's done. Daisy's home ~6:30: take a walk for steps."),
-    ((4,), "17:00", "🏋️ Work's done. **Lift C: Pull** (Daisy's home from ~4). +$3 / −$3"),
+    ((4,), "17:00", "🏋️ Work's done. **Lift C: Full body** (Daisy's home from ~4). +$3 / −$3"),
     ((5,), "09:00", "🌳 Fun day: long walk or an activity with Daisy (+$3), then lunch or dinner out. Log it in Lose It."),
     ((6,), "10:00", "🥡 Meal prep day: Mon/Tue lunches for you and Daisy. +$3 / −$3"),
     ((5, 6), "17:00", ""),  # weekend: just the 5 PM step check
     ((0, 1, 2, 3, 4, 5, 6), "21:00", "📝 Log the rest of today in Lose It before bed (logging is +$1, and no log costs every food mission)."),
+    ((6, 0, 1, 2, 3), "22:45", "😴 45 minutes to lights out: asleep by 11:30 PM is +5 XP, and 7+ hours is +10."),  # Nov 28: work nights (Sun-Thu)
 ]
 
 
@@ -1031,6 +1151,8 @@ def main():
                 msg = text
                 if hhmm == "17:00":  # 5 PM step check decides tonight's pedal time
                     msg = (text + "\n" if text else "") + pedal_line(fit.get(today.isoformat(), {}).get("steps") if fit else None)
+                if hhmm == "22:45":  # bedtime nudge: this sleep week's count (tonight's night counts toward tomorrow's week)
+                    msg += "\n" + bedtime_line(state, today)
                 post({"content": "📟 " + msg})
                 sent.append(key)
         state["reminded"] = sent[-60:]
@@ -1137,6 +1259,10 @@ def main():
         state["board"].setdefault("stats", {})["vit"] = vit
     except Exception as ex:
         print(f"Game: sleep board failed ({type(ex).__name__}: {str(ex)[:120]})")
+    try:  # Nov 28: recovery line (display only)
+        state["board"]["recovery"] = recovery_board(state, fit, today)
+    except Exception as ex:
+        print(f"Game: recovery board failed ({type(ex).__name__}: {str(ex)[:120]})")
     try:
         if not os.environ.get("GAME_TEST_STATS") or os.environ.get("GAME_TEST_SPORTS"):
             days2 = (today.isoformat(), (today + timedelta(days=1)).isoformat())
