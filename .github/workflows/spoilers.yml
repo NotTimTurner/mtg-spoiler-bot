@@ -57,6 +57,7 @@ jobs:
           GAMING_NEWS_WEBHOOK_URL: ${{ secrets.GAMING_NEWS_WEBHOOK_URL }}
           GUNPLA_NEWS_WEBHOOK_URL: ${{ secrets.GUNPLA_NEWS_WEBHOOK_URL }}
           MTG_NEWS_WEBHOOK_URL: ${{ secrets.MTG_NEWS_WEBHOOK_URL }}
+          DEALS_DISCORD_WEBHOOK_URL: ${{ secrets.DEALS_DISCORD_WEBHOOK_URL }}
         run: python3 rss_bot.py
 
       - name: Game (XP, scoreboard, meal plan)
@@ -130,7 +131,7 @@ jobs:
           git config user.name "spoiler-bot"
           git config user.email "spoiler-bot@users.noreply.github.com"
           git add seen.json
-          for f in posted_deals.json deals_thread.txt arena_seen.json arena_thread.txt pogo_seen.json free_games_seen.json trophies_state.json rss_seen.json mtgcompare_seen.json hub_state.json game_state.json; do
+          for f in posted_deals.json deals_thread.txt arena_seen.json arena_thread.txt pogo_seen.json free_games_seen.json trophies_state.json rss_seen.json slickdeals_thread.txt mtgcompare_seen.json hub_state.json game_state.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           git diff --cached --quiet || (git commit -m "Update seen cards" && git push)
