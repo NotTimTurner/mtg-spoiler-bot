@@ -96,7 +96,7 @@
    "sig": "{\"budget\": 1834, \"cal\": 2014, \"carbs\": 144.8, \"fiber\": 22.6, \"pills\": 4, \"protein\": 122.3, \"sat_fat\": 33.5, \"steps\": 9901}"
   },
   "2026-11-28": {
-   "xp": 60,
+   "xp": 65,
    "hits": {
     "cal": false,
     "protein": true,
@@ -109,13 +109,13 @@
     "steps": true,
     "lift": false,
     "pedal": null,
-    "pills": false,
+    "pills": true,
     "logged": true
    },
-   "sig": "{\"activity\": true, \"budget\": 1834, \"cal\": 2853, \"carbs\": 324.3, \"fiber\": 25.4, \"pills\": 3, \"protein\": 160, \"sat_fat\": 61.8, \"steps\": 15478}"
+   "sig": "{\"activity\": true, \"budget\": 1834, \"cal\": 2853, \"carbs\": 324.3, \"fiber\": 25.4, \"pills\": 4, \"protein\": 160, \"sat_fat\": 61.8, \"steps\": 15478}"
   }
  },
- "xp": 522,
+ "xp": 527,
  "posted": [
   "2026-11-19",
   "2026-11-23",
@@ -137,8 +137,8 @@
  "boardDay": "2026-11-21",
  "todayLine": {
   "date": "2026-11-29",
-  "level": "HG \u00b7 522 XP",
-  "yesterday": 60,
+  "level": "HG \u00b7 527 XP",
+  "yesterday": 65,
   "workout": "Rest day (walk; pedal if under 10k)",
   "money": "$27 balance",
   "boss": "\ud83d\udc09 Sat Fat Dragon 1/5"
@@ -212,12 +212,12 @@
  "boardHour": "2026-11-29 07",
  "fitbit": {
   "ok": true,
-  "checked": "2026-11-29T07:15-05:00",
+  "checked": "2026-11-29T07:30-05:00",
   "today_steps": 55
  },
  "board": {
   "date": "2026-11-29",
-  "asOf": "Sun 7:15 AM",
+  "asOf": "Sun 7:30 AM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 27,
@@ -227,14 +227,14 @@
   "owed": 0,
   "due": "",
   "level": "HG",
-  "xp": 522,
+  "xp": 527,
   "next": "RG",
-  "toNext": 378,
+  "toNext": 373,
   "levelSpan": 600,
   "nextReward": 15,
   "boss": "\ud83d\udc09 Sat Fat Dragon 1/5",
   "steps": 55,
-  "stepsAt": "07:15",
+  "stepsAt": "07:30",
   "stepTarget": 10000,
   "fitWalk": false,
   "fitLift": false,
