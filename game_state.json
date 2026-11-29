@@ -214,12 +214,12 @@
  "boardHour": "2026-11-29 12",
  "fitbit": {
   "ok": true,
-  "checked": "2026-11-29T12:15-05:00",
-  "today_steps": 10174
+  "checked": "2026-11-29T12:30-05:00",
+  "today_steps": 10756
  },
  "board": {
   "date": "2026-11-29",
-  "asOf": "Sun 12:15 PM",
+  "asOf": "Sun 12:30 PM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 27,
@@ -235,8 +235,8 @@
   "levelSpan": 600,
   "nextReward": 15,
   "boss": "\ud83d\udc09 Sat Fat Dragon 1/5",
-  "steps": 10174,
-  "stepsAt": "12:15",
+  "steps": 10756,
+  "stepsAt": "12:30",
   "stepTarget": 10000,
   "fitWalk": true,
   "fitLift": false,
@@ -520,7 +520,8 @@
    "Grand Theft Auto VI|bronze|2026-11-26T18:02:00Z": 2,
    "Grand Theft Auto VI|bronze|2026-11-26T19:10:17Z": 2
   },
-  "builds": {}
+  "builds": {},
+  "videos": {}
  },
  "lastBoss": "sat_fat",
  "bossLog": [
