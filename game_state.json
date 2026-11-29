@@ -212,12 +212,12 @@
  "boardHour": "2026-11-29 05",
  "fitbit": {
   "ok": true,
-  "checked": "2026-11-29T05:15-05:00",
+  "checked": "2026-11-29T05:30-05:00",
   "today_steps": 46
  },
  "board": {
   "date": "2026-11-29",
-  "asOf": "Sun 5:15 AM",
+  "asOf": "Sun 5:30 AM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 27,
@@ -234,7 +234,7 @@
   "nextReward": 15,
   "boss": "\ud83d\udc09 Sat Fat Dragon 1/5",
   "steps": 46,
-  "stepsAt": "05:15",
+  "stepsAt": "05:30",
   "stepTarget": 10000,
   "fitWalk": false,
   "fitLift": false,
@@ -517,20 +517,8 @@
   }
  ],
  "sports": {
-  "at": "2026-11-28T23:30-05:00",
+  "at": "2026-11-29T05:30-05:00",
   "games": [
-   {
-    "d": "2026-11-28",
-    "t": "19:30",
-    "label": "Flyers vs NYI",
-    "tv": "NBC Sports Phil"
-   },
-   {
-    "d": "2026-11-28",
-    "t": "20:30",
-    "label": "Sixers at HOU",
-    "tv": "NBA TV"
-   },
    {
     "d": "2026-11-30",
     "t": "19:30",
@@ -566,6 +554,12 @@
     "t": "20:00",
     "label": "Flyers at MIN",
     "tv": "NBC Sports Phil"
+   },
+   {
+    "d": "2026-12-06",
+    "t": "16:05",
+    "label": "Eagles at ARI",
+    "tv": "Fox"
    }
   ]
  },
