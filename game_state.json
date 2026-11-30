@@ -132,7 +132,7 @@
     "pills": false,
     "logged": true
    },
-   "sig": "{\"budget\": 1834, \"cal\": 1942, \"carbs\": 228.8, \"fat\": 104.5, \"fiber\": 23, \"meal_prep\": true, \"pills\": 3, \"protein\": 124, \"sat_fat\": 38.5, \"steps\": 12238}"
+   "sig": "{\"budget\": 1834, \"cal\": 1942, \"carbs\": 228.8, \"fat\": 104.5, \"fiber\": 23, \"meal_prep\": true, \"pills\": 3, \"protein\": 124, \"sat_fat\": 38.5, \"steps\": 12244}"
   }
  },
  "xp": 586,
@@ -248,12 +248,12 @@
  "boardHour": "2026-11-30 00",
  "fitbit": {
   "ok": true,
-  "checked": "2026-11-30T00:00-05:00",
-  "today_steps": null
+  "checked": "2026-11-30T00:15-05:00",
+  "today_steps": 0
  },
  "board": {
   "date": "2026-11-30",
-  "asOf": "Mon 12:00 AM",
+  "asOf": "Mon 12:15 AM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 32,
@@ -269,12 +269,12 @@
   "levelSpan": 600,
   "nextReward": 15,
   "boss": "\ud83c\udf3f Fiber Hydra 0/5",
-  "steps": null,
-  "stepsAt": "00:00",
+  "steps": 0,
+  "stepsAt": "00:15",
   "stepTarget": 10000,
   "fitWalk": false,
   "fitLift": false,
-  "pedalMin": 0,
+  "pedalMin": 60,
   "history": [
    {
     "d": "2026-11-02",
