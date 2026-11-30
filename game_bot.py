@@ -79,8 +79,10 @@ def video(exercise):
 
 # ---- XP table ----
 LEVELS = [(0, "SD"), (300, "HG"), (900, "RG"), (2000, "MG"), (4000, "PG"), (7000, "PG Unleashed")]
+FAT_SWAP = "2026-11-30"  # Tim, Nov 30: total fat < 51 g replaces sat fat as the $1 mission, perfect-day goal and boss; sat fat becomes 10 XP only
 BOSSES = {  # key: (name, emoji, stat checker, hits needed per week)
     "sat_fat": ("Sat Fat Dragon", "🐉", "sat fat under 15 g", 5),
+    "fat": ("Grease Golem", "🧈", "fat under 51 g", 5),
     "sugar": ("Sugar Slime", "🟢", "sugar under 60 g", 5), "carbs": ("Carb Kraken", "🦑", "carbs under 180 g", 5), "fiber": ("Fiber Hydra", "🌿", "fiber 30 g+", 5),
     "protein": ("Protein Golem", "🗿", "protein 140 g+", 5),
     "lift": ("Iron Titan", "🏋️", "all 3 lift days done", 3),
@@ -96,7 +98,7 @@ def hits(s):
         "sat_fat": None if g("sat_fat") is None else g("sat_fat") < GOALS["sat_fat"],
         "carbs": None if g("carbs") is None else g("carbs") < GOALS["carbs"], "sugar": None if g("sugar") is None else g("sugar") < GOALS["sugar"],
         "fiber": None if g("fiber") is None else g("fiber") >= GOALS["fiber"],
-        "fat": None if g("fat") is None else g("fat") < GOALS["fat"],  # Nov 29: total fat < 51 g (25% of 1,834), XP only
+        "fat": None if g("fat") is None else g("fat") < GOALS["fat"],  # total fat < 51 g (25% of 1,834); the $1 mission from FAT_SWAP
         "chol": None if g("chol") is None else g("chol") < GOALS["chol"],
         "water": None if g("water") is None else g("water") >= GOALS["water"],
         "steps": None if g("steps") is None else g("steps") >= GOALS["steps"],
@@ -109,8 +111,11 @@ def hits(s):
 def score(day, s):
     h = hits(s)
     xp, lines = 10, ["+10 logged"]
-    table = [("cal", 20, "calories ≤ budget"), ("protein", 25, "protein 140 g+"), ("sat_fat", 20, "sat fat < 15 g"),
-             ("carbs", 10, "carbs < 180 g"), ("fiber", 10, "fiber 30 g+"), ("fat", 10, "fat < 51 g"),
+    swap = day.isoformat() >= FAT_SWAP
+    table = [("cal", 20, "calories ≤ budget"), ("protein", 25, "protein 140 g+"),
+             ("fat", 20, "fat < 51 g") if swap else ("sat_fat", 20, "sat fat < 15 g"),
+             ("carbs", 10, "carbs < 180 g"), ("fiber", 10, "fiber 30 g+"),
+             ("sat_fat", 10, "sat fat < 15 g") if swap else ("fat", 10, "fat < 51 g"),
              ("water", 10, "water 100 oz+"), ("steps", 15, "10k steps"), ("pedal", 10, "pedal session"), ("pills", 5, "all 4 pills")]
     for k, pts, label in table:
         if h[k]:
@@ -124,7 +129,7 @@ def score(day, s):
     if s.get("workout"):
         pts = 40 if day.weekday() in LIFT_DAYS else 20
         xp += pts; lines.append(f"+{pts} workout" + ("" if day.weekday() in LIFT_DAYS else " (bonus day)"))
-    if all(h[k] for k in ("cal", "protein", "sat_fat", "carbs")):
+    if all(h[k] for k in ("cal", "protein", "fat" if swap else "sat_fat", "carbs")):
         xp += 25; lines.append("+25 PERFECT DAY")
     return xp, h, lines
 
@@ -151,10 +156,11 @@ def week_start(d):
 def pick_boss(state, monday):
     """This week's boss = the goal with the worst hit rate last week (rotates if tied)."""
     prev = [d for d in state["days"] if week_start(date.fromisoformat(d)) == monday - timedelta(days=7)]
+    swap = monday.isoformat() >= FAT_SWAP
     if not prev:
-        return "sat_fat"
+        return "fat" if swap else "sat_fat"
     rates = {}
-    for k in [b for b in BOSSES if b != "sugar"]:  # sugar retired Nov 22 (carbs + fiber now)
+    for k in [b for b in BOSSES if b != "sugar" and b != ("sat_fat" if swap else "fat")]:  # sugar retired Nov 22; sat fat boss -> fat boss from FAT_SWAP
         vals = [state["days"][d]["hits"].get(k) for d in prev]
         vals = [v for v in vals if v is not None]
         rates[k] = (sum(vals) / len(vals)) if vals else 1.0
@@ -556,9 +562,9 @@ def day_post(day, s, xp, h, lines):
             return None
         return f"{'✅' if h[k] else '❌'} {label} {val}{unit}"
     parts = [mark("cal", "calories", f"{s.get('cal')}/{s.get('budget')}"),
-             mark("protein", "protein", s.get("protein"), " g"), mark("sat_fat", "sat fat", s.get("sat_fat"), " g"),
+             mark("protein", "protein", s.get("protein"), " g"), mark("fat", "fat", s.get("fat"), " g"),
              mark("carbs", "carbs", s.get("carbs"), " g"), mark("fiber", "fiber", s.get("fiber"), " g"),
-             mark("fat", "fat", s.get("fat"), " g"),
+             mark("sat_fat", "sat fat", s.get("sat_fat"), " g"),
              mark("water", "water", s.get("water"), " oz"),
              mark("steps", "steps", f"{s.get('steps'):,}" if s.get("steps") is not None else None),
              ("✅ workout " + WORKOUTS.get(s["workout"], (s["workout"],))[0]) if s.get("workout") else
@@ -661,6 +667,13 @@ def is_busted_on(state, d):
     return False
 
 
+def daily_for(day):
+    """DAILY for that day: from FAT_SWAP the sat fat mission is total fat < 51 g."""
+    if day.isoformat() < FAT_SWAP:
+        return DAILY
+    return [("fat", "fat < 51 g", 1, 1) if k == "sat_fat" else (k, l, p, m) for k, l, p, m in DAILY]
+
+
 def day_missions(day, s, doubled=False, f=None):
     """[(label, ok, amount)] for one finished day. s=None means nothing logged (every food mission missed).
     f = that day's Fitbit data (steps and workouts are checked against it when present)."""
@@ -672,7 +685,7 @@ def day_missions(day, s, doubled=False, f=None):
 
     def m(label, ok, pay, miss):
         out.append((label, ok, pay if ok else (-miss * mult if day.isoformat() >= PENALTY_START else 0)))
-    for key, label, pay, miss in DAILY:
+    for key, label, pay, miss in daily_for(day):
         if key == "steps":
             m(label + (" ⌚" if f and "steps" in f else ""), (steps or 0) >= GOALS["steps"], pay, miss)
         else:
@@ -855,7 +868,7 @@ def board(state, today):
                f"{date.fromisoformat(b['due']).day}\nNo Magic spending · penalties doubled\n" + top)
     mult = (BUST_MULT if busted_now(state) else 1) if today.isoformat() >= PENALTY_START else 0
     todays = []
-    for _, label, pay, miss in DAILY:
+    for _, label, pay, miss in daily_for(today):
         todays.append(f"⬜ {label} `+${pay}/−${miss * mult}`")
     wd = today.weekday()
     if wd in LIFT_DAYS:
