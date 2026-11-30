@@ -1,5 +1,5 @@
 {
- "lastCheck": "2026-11-30T00:00:50.854Z",
+ "lastCheck": "2026-11-30T01:00:56.264Z",
  "authWarned": false,
  "lastRecap": "2026-11-29",
  "week": [
@@ -112,14 +112,19 @@
    "game": "Grand Theft Auto VI",
    "type": "bronze",
    "at": "2026-11-29T23:53:29Z"
+  },
+  {
+   "game": "Grand Theft Auto VI",
+   "type": "bronze",
+   "at": "2026-11-30T00:01:36Z"
   }
  ],
  "lastTrophy": {
   "game": "Grand Theft Auto VI",
-  "name": "This Was No Boat Accident",
+  "name": "Personal Best",
   "type": "bronze",
-  "at": "2026-11-29T23:53:29Z"
+  "at": "2026-11-30T00:01:36Z"
  },
  "nowPlayingId": "1572735736891969698",
- "nowPlayingSig": "NPWR21085_00|7|10|2026-11-29T23:53:29Z"
+ "nowPlayingSig": "NPWR21085_00|8|11|2026-11-30T00:01:36Z"
 }
