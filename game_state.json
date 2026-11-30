@@ -115,7 +115,7 @@
    "sig": "{\"activity\": true, \"budget\": 1834, \"cal\": 2853, \"carbs\": 324.3, \"fiber\": 25.4, \"pills\": 4, \"protein\": 160, \"sat_fat\": 61.8, \"steps\": 15478}"
   }
  },
- "xp": 529,
+ "xp": 531,
  "posted": [
   "2026-11-19",
   "2026-11-23",
@@ -138,7 +138,7 @@
  "boardDay": "2026-11-21",
  "todayLine": {
   "date": "2026-11-29",
-  "level": "HG \u00b7 529 XP",
+  "level": "HG \u00b7 531 XP",
   "yesterday": 65,
   "workout": "Rest day (walk; pedal if under 10k)",
   "money": "$27 balance",
@@ -215,12 +215,12 @@
  "boardHour": "2026-11-29 20",
  "fitbit": {
   "ok": true,
-  "checked": "2026-11-29T20:00-05:00",
+  "checked": "2026-11-29T20:15-05:00",
   "today_steps": 12085
  },
  "board": {
   "date": "2026-11-29",
-  "asOf": "Sun 8:00 PM",
+  "asOf": "Sun 8:15 PM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 27,
@@ -230,14 +230,14 @@
   "owed": 0,
   "due": "",
   "level": "HG",
-  "xp": 529,
+  "xp": 531,
   "next": "RG",
-  "toNext": 371,
+  "toNext": 369,
   "levelSpan": 600,
   "nextReward": 15,
   "boss": "\ud83d\udc09 Sat Fat Dragon 1/5",
   "steps": 12085,
-  "stepsAt": "20:00",
+  "stepsAt": "20:15",
   "stepTarget": 10000,
   "fitWalk": true,
   "fitLift": false,
@@ -520,7 +520,8 @@
    "Grand Theft Auto VI|bronze|2026-11-25T22:07:19Z": 2,
    "Grand Theft Auto VI|bronze|2026-11-26T18:02:00Z": 2,
    "Grand Theft Auto VI|bronze|2026-11-26T19:10:17Z": 2,
-   "Grand Theft Auto VI|bronze|2026-11-29T23:53:29Z": 2
+   "Grand Theft Auto VI|bronze|2026-11-29T23:53:29Z": 2,
+   "Grand Theft Auto VI|bronze|2026-11-30T00:01:36Z": 2
   },
   "builds": {},
   "videos": {}
