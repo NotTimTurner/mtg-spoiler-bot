@@ -247,15 +247,15 @@
   "2026-11-30|0",
   "2026-11-30|1"
  ],
- "boardHour": "2026-11-30 17",
+ "boardHour": "2026-11-30 18",
  "fitbit": {
   "ok": true,
-  "checked": "2026-11-30T17:45-05:00",
-  "today_steps": 4454
+  "checked": "2026-11-30T18:00-05:00",
+  "today_steps": 4812
  },
  "board": {
   "date": "2026-11-30",
-  "asOf": "Mon 5:45 PM",
+  "asOf": "Mon 6:00 PM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 32,
@@ -271,12 +271,12 @@
   "levelSpan": 600,
   "nextReward": 15,
   "boss": "\ud83c\udf3f Fiber Hydra 0/5",
-  "steps": 4454,
-  "stepsAt": "17:45",
+  "steps": 4812,
+  "stepsAt": "18:00",
   "stepTarget": 10000,
   "fitWalk": false,
   "fitLift": false,
-  "pedalMin": 60,
+  "pedalMin": 55,
   "history": [
    {
     "d": "2026-11-02",
