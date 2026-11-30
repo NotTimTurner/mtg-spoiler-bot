@@ -214,15 +214,15 @@
   "2026-11-29|9",
   "2026-11-29|10"
  ],
- "boardHour": "2026-11-29 22",
+ "boardHour": "2026-11-29 23",
  "fitbit": {
   "ok": true,
-  "checked": "2026-11-29T22:46-05:00",
+  "checked": "2026-11-29T23:00-05:00",
   "today_steps": 12238
  },
  "board": {
   "date": "2026-11-29",
-  "asOf": "Sun 10:46 PM",
+  "asOf": "Sun 11:00 PM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 27,
@@ -239,7 +239,7 @@
   "nextReward": 15,
   "boss": "\ud83d\udc09 Sat Fat Dragon 1/5",
   "steps": 12238,
-  "stepsAt": "22:46",
+  "stepsAt": "23:00",
   "stepTarget": 10000,
   "fitWalk": true,
   "fitLift": false,
