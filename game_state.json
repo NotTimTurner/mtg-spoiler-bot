@@ -135,7 +135,7 @@
    "sig": "{\"budget\": 1834, \"cal\": 1942, \"carbs\": 228.8, \"fat\": 104.5, \"fiber\": 23, \"meal_prep\": true, \"pills\": 3, \"protein\": 124, \"sat_fat\": 38.5, \"steps\": 12244}"
   }
  },
- "xp": 586,
+ "xp": 596,
  "posted": [
   "2026-11-19",
   "2026-11-23",
@@ -159,7 +159,7 @@
  "boardDay": "2026-11-21",
  "todayLine": {
   "date": "2026-11-30",
-  "level": "HG \u00b7 586 XP",
+  "level": "HG \u00b7 596 XP",
   "yesterday": 55,
   "workout": "Full body A: DB goblet squat 4\u00d78\u201310 \u00b7 Bench press 4\u00d76\u20138 \u00b7 One-arm DB row 3\u00d710/side \u00b7 DB Romanian deadlift 3\u00d710 \u00b7 Farmer carry 3\u00d740 steps \u00b7 Dead bug 3\u00d710/side",
   "money": "$32 balance",
@@ -245,15 +245,15 @@
   "2026-11-29|9",
   "2026-11-29|10"
  ],
- "boardHour": "2026-11-30 07",
+ "boardHour": "2026-11-30 08",
  "fitbit": {
   "ok": true,
-  "checked": "2026-11-30T07:45-05:00",
-  "today_steps": 9
+  "checked": "2026-11-30T08:00-05:00",
+  "today_steps": 208
  },
  "board": {
   "date": "2026-11-30",
-  "asOf": "Mon 7:45 AM",
+  "asOf": "Mon 8:00 AM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 32,
@@ -263,14 +263,14 @@
   "owed": 0,
   "due": "",
   "level": "HG",
-  "xp": 586,
+  "xp": 596,
   "next": "RG",
-  "toNext": 314,
+  "toNext": 304,
   "levelSpan": 600,
   "nextReward": 15,
   "boss": "\ud83c\udf3f Fiber Hydra 0/5",
-  "steps": 9,
-  "stepsAt": "07:45",
+  "steps": 208,
+  "stepsAt": "08:00",
   "stepTarget": 10000,
   "fitWalk": false,
   "fitLift": false,
@@ -428,12 +428,12 @@
    ],
    "vit": [
     1,
-    1
+    2
    ]
   },
   "sleep": {
-   "n7": 1,
-   "week": 0,
+   "n7": 2,
+   "week": 1,
    "weekNeed": 5,
    "weekBonus": false,
    "goalMin": 420,
@@ -498,16 +498,27 @@
      "2026-11-29",
      338,
      "01:18"
+    ],
+    [
+     "2026-11-30",
+     433,
+     "23:58"
     ]
-   ]
+   ],
+   "d": "2026-11-30",
+   "min": 433,
+   "asleep": "23:58",
+   "long": true,
+   "bed": false,
+   "xp": 10
   },
   "recovery": {
-   "rhr": 72.0,
-   "rhrD": "2026-11-29",
-   "rhrAvg": 70.6,
-   "hrv": 61.3,
-   "hrvD": "2026-11-29",
-   "hrvAvg": 63.1
+   "rhr": 70.0,
+   "rhrD": "2026-11-30",
+   "rhrAvg": 70.7,
+   "hrv": 76.9,
+   "hrvD": "2026-11-30",
+   "hrvAvg": 62.4
   },
   "games": [
    {
@@ -632,6 +643,12 @@
     "asleep": "01:18",
     "on": "2026-11-29",
     "xp": 0
+   },
+   "2026-11-30": {
+    "min": 433,
+    "asleep": "23:58",
+    "on": "2026-11-29",
+    "xp": 10
    }
   },
   "weeks": {},
@@ -683,6 +700,10 @@
    "2026-11-29": [
     338,
     "01:18"
+   ],
+   "2026-11-30": [
+    433,
+    "23:58"
    ]
   }
  },
@@ -776,6 +797,10 @@
   "2026-11-29": {
    "rhr": 72.0,
    "hrv": 61.3
+  },
+  "2026-11-30": {
+   "rhr": 70.0,
+   "hrv": 76.9
   }
  },
  "bustStreak": 0
