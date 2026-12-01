@@ -16,17 +16,14 @@ Env vars:
   DRY_RUN=1                  print instead of posting
 """
 import json
-import os
 import re
 import time
-import urllib.error
-import urllib.request
-from pathlib import Path
 
-from heartbeat import beat
+from botkit import (DISCORD_UA, HERE, beat, chunks, dry_run, env, get_text, load_json, log, post_in_thread,
+                    post_webhook, save_json)
 
 FOLDER_ID = "1azCWzaJgKqTp4Rpv1qm0dGC3Z30_OozB"  # "Discord deal queue" in Tim's Drive
-STATE_FILE = Path(__file__).with_name("posted_deals.json")
+STATE_FILE = HERE / "posted_deals.json"
 FILES_TO_CHECK = 10   # newest N files in the folder
 MAX_POSTS = 10        # per run
 TAGS = {  # forum tag IDs in #deals
@@ -38,20 +35,18 @@ TAGS = {  # forum tag IDs in #deals
 # All deals from this source go into ONE forum thread (Tim's request, Nov 19 2026).
 # The ID lives in deals_thread.txt (falls back to DEFAULT_THREAD); if that thread is
 # deleted or locked, a new "Sealed & Secret Lair Finds" thread is started and saved.
-THREAD_FILE = Path(__file__).with_name("deals_thread.txt")
+THREAD_FILE = HERE / "deals_thread.txt"
 DEFAULT_THREAD = "1572958267640913930"
 THREAD_NAME = "Sealed & Secret Lair Finds"
-UA = "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)"
-WEBHOOK = os.environ.get("DEALS_DISCORD_WEBHOOK_URL", "")
+UA = DISCORD_UA
+WEBHOOK = env("DEALS_DISCORD_WEBHOOK_URL")
 # Items tagged "event" (MagicCon / SCG CON and other big-event news) go to #tournaments
-EVENTS_WEBHOOK = os.environ.get("TOURNAMENTS_WEBHOOK_URL", "")
-DRY_RUN = os.environ.get("DRY_RUN") == "1"
+EVENTS_WEBHOOK = env("TOURNAMENTS_WEBHOOK_URL")
+DRY_RUN = dry_run()
 
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read().decode("utf-8", "replace")
+    return get_text(url, headers={"User-Agent": "Mozilla/5.0"})
 
 
 def queue_files():
@@ -63,36 +58,15 @@ def queue_files():
     return sorted(files)[-FILES_TO_CHECK:]
 
 
-def chunks(text):
-    out, cur = [], ""
-    for line in text.split("\n"):
-        while len(line) > 1900:
-            out.append(line[:1900]); line = line[1900:]
-        if len(cur) + len(line) + 1 > 1900:
-            out.append(cur); cur = ""
-        cur += line + "\n"
-    if cur.strip():
-        out.append(cur)
-    return out or ["(no details)"]
-
-
-def post(payload, query="", webhook=None):
-    req = urllib.request.Request(
-        (webhook or WEBHOOK) + "?wait=true" + query, data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json", "User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
-
-
 def post_event(d):
     title = (d.get("title") or "Event").strip()[:250]
     body = (d.get("body") or "").replace("\\n", "\n").strip()
     if DRY_RUN:
-        print(f"[dry run, #tournaments] {title}\n{body}\n")
+        log(f"[dry run, #tournaments] {title}\n{body}\n")
         return
-    for i, part in enumerate(chunks(f"**{title}**\n{body}")):
-        post({"username": "Big Events", "allowed_mentions": {"parse": []}, "content": part},
-             webhook=EVENTS_WEBHOOK)
+    for part in chunks(f"**{title}**\n{body}"):
+        post_webhook(EVENTS_WEBHOOK, {"username": "Big Events", "allowed_mentions": {"parse": []}, "content": part},
+                     "?wait=true")
         time.sleep(1)
 
 
@@ -101,39 +75,32 @@ def post_deal(d):
     body = (d.get("body") or title).replace("\\n", "\n").strip()
     tag = TAGS.get((d.get("tag") or "sealed").lower().replace(" ", "_"), TAGS["sealed"])
     if DRY_RUN:
-        print(f"[dry run] {title} ({tag})\n{body}\n")
+        log(f"[dry run] {title} ({tag})\n{body}\n")
         return
     base = {"username": "Sealed Deals", "allowed_mentions": {"parse": []}}
     parts = chunks(f"**{title}**\n{body}")
-    thread_id = (THREAD_FILE.read_text().strip() if THREAD_FILE.exists() else "") or DEFAULT_THREAD
-    try:
-        post({**base, "content": parts[0]}, f"&thread_id={thread_id}")
-    except urllib.error.HTTPError as e:
-        print(f"Couldn't post in thread {thread_id} ({e.code}); starting a new thread")
-        msg = post({**base, "content": parts[0], "thread_name": THREAD_NAME,
-                    "applied_tags": [TAGS["sealed"], TAGS["secret_lair"]]})
-        thread_id = msg["channel_id"]
-        THREAD_FILE.write_text(thread_id + "\n")
+    thread_id, _ = post_in_thread(WEBHOOK, {**base, "content": parts[0]}, THREAD_FILE, DEFAULT_THREAD,
+                                  new_thread={"name": THREAD_NAME, "tags": [TAGS["sealed"], TAGS["secret_lair"]]})
     for part in parts[1:]:
         time.sleep(1)
-        post({**base, "content": part}, f"&thread_id={thread_id}")
+        post_webhook(WEBHOOK, {**base, "content": part}, f"?wait=true&thread_id={thread_id}")
 
 
 def main():
     if not WEBHOOK and not DRY_RUN:
-        print("DEALS_DISCORD_WEBHOOK_URL not set; skipping deals")
+        log("DEALS_DISCORD_WEBHOOK_URL not set; skipping deals")
         beat("deals", skip="DEALS_DISCORD_WEBHOOK_URL not set")
         return
-    posted = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else []
+    posted = load_json(STATE_FILE, [])
     seen = set(posted)
     files = queue_files()
-    print(f"Deal queue: {len(files)} file(s)")
+    log(f"Deal queue: {len(files)} file(s)")
     count = 0
     for name, fid in files:
         try:
             deals = json.loads(get(f"https://drive.google.com/uc?export=download&id={fid}"))
         except Exception as e:
-            print(f"Couldn't read {name}: {e}")
+            log(f"Couldn't read {name}: {e}")
             continue
         if isinstance(deals, dict):
             deals = [deals]
@@ -142,7 +109,7 @@ def main():
             if not key or key in seen:
                 continue
             if count >= MAX_POSTS:
-                print("Hit MAX_POSTS; the rest wait for the next run")
+                log("Hit MAX_POSTS; the rest wait for the next run")
                 break
             if (d.get("tag") or "").lower() == "event":
                 if not EVENTS_WEBHOOK and not DRY_RUN:
@@ -152,12 +119,12 @@ def main():
                 post_deal(d)
             seen.add(key); posted.append(key); count += 1
             if not DRY_RUN:
-                STATE_FILE.write_text(json.dumps(posted[-500:], indent=1) + "\n")
-            print("Posted deal:", d.get("title"))
+                save_json(STATE_FILE, posted[-500:])
+            log("Posted deal:", d.get("title"))
             time.sleep(2)
     if not DRY_RUN:
-        STATE_FILE.write_text(json.dumps(posted[-500:], indent=1) + "\n")
-    print(f"{count} new deal(s) posted")
+        save_json(STATE_FILE, posted[-500:])
+    log(f"{count} new deal(s) posted")
     beat("deals", ok=True, posted=0 if DRY_RUN else count)
 
 
@@ -165,5 +132,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as e:  # never break the spoiler workflow
-        print(f"Deals bot error: {e}")
+        log(f"Deals bot error: {e}")
         beat("deals", error=e)
