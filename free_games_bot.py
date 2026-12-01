@@ -12,19 +12,18 @@ Env vars:
   DRY_RUN=1               print instead of posting
 """
 import json
-import os
 import time
-import urllib.request
 from datetime import datetime, timedelta
-from pathlib import Path
+
+from botkit import DISCORD_UA, HERE, beat, dry_run, env, get_json, load_json, log, post_webhook, save_json
 
 API = "https://www.gamerpower.com/api/filter?platform=epic-games-store.steam.gog&type=game"
-STATE_FILE = Path(__file__).with_name("free_games_seen.json")
+STATE_FILE = HERE / "free_games_seen.json"
 MAX_AGE_DAYS = 14
 MAX_POSTS = 6
-WEBHOOK = os.environ.get("FREE_GAMES_WEBHOOK_URL", "")
-DRY_RUN = os.environ.get("DRY_RUN") == "1"
-UA = "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)"
+WEBHOOK = env("FREE_GAMES_WEBHOOK_URL")
+DRY_RUN = dry_run()
+UA = DISCORD_UA
 COLORS = {"Epic Games Store": 0x2F2F2F, "Steam": 0x1B2838, "GOG": 0x86328A}
 
 
@@ -37,14 +36,15 @@ def store(platforms):
 
 def main():
     if not WEBHOOK and not DRY_RUN:
-        print("FREE_GAMES_WEBHOOK_URL not set; skipping free games")
+        log("FREE_GAMES_WEBHOOK_URL not set; skipping free games")
+        beat("free_games", skip="FREE_GAMES_WEBHOOK_URL not set")
         return
-    seen = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else []
+    seen = load_json(STATE_FILE, [])
     seen_set = set(seen)
-    req = urllib.request.Request(API, headers={"User-Agent": UA, "Accept": "application/json"})
-    data = json.load(urllib.request.urlopen(req, timeout=30))
+    data = get_json(API, headers={"User-Agent": UA, "Accept": "application/json"})
     if not isinstance(data, list):
-        print(f"GamerPower returned no list: {data}")
+        log(f"GamerPower returned no list: {data}")
+        beat("free_games", skip="GamerPower returned no list")
         return
     cutoff = datetime.now() - timedelta(days=MAX_AGE_DAYS)
     new = []
@@ -60,7 +60,7 @@ def main():
             seen.append(gid); seen_set.add(gid)  # too old to announce; remember quietly
             continue
         new.append(g)
-    print(f"Free games: {len(data)} active, {len(new)} new")
+    log(f"Free games: {len(data)} active, {len(new)} new")
     count = 0
     for g in new[:MAX_POSTS]:
         shop = store(g.get("platforms", ""))
@@ -80,24 +80,22 @@ def main():
         if g.get("image"):
             embed["image"] = {"url": g["image"]}
         if DRY_RUN:
-            print(json.dumps(embed, indent=1))
+            log(json.dumps(embed, indent=1))
         else:
-            req = urllib.request.Request(
-                WEBHOOK, data=json.dumps({"username": "Free Games", "embeds": [embed],
-                                          "allowed_mentions": {"parse": []}}).encode(),
-                headers={"Content-Type": "application/json", "User-Agent": UA})
-            urllib.request.urlopen(req, timeout=30).read()
+            post_webhook(WEBHOOK, {"username": "Free Games", "embeds": [embed], "allowed_mentions": {"parse": []}})
             time.sleep(2)
         seen.append(str(g["id"])); seen_set.add(str(g["id"])); count += 1
         if not DRY_RUN:
-            STATE_FILE.write_text(json.dumps(seen[-500:], indent=1) + "\n")
+            save_json(STATE_FILE, seen[-500:])
     if not DRY_RUN:
-        STATE_FILE.write_text(json.dumps(seen[-500:], indent=1) + "\n")
-    print(f"{count} free game(s) posted")
+        save_json(STATE_FILE, seen[-500:])
+    log(f"{count} free game(s) posted")
+    beat("free_games", ok=True, posted=0 if DRY_RUN else count)
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as ex:  # never break the spoiler workflow
-        print(f"Free games bot error: {ex}")
+        log(f"Free games bot error: {ex}")
+        beat("free_games", error=ex)

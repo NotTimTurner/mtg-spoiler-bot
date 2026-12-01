@@ -1,0 +1,3 @@
+{"object": "bulk_data", "type": "default_cards", "updated_at": "{{now-2h}}",
+ "download_uri": "https://data.scryfall.test/default-cards.json", "size": 2000000,
+ "jsonl_download_uri": "https://data.scryfall.test/default-cards.jsonl.gz", "compressed_size": 1000000}

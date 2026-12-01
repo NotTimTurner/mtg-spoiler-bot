@@ -1,0 +1,2 @@
+{"daily": {"time": ["{{now|date}}"], "weathercode": [61], "temperature_2m_max": [44.6], "temperature_2m_min": [31.2],
+           "precipitation_probability_max": [70]}}

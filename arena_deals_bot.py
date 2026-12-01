@@ -17,69 +17,48 @@ Env vars:
 """
 import html
 import json
-import os
 import re
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from zoneinfo import ZoneInfo
+
+from botkit import (DISCORD_UA, HERE, beat, dry_run, env, get_json, load_json, log, open_url, post_in_thread,
+                    read_thread_id, save_json)
 
 ACTOR = "mtgadailydeals.com"
 FEED_URL = ("https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?"
             + urllib.parse.urlencode({"actor": ACTOR, "limit": 10, "filter": "posts_no_replies"}))
-STATE_FILE = Path(__file__).with_name("arena_seen.json")
+STATE_FILE = HERE / "arena_seen.json"
 ARENA_TAG = "1572361945103990885"   # "Arena" tag in the #deals forum
-THREAD_FILE = Path(__file__).with_name("arena_thread.txt")
+THREAD_FILE = HERE / "arena_thread.txt"
 DEFAULT_THREAD = "1572653988241739797"  # "Arena Daily Deals" post in #deals
 THREAD_NAME = "Arena Daily Deals"
 MTG_ROLE = "1224726052044275795"   # @Member-MTG: pinged when Gold or Gems are on sale
 SITE_DAY = "https://mtgadailydeals.com/day/{}"
 MAX_AGE = timedelta(days=2)
 MAX_POSTS = 3
-UA = "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)"
-WEBHOOK = os.environ.get("DEALS_DISCORD_WEBHOOK_URL", "")
-DRY_RUN = os.environ.get("DRY_RUN") == "1"
-
-
-def get_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+UA = DISCORD_UA
+WEBHOOK = env("DEALS_DISCORD_WEBHOOK_URL")
+DRY_RUN = dry_run()
 
 
 def download(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with open_url(url, headers={"User-Agent": UA}, timeout=60) as r:
         return r.read(), r.headers.get_content_type()
 
 
-def post(payload, image=None, query=""):
-    """Post to the webhook. image = (bytes, content_type) is uploaded as an attachment,
-    which Discord shows reliably (it won't render cdn.bsky.app links in embeds)."""
+def attach_image(payload, image):
+    """Set the embed to show an uploaded image (Discord won't render cdn.bsky.app links in
+    embeds). Returns the attachment for post_in_thread, or None with no image."""
     if not image:
-        data, ctype = json.dumps(payload).encode(), "application/json"
-    else:
-        body, itype = image
-        ext = {"image/png": "png", "image/webp": "webp"}.get(itype, "jpg")
-        name = f"arena-deals.{ext}"
-        payload["embeds"][0]["image"] = {"url": f"attachment://{name}"}
-        payload["attachments"] = [{"id": 0, "filename": name}]
-        b = "----arenadeals" + str(int(time.time() * 1000))
-        parts = [
-            f'--{b}\r\nContent-Disposition: form-data; name="payload_json"\r\n'
-            f"Content-Type: application/json\r\n\r\n".encode() + json.dumps(payload).encode() + b"\r\n",
-            f'--{b}\r\nContent-Disposition: form-data; name="files[0]"; filename="{name}"\r\n'
-            f"Content-Type: {itype}\r\n\r\n".encode() + body + b"\r\n",
-            f"--{b}--\r\n".encode(),
-        ]
-        data, ctype = b"".join(parts), f"multipart/form-data; boundary={b}"
-    req = urllib.request.Request(WEBHOOK + "?wait=true" + query, data=data,
-                                 headers={"Content-Type": ctype, "User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r)
+        return None
+    body, itype = image
+    ext = {"image/png": "png", "image/webp": "webp"}.get(itype, "jpg")
+    name = f"arena-deals.{ext}"
+    payload["embeds"][0]["image"] = {"url": f"attachment://{name}"}
+    payload["attachments"] = [{"id": 0, "filename": name}]
+    return body, itype, name, "----arenadeals"
 
 
 def currency_deals(text, day):
@@ -101,7 +80,7 @@ def currency_deals(text, day):
                 item += f" ({price.group(1)} gems, was {price.group(2)})"
             found.append(item)
     except Exception as e:
-        print(f"Couldn't read the deals site: {e}")
+        log(f"Couldn't read the deals site: {e}")
     if not found:
         found = [f"{n} {w.title()}" for n, w in
                  re.findall(r"(?<![\w,])(\d[\d,]*)\s+(gold|gems)\b", text, re.I)]
@@ -110,10 +89,11 @@ def currency_deals(text, day):
 
 def main():
     if not WEBHOOK and not DRY_RUN:
-        print("DEALS_DISCORD_WEBHOOK_URL not set; skipping Arena deals")
+        log("DEALS_DISCORD_WEBHOOK_URL not set; skipping Arena deals")
+        beat("arena", skip="DEALS_DISCORD_WEBHOOK_URL not set")
         return
-    seen = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else []
-    feed = get_json(FEED_URL).get("feed", [])
+    seen = load_json(STATE_FILE, [])
+    feed = get_json(FEED_URL, headers={"User-Agent": UA, "Accept": "application/json"}).get("feed", [])
     now = datetime.now(timezone.utc)
     new = []
     for item in feed:
@@ -130,7 +110,7 @@ def main():
             continue
         new.append((created, p, text))
     new.sort(key=lambda x: x[0])
-    print(f"Arena deals: {len(feed)} posts checked, {len(new)} new")
+    log(f"Arena deals: {len(feed)} posts checked, {len(new)} new")
 
     for created, p, text in new[:MAX_POSTS]:
         rkey = p["uri"].rsplit("/", 1)[-1]
@@ -152,39 +132,37 @@ def main():
             try:
                 image = download(images[0]["fullsize"])
             except Exception as e:
-                print(f"Couldn't download the deals image: {e}")
+                log(f"Couldn't download the deals image: {e}")
         day = created.astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
         currency = currency_deals(text, day)
         if currency:
             base_extra = {"content": f"<@&{MTG_ROLE}> 💰 Gold/Gems deal today: " + ", ".join(currency),
                           "allowed_mentions": {"roles": [MTG_ROLE]}}
-            print("Gold/Gems on sale:", ", ".join(currency))
+            log("Gold/Gems on sale:", ", ".join(currency))
         else:
             base_extra = {}
-        thread_id = (THREAD_FILE.read_text().strip() if THREAD_FILE.exists() else "") or DEFAULT_THREAD
+        thread_id = read_thread_id(THREAD_FILE, DEFAULT_THREAD)
         base = {"username": "Arena Daily Deals", "allowed_mentions": {"parse": []}, **base_extra}
         if DRY_RUN:
-            print(json.dumps({"thread_id": thread_id, "content": base.get("content"), "embed": embed,
-                              "image_bytes": len(image[0]) if image else 0}, indent=1))
+            log(json.dumps({"thread_id": thread_id, "content": base.get("content"), "embed": embed,
+                            "image_bytes": len(image[0]) if image else 0}, indent=1))
         else:
-            try:
-                post({**base, "embeds": [embed]}, image, f"&thread_id={thread_id}")
-                print(f"Posted {title_line} in thread {thread_id}")
-            except urllib.error.HTTPError as e:
-                print(f"Couldn't post in thread {thread_id} ({e.code}); starting a new thread")
-                msg = post({**base, "embeds": [embed], "thread_name": THREAD_NAME,
-                            "applied_tags": [ARENA_TAG]}, image)
-                THREAD_FILE.write_text(msg["channel_id"] + "\n")
-                print("New thread:", msg["channel_id"])
+            payload = {**base, "embeds": [embed]}
+            tid, started = post_in_thread(WEBHOOK, payload, THREAD_FILE, DEFAULT_THREAD,
+                                          new_thread={"name": THREAD_NAME, "tags": [ARENA_TAG]},
+                                          attachment=attach_image(payload, image), timeout=60)
+            log(f"New thread: {tid}" if started else f"Posted {title_line} in thread {tid}")
         seen.append(p["uri"])
         time.sleep(2)
 
     if not DRY_RUN:
-        STATE_FILE.write_text(json.dumps(seen[-200:], indent=1) + "\n")
+        save_json(STATE_FILE, seen[-200:])
+    beat("arena", ok=True, posted=0 if DRY_RUN else len(new[:MAX_POSTS]))
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as e:  # never break the spoiler workflow
-        print(f"Arena deals bot error: {e}")
+        log(f"Arena deals bot error: {e}")
+        beat("arena", error=e)

@@ -14,17 +14,16 @@ Env vars:
   DRY_RUN=1               print instead of posting
 """
 import json
-import os
 import re
 import time
-import urllib.request
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from botkit import DISCORD_UA, HERE, beat, dry_run, env, get_json, load_json, log, post_webhook, save_json
+
 DATA_URL = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.min.json"
-STATE_FILE = Path(__file__).with_name("pogo_seen.json")
-MISSING_FILE = Path(__file__).with_name("missing_shinies.json")
+STATE_FILE = HERE / "pogo_seen.json"
+MISSING_FILE = HERE / "missing_shinies.json"
 # Hyphenated species names (so "jangmo-o" isn't read as a form of "jangmo")
 HYPHENATED = {"jangmo-o", "hakamo-o", "kommo-o", "type-null", "tapu-bulu", "tapu-fini",
               "tapu-lele", "tapu-koko", "porygon-z", "ho-oh", "mr-mime", "mr-rime", "mime-jr",
@@ -39,9 +38,9 @@ COLORS = {
     "raid-hour": 0xE74C3C, "raid-day": 0xE74C3C, "raid-battles": 0xC0392B,
     "max-battles": 0x9B59B6, "max-mondays": 0x9B59B6, "pokemon-go-tour": 0x1ABC9C,
 }
-WEBHOOK = os.environ.get("POKEMON_GO_WEBHOOK_URL", "")
-DRY_RUN = os.environ.get("DRY_RUN") == "1"
-UA = "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)"
+WEBHOOK = env("POKEMON_GO_WEBHOOK_URL")
+DRY_RUN = dry_run()
+UA = DISCORD_UA
 
 
 def parse(ts):
@@ -150,22 +149,15 @@ def pretty(slug):
     return f"{base} ({form})" if form else base
 
 
-def post(payload):
-    req = urllib.request.Request(
-        WEBHOOK, data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json", "User-Agent": UA})
-    urllib.request.urlopen(req, timeout=30).read()
-
-
 def main():
     if not WEBHOOK and not DRY_RUN:
-        print("POKEMON_GO_WEBHOOK_URL not set; skipping Pokémon GO events")
+        log("POKEMON_GO_WEBHOOK_URL not set; skipping Pokémon GO events")
+        beat("pogo", skip="POKEMON_GO_WEBHOOK_URL not set")
         return
-    seen = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else []
+    seen = load_json(STATE_FILE, [])
     seen_set = set(seen)
     missing = load_missing()
-    req = urllib.request.Request(f"{DATA_URL}?_={int(time.time())}", headers={"User-Agent": UA})
-    events = json.load(urllib.request.urlopen(req, timeout=30))
+    events = get_json(f"{DATA_URL}?_={int(time.time())}", headers={"User-Agent": UA})
     now = datetime.now(ET)
     horizon = now + timedelta(days=LOOKAHEAD_DAYS)
     due = []
@@ -179,7 +171,7 @@ def main():
             continue
         due.append((start, e))
     due.sort(key=lambda t: t[0])
-    print(f"Pokémon GO: {len(events)} events listed, {len(due)} new within {LOOKAHEAD_DAYS} days")
+    log(f"Pokémon GO: {len(events)} events listed, {len(due)} new within {LOOKAHEAD_DAYS} days")
     count = 0
     for start, e in due[:MAX_POSTS]:
         lines = [f"**{e.get('heading') or 'Event'}** · {when(e)}"] + details(e)
@@ -196,21 +188,23 @@ def main():
         if e.get("image"):
             embed["image"] = {"url": e["image"]}
         if DRY_RUN:
-            print(json.dumps(embed, ensure_ascii=False, indent=1))
+            log(json.dumps(embed, ensure_ascii=False, indent=1))
         else:
-            post({"username": "Pokémon GO Events", "embeds": [embed],
-                  "allowed_mentions": {"parse": []}})
+            post_webhook(WEBHOOK, {"username": "Pokémon GO Events", "embeds": [embed],
+                                   "allowed_mentions": {"parse": []}})
             time.sleep(2)
         seen.append(e["eventID"]); seen_set.add(e["eventID"]); count += 1
         if not DRY_RUN:
-            STATE_FILE.write_text(json.dumps(seen[-500:], indent=1) + "\n")
+            save_json(STATE_FILE, seen[-500:])
     if not DRY_RUN:
-        STATE_FILE.write_text(json.dumps(seen[-500:], indent=1) + "\n")
-    print(f"{count} Pokémon GO event(s) posted")
+        save_json(STATE_FILE, seen[-500:])
+    log(f"{count} Pokémon GO event(s) posted")
+    beat("pogo", ok=True, posted=0 if DRY_RUN else count)
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as ex:  # never break the spoiler workflow
-        print(f"Pokémon GO bot error: {ex}")
+        log(f"Pokémon GO bot error: {ex}")
+        beat("pogo", error=ex)

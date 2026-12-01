@@ -1,0 +1,3 @@
+__pycache__/
+# price history lives in the Actions cache, not the repo
+price_history/

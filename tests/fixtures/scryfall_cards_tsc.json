@@ -1,0 +1,8 @@
+{"object": "list", "has_more": false, "data": [
+ {"id": "k1", "name": "New Commander", "oracle_id": "ok1", "collector_number": "1", "rarity": "mythic", "reprint": false,
+  "type_line": "Legendary Creature — Elf", "oracle_text": "Vigilance", "power": "4", "toughness": "4", "mana_cost": "{2}{G}{G}", "colors": ["G"],
+  "scryfall_uri": "https://scryfall.test/k1", "image_status": "highres_scan", "image_uris": {"normal": "https://img.test/k1.jpg"}},
+ {"id": "k2", "name": "Old Staple", "oracle_id": "ok2", "collector_number": "50", "rarity": "uncommon", "reprint": false,
+  "type_line": "Artifact", "oracle_text": "Tap: add one mana of any color.", "mana_cost": "{2}", "colors": [],
+  "scryfall_uri": "https://scryfall.test/k2", "image_status": "highres_scan", "image_uris": {"normal": "https://img.test/k2.jpg"}}
+]}

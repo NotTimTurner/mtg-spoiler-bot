@@ -1,0 +1,7 @@
+{"object": "list", "has_more": false, "data": [
+ {"object": "set", "code": "tst", "name": "Test Set", "released_at": "{{now+20d|date}}", "set_type": "expansion", "digital": false},
+ {"object": "set", "code": "tsc", "name": "Test Set Commander", "released_at": "{{now+20d|date}}", "set_type": "commander", "digital": false},
+ {"object": "set", "code": "ttk", "name": "Test Set Tokens", "released_at": "{{now+20d|date}}", "set_type": "token", "digital": false},
+ {"object": "set", "code": "tdg", "name": "Test Digital", "released_at": "{{now+20d|date}}", "set_type": "alchemy", "digital": true},
+ {"object": "set", "code": "old", "name": "Old Set", "released_at": "2001-01-01", "set_type": "expansion", "digital": false}
+]}

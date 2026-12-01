@@ -13,19 +13,16 @@ Env vars:
   DRY_RUN=1            print what would be posted instead of posting
   MAX_POSTS            max cards per run (default 15; the rest go next run)
 """
-import json
-import os
 import sys
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from datetime import date, timedelta
-from pathlib import Path
+
+from botkit import HERE, Pacer, beat, dry_run, env, get_json_retry, load_json, log, post_webhook, save_json
 
 SCRYFALL = "https://api.scryfall.com"
 HEADERS = {"User-Agent": "MTGSpoilerDiscordBot/1.0", "Accept": "application/json"}
-STATE_FILE = Path(__file__).with_name("seen.json")
+STATE_FILE = HERE / "seen.json"
 GRACE_DAYS = 7
 SKIP_SET_TYPES = {"token", "memorabilia", "minigame"}
 SKIP_REPRINTS_IN = {"commander"}  # in these set types, only post brand-new cards
@@ -40,55 +37,29 @@ _YY = date.today().year % 100
 ALWAYS_WATCH = {"sld", "slp", "pspl", "sch"} | {
     f"{p}{y:02d}" for p in ("pf", "pw") for y in (_YY, _YY + 1)
 }
-MAX_POSTS = int(os.environ.get("MAX_POSTS", "15"))
-DRY_RUN = os.environ.get("DRY_RUN") == "1"
-WEBHOOK = os.environ.get("DISCORD_WEBHOOK_URL", "")
+MAX_POSTS = int(env("MAX_POSTS") or "15")
+DRY_RUN = dry_run()
+WEBHOOK = env("DISCORD_WEBHOOK_URL")
 
 # Discord embed colors by card color
 COLORS = {"W": 0xF8F6D8, "U": 0x0E68AB, "B": 0x150B00, "R": 0xD3202A, "G": 0x00733E}
 MULTI, COLORLESS = 0xCFB53B, 0x9E9E9E
 
 
-def http_json(url, data=None, headers=None):
-    req = urllib.request.Request(url, data=data, headers=headers or HEADERS)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        body = r.read()
-        return json.loads(body) if body else None
-
-
-_last_request = 0.0
+_pacer = Pacer()
 
 
 def scryfall(url):
     # Scryfall rate limits: about 2 requests/second for /cards/search (and /cards/named,
     # /cards/collection), 10/second for everything else. Going over returns 429 and a
     # roughly 30-second penalty, so keep a steady gap between requests.
-    global _last_request
     gap = 0.6 if "/cards/" in url else 0.15
-    wait = _last_request + gap - time.time()
-    if wait > 0:
-        time.sleep(wait)
+    _pacer.wait(gap)
     # Scryfall's CDN can serve the same URL from cache for hours, so make each run's URL unique.
     url += ("&" if "?" in url else "?") + f"_={int(time.time())}"
-    for attempt in range(4):  # retry brief network hiccups and Scryfall server errors
-        _last_request = time.time()
-        try:
-            return http_json(url)
-        except urllib.error.HTTPError as e:
-            if e.code == 404:  # search with no results
-                return {"data": [], "has_more": False}
-            if e.code not in (429, 500, 502, 503, 504) or attempt == 3:
-                raise
-            if e.code == 429:  # rate limited: wait out the penalty before retrying
-                retry = e.headers.get("Retry-After") if e.headers else None
-                delay = float(retry) if retry and retry.replace(".", "", 1).isdigit() else 30
-                print(f"Scryfall rate limit hit; waiting {delay:.0f}s")
-                time.sleep(delay + 1)
-                continue
-        except (urllib.error.URLError, ConnectionError, TimeoutError):
-            if attempt == 3:
-                raise
-        time.sleep(2 * (attempt + 1))
+    # 4 tries for brief network hiccups and Scryfall server errors; 404 = search with no results
+    return get_json_retry(url, HEADERS, attempts=4, pacer=_pacer, not_found={"data": [], "has_more": False},
+                          label="Scryfall")
 
 
 def watched_sets():
@@ -208,30 +179,21 @@ def to_embed(card, set_name):
 
 
 def post_embeds(embeds):
-    payload = json.dumps({"username": "MTG Spoilers", "embeds": embeds}).encode()
-    headers = {"Content-Type": "application/json", "User-Agent": HEADERS["User-Agent"]}
-    for attempt in range(5):
-        try:
-            http_json(WEBHOOK, data=payload, headers=headers)
-            return
-        except urllib.error.HTTPError as e:
-            if e.code == 429:  # rate limited
-                retry = json.loads(e.read() or b"{}").get("retry_after", 5)
-                time.sleep(float(retry) + 0.5)
-                continue
-            raise
-    raise RuntimeError("Discord kept rate-limiting; giving up this run")
+    # up to 5 tries, waiting out Discord's retry_after when rate limited
+    post_webhook(WEBHOOK, {"username": "MTG Spoilers", "embeds": embeds}, ua=HEADERS["User-Agent"],
+                 rate_limit_retries=5)
 
 
 def main():
     if not WEBHOOK and not DRY_RUN:
+        beat("spoilers", skip="DISCORD_WEBHOOK_URL not set")
         sys.exit("DISCORD_WEBHOOK_URL is not set")
 
     first_run = not STATE_FILE.exists()
-    seen = {} if first_run else json.loads(STATE_FILE.read_text())
+    seen = load_json(STATE_FILE, {})
 
     sets = watched_sets()
-    print(f"Watching {len(sets)} sets: {', '.join(s['code'].upper() for s in sets)}")
+    log(f"Watching {len(sets)} sets: {', '.join(s['code'].upper() for s in sets)}")
 
     new = []  # (set_code, card, set_name)
     new_seen = {}
@@ -249,14 +211,14 @@ def main():
             new_seen[code].extend(c["id"] for c in reprints)  # skip them for good
             fresh = [c for c in fresh if c not in reprints]
             if reprints:
-                print(f"{code.upper()}: skipped {len(reprints)} reprints")
+                log(f"{code.upper()}: skipped {len(reprints)} reprints")
         new.extend((code, c, s["name"]) for c in fresh)
 
     # Cards with no real image yet aren't marked seen, so they're picked up on a later run.
     waiting = [x for x in new if not has_real_image(x[1])]
     new = [x for x in new if has_real_image(x[1])]
     if waiting:
-        print(f"Waiting on images for {len(waiting)} cards: "
+        log(f"Waiting on images for {len(waiting)} cards: "
               + ", ".join(f"{c['name']} ({code.upper()})" for code, c, _ in waiting[:10]))
 
     # One post per card. Fresh previews carry no frame data (alt arts look like plain
@@ -286,24 +248,24 @@ def main():
         new_seen[code].append(card["id"])
     new = keep
     if dupes:
-        print(f"Skipped {len(dupes)} alternate versions of cards: "
+        log(f"Skipped {len(dupes)} alternate versions of cards: "
               + ", ".join(f"{c['name']} #{c.get('collector_number')}" for _, c, _ in dupes[:10]))
     if held:
-        print(f"Holding {len(held)} alternate versions until the regular card has an image")
+        log(f"Holding {len(held)} alternate versions until the regular card has an image")
 
     if first_run:
         for code, card, _ in new:
             new_seen[code].append(card["id"])
-        print(f"First run: recorded {len(new)} existing cards, posted nothing.")
+        log(f"First run: recorded {len(new)} existing cards, posted nothing.")
     else:
         to_post = new[:MAX_POSTS]
-        print(f"{len(new)} new cards; posting {len(to_post)} this run.")
+        log(f"{len(new)} new cards; posting {len(to_post)} this run.")
         for i in range(0, len(to_post), 10):  # Discord allows 10 embeds per message
             batch = to_post[i:i + 10]
             embeds = [to_embed(c, n) for _, c, n in batch]
             if DRY_RUN:
                 for e in embeds:
-                    print(" -", e["title"], "|", e["footer"]["text"])
+                    log(" -", e["title"], "|", e["footer"]["text"])
             else:
                 post_embeds(embeds)
                 time.sleep(2)
@@ -311,8 +273,13 @@ def main():
                 new_seen[code].append(card["id"])
 
     # Sets that left the watch window are dropped, which keeps the file small.
-    STATE_FILE.write_text(json.dumps(new_seen, indent=1, sort_keys=True))
+    save_json(STATE_FILE, new_seen, sort_keys=True, newline=False)
+    beat("spoilers", ok=True, posted=0 if first_run or DRY_RUN else len(to_post))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as ex:
+        beat("spoilers", error=ex)
+        raise

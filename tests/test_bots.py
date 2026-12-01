@@ -1,0 +1,176 @@
+"""Every bot end to end, offline: fixtures in, fake webhooks out, state files checked."""
+import json
+import unittest
+
+import scenarios
+from harness import run_bot
+
+
+def run(name, dry=False, files=None, delete=None, **discord_opts):
+    sc = getattr(scenarios, name)(**discord_opts)
+    delete = sc.get("delete", ()) if delete is None else delete
+    start = {k: v for k, v in {**sc.get("files", {}), **(files or {})}.items() if k not in delete}
+    return run_bot(sc["script"], sc["routes"], sc["env"], start, delete, dry=dry, extra_files=sc.get("extra_files"))
+
+
+def embed_titles(result):
+    return [e["title"] for c in result.posts for e in (c.json or {}).get("embeds", [])]
+
+
+class Spoilers(unittest.TestCase):
+    def test_posts_new_cards_once_per_card(self):
+        r = run("spoiler")
+        self.assertEqual(r.raised, "")
+        self.assertEqual(len(r.posts), 1)  # one message, up to 10 embeds
+        self.assertEqual(embed_titles(r), ["Fresh Card {1}{U}", "Gold Card {W}{U}", "Day // Night", "New Commander {2}{G}{G}"])
+        seen = r.state("seen.json")
+        self.assertEqual(set(seen["tst"]), {"c0", "c1", "c2", "c4", "c5"})
+        self.assertEqual(set(seen["tsc"]), {"k1", "k2"})
+
+    def test_alt_art_dedupe(self):
+        seen = run("spoiler").state("seen.json")["tst"]
+        self.assertIn("c2", seen)          # showcase version of a posted card: skipped for good
+        self.assertNotIn("c7", seen)       # borderless version held until the regular one has art
+        self.assertNotIn("c6", seen)       # regular version still waiting on its image
+
+    def test_placeholder_images_wait_for_a_later_run(self):
+        r = run("spoiler")
+        self.assertNotIn("c3", r.state("seen.json")["tst"])
+        self.assertIn("Waiting on images for 2 cards", r.stdout)
+
+    def test_commander_reprints_skipped(self):
+        r = run("spoiler")
+        self.assertNotIn("Old Staple", " ".join(embed_titles(r)))
+        self.assertIn("TSC: skipped 1 reprints", r.stdout)
+
+    def test_first_run_records_without_posting(self):
+        r = run("spoiler", delete=["seen.json"], files={})
+        self.assertEqual(r.posts, [])
+        self.assertIn("First run", r.stdout)
+
+    def test_discord_rate_limit_is_retried(self):
+        r = run("spoiler", rate_limit_first=True)
+        self.assertEqual(len(r.posts), 2)
+        self.assertEqual(r.raised, "")
+
+
+class Deals(unittest.TestCase):
+    def test_posts_queue_into_thread_and_events_to_tournaments(self):
+        r = run("deals")
+        urls = [c.url.split("/test-")[1] for c in r.posts]
+        self.assertEqual(urls, ["deals?wait=true&thread_id=1572958267640913930", "tournaments?wait=true",
+                                "deals?wait=true&thread_id=1572958267640913930"])
+        self.assertEqual(r.state("posted_deals.json"), ["deal-001", "deal-002", "deal-003"])
+
+    def test_deleted_thread_starts_a_new_one(self):
+        r = run("deals", thread_gone=True)
+        starts = [c.json for c in r.posts if "thread_name" in (c.json or {})]
+        self.assertEqual(starts[0]["thread_name"], "Sealed & Secret Lair Finds")
+        self.assertEqual(r.files["deals_thread.txt"].strip(), "new-thread-1")
+
+
+class Arena(unittest.TestCase):
+    def test_daily_post_with_image_and_role_ping(self):
+        r = run("arena")
+        self.assertEqual(len(r.posts), 1)
+        post = r.posts[0]
+        self.assertTrue(post.headers["Content-type"].startswith("multipart/form-data"))
+        self.assertIn(b"arena-deals.jpg", post.body)
+        body = post.json
+        self.assertTrue(body["content"].startswith("<@&1224726052044275795>"))
+        self.assertEqual(body["embeds"][0]["image"], {"url": "attachment://arena-deals.jpg"})
+        self.assertEqual(set(r.state("arena_seen.json")),
+                         {"at://did:plc:test/app.bsky.feed.post/today1", "at://did:plc:test/app.bsky.feed.post/old1"})
+
+    def test_deleted_thread_starts_a_new_one(self):
+        r = run("arena", thread_gone=True)
+        self.assertEqual(r.files["arena_thread.txt"].strip(), "new-thread-1")
+
+
+class MTGCompare(unittest.TestCase):
+    def test_posts_biggest_drops_first_once(self):
+        r = run("mtgcompare")
+        self.assertEqual([c.json["content"].split("**")[1] for c in r.posts],
+                         ["Test Set Play Booster Box", "Test Set Collector Booster Box & Extras", "Test Secret Lair Drop"])
+        seen = r.state("mtgcompare_seen.json")
+        again = run("mtgcompare", files={"mtgcompare_seen.json": json.dumps(seen)})
+        self.assertEqual(again.posts, [])
+
+    def test_outside_run_window_skips_quietly(self):
+        sc = scenarios.mtgcompare()
+        env = {k: v for k, v in sc["env"].items() if k != "FORCE"}
+        r = run_bot(sc["script"], sc["routes"], env, sc["files"])
+        # depends on the clock: either it's a run window or it says it skipped; never an error
+        self.assertEqual(r.raised, "")
+
+
+class PokemonGo(unittest.TestCase):
+    def test_upcoming_events_only(self):
+        r = run("pogo")
+        self.assertEqual(embed_titles(r), ["Test Raid Battles", "Test Community Day", "Test Spotlight Hour"])
+        self.assertIn("Kommo-O", r.posts[0].json["embeds"][0]["description"])   # missing-shiny callout
+
+
+class FreeGames(unittest.TestCase):
+    def test_new_active_giveaways(self):
+        r = run("free_games")
+        self.assertEqual(embed_titles(r), ["Test Quest (Epic Games)", "Test Racer Steam"])
+        self.assertIn("900003", r.state("free_games_seen.json"))  # too old: remembered without posting
+
+
+class News(unittest.TestCase):
+    def test_feeds_and_slickdeals_dedupe(self):
+        r = run("rss")
+        thread_posts = [c for c in r.posts if "thread_id=5550001" in c.url]
+        self.assertEqual(len(thread_posts), 2)  # same 2 Magic deals found by 4 searches: posted once
+        self.assertNotIn("Kitchen Knife", " ".join(embed_titles(r)))
+        self.assertNotIn("Very old story", " ".join(embed_titles(r)))
+
+    def test_deleted_thread_starts_a_new_one(self):
+        r = run("rss", thread_gone=True)
+        self.assertEqual(r.files["slickdeals_thread.txt"].strip(), "new-thread-1")
+
+
+class PriceAlerts(unittest.TestCase):
+    def test_spikes_since_three_days_ago(self):
+        r = run("price")
+        desc = r.posts[0].json["embeds"][0]["description"]
+        self.assertIn("Foil Jump", desc)
+        self.assertIn("Spiky Card", desc)
+        self.assertNotIn("Flat Card", desc)
+
+
+class Hub(unittest.TestCase):
+    def test_today_post_and_shiny_card_edit(self):
+        r = run("hub")
+        self.assertEqual([c.method for c in r.posts], ["POST", "PATCH"])
+        fields = {f["name"] for f in r.posts[0].json["embeds"][0]["fields"]}
+        self.assertTrue({"Weather", "Calendar", "Pokémon GO"} <= fields)
+        self.assertTrue(r.posts[1].url.endswith("/messages/shiny-card-1"))
+
+
+class QuestLog(unittest.TestCase):
+    def test_test_mode_run(self):
+        r = run("game")
+        self.assertEqual(r.raised, "")
+        board = [c for c in r.posts if "Mission board" in json.dumps(c.json)]
+        self.assertEqual(len(board), 1)
+        self.assertIn("pedal about **40 min**", json.dumps(r.posts[-2].json, ensure_ascii=False))
+
+
+class DryRuns(unittest.TestCase):
+    def test_no_bot_posts_in_dry_run(self):
+        for name in scenarios.SCENARIOS:
+            with self.subTest(bot=name):
+                r = run(name, dry=True)
+                self.assertEqual(r.posts, [], name)
+                self.assertEqual(r.raised, "", name)
+
+    def test_no_heartbeats_in_dry_run(self):
+        for name in scenarios.SCENARIOS:
+            with self.subTest(bot=name):
+                self.assertNotIn("bot_health.json", run(name, dry=True).files)
+
+
+if __name__ == "__main__":
+    unittest.main()

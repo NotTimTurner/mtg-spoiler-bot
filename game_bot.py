@@ -24,14 +24,14 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from botkit import DISCORD_UA, HERE, beat, dry_run, get_bytes, load_json, log, post_webhook, save_json
+
 ET = ZoneInfo("America/New_York")
-HERE = Path(__file__).parent
 STATE_FILE = HERE / "game_state.json"
-DRY_RUN = os.environ.get("DRY_RUN") == "1"
-UA = "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)"
+DRY_RUN = dry_run()
+UA = DISCORD_UA
 
 # ---- goals (Lose It goals, Oct 30 2026) ----
 GOALS = {"protein": 140, "sat_fat": 15, "fat": 51, "carbs": 180, "sugar": 60, "fiber": 30, "chol": 200, "water": 100, "steps": 10000}
@@ -191,18 +191,17 @@ def streak(state, key, today, lift_only=False):
 # ---------- I/O ----------
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    return urllib.request.urlopen(req, timeout=30).read()
+    return get_bytes(url, headers={"User-Agent": UA})
 
 
 def send(url, payload, edit_id=None):
     if DRY_RUN:
-        print("WOULD", "EDIT" if edit_id else "POST", json.dumps(payload, ensure_ascii=False)[:1800])
+        log("WOULD", "EDIT" if edit_id else "POST", json.dumps(payload, ensure_ascii=False)[:1800])
         return edit_id or "dry-run"
-    target = f"{url}/messages/{edit_id}" if edit_id else f"{url}?wait=true"
-    req = urllib.request.Request(target, data=json.dumps(payload).encode(), method="PATCH" if edit_id else "POST",
-                                 headers={"Content-Type": "application/json", "User-Agent": UA})
-    out = json.loads(urllib.request.urlopen(req, timeout=30).read())
+    if edit_id:
+        out = post_webhook(f"{url}/messages/{edit_id}", payload, method="PATCH")
+    else:
+        out = post_webhook(url, payload, "?wait=true")
     time.sleep(1.5)
     return out["id"]
 
@@ -223,7 +222,7 @@ def read_mailbox(url, since):
                 txt = body[body.index("{"): body.rindex("}") + 1]
                 stats[d.isoformat()] = json.loads(txt)
             except ValueError as ex:
-                print(f"Game: STATS on {d} isn't valid JSON ({ex})")
+                log(f"Game: STATS on {d} isn't valid JSON ({ex})")
         elif title.startswith("MEALPLAN"):
             plans[d.isoformat()] = body
         elif title.startswith("DONE"):
@@ -231,14 +230,14 @@ def read_mailbox(url, since):
                 j = json.loads(body[body.index("{"): body.rindex("}") + 1])
                 flags.setdefault(d.isoformat(), {}).update({k: v for k, v in j.items() if k in DONE_KEYS})
             except (ValueError, TypeError, AttributeError) as ex:
-                print(f"Game: DONE on {d} isn't valid ({ex})")
+                log(f"Game: DONE on {d} isn't valid ({ex})")
         elif title.startswith("SPEND") or title.startswith("SAVED"):
             try:
                 j = json.loads(body[body.index("{"): body.rindex("}") + 1])
                 moves.append({"id": f"{title[:5]}|{d}|{str(ev.get('UID', ''))}", "kind": title[:5].lower(),
                               "date": d.isoformat(), "amount": float(j["amount"]), "note": str(j.get("note", ""))})
             except (ValueError, KeyError, TypeError) as ex:
-                print(f"Game: {title[:5]} on {d} isn't valid ({ex})")
+                log(f"Game: {title[:5]} on {d} isn't valid ({ex})")
     return stats, plans, moves, flags
 
 
@@ -250,7 +249,7 @@ WALK_TYPES = ("WALK", "HIK", "RUN", "BIK", "CYCL", "SPORT", "GOLF", "SWIM", "DAN
 def health_token():
     cid, sec, ref = (os.environ.get(k, "").strip() for k in ("HEALTH_CLIENT_ID", "HEALTH_CLIENT_SECRET", "HEALTH_REFRESH_TOKEN"))
     if not (cid and sec and ref):
-        print("Game: Fitbit not configured (missing: " + ", ".join(n for n, v in (("HEALTH_CLIENT_ID", cid), ("HEALTH_CLIENT_SECRET", sec), ("HEALTH_REFRESH_TOKEN", ref)) if not v) + ")")
+        log("Game: Fitbit not configured (missing: " + ", ".join(n for n, v in (("HEALTH_CLIENT_ID", cid), ("HEALTH_CLIENT_SECRET", sec), ("HEALTH_REFRESH_TOKEN", ref)) if not v) + ")")
         return None
     data = urllib.parse.urlencode({"client_id": cid, "client_secret": sec, "refresh_token": ref,
                                    "grant_type": "refresh_token"}).encode()
@@ -319,31 +318,31 @@ def read_fitbit(since, today):
     try:  # TEST ONLY (Nov 21): does Lose It food reach the Health API? Read and print, nothing else
         nut = rollup(tok, "nutrition-log", today - timedelta(days=1), end)
         for k in sorted(nut):
-            print(f"Nutrition test {k}: " + json.dumps({a: b for a, b in nut[k].items() if not a.startswith("civil")}, sort_keys=True)[:1500])
+            log(f"Nutrition test {k}: " + json.dumps({a: b for a, b in nut[k].items() if not a.startswith("civil")}, sort_keys=True)[:1500])
         if not nut:
-            print("Nutrition test: no data")
+            log("Nutrition test: no data")
     except urllib.error.HTTPError as ex:
-        print(f"Nutrition test failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:300])
+        log(f"Nutrition test failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:300])
     except Exception as ex:
-        print(f"Nutrition test failed: {type(ex).__name__}: {str(ex)[:200]}")
+        log(f"Nutrition test failed: {type(ex).__name__}: {str(ex)[:200]}")
     try:  # Nov 28: resting heart rate + HRV for the Day page's recovery line (display only; counts go in the public log, never values)
         rec = read_recovery(tok, today)
         for k, v in rec.items():
             fit.setdefault(k, {}).update(v)
-        print(f"Game: recovery ok, RHR {sum('rhr' in v for v in rec.values())} days, HRV {sum('hrv' in v for v in rec.values())} days")
+        log(f"Game: recovery ok, RHR {sum('rhr' in v for v in rec.values())} days, HRV {sum('hrv' in v for v in rec.values())} days")
     except urllib.error.HTTPError as ex:
-        print(f"Game: recovery read failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:200])
+        log(f"Game: recovery read failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:200])
     except Exception as ex:
-        print(f"Game: recovery read failed: {type(ex).__name__}: {str(ex)[:200]}")
+        log(f"Game: recovery read failed: {type(ex).__name__}: {str(ex)[:200]}")
     try:  # Nov 28: sleep for Sleep XP and Vitality; a failure never breaks the run
         for k, v in read_sleep(tok, today).items():
             fit.setdefault(k, {})["sleep"] = v
-        print(f"Game: sleep ok, {sum('sleep' in v for v in fit.values())} nights")
+        log(f"Game: sleep ok, {sum('sleep' in v for v in fit.values())} nights")
     except urllib.error.HTTPError as ex:
-        print(f"Game: sleep read failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:200])
+        log(f"Game: sleep read failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:200])
     except Exception as ex:
-        print(f"Game: sleep read failed: {type(ex).__name__}: {str(ex)[:200]}")
-    print(f"Game: Fitbit {start}..{today}: {sum('steps' in v for v in fit.values())} step days, "
+        log(f"Game: sleep read failed: {type(ex).__name__}: {str(ex)[:200]}")
+    log(f"Game: Fitbit {start}..{today}: {sum('steps' in v for v in fit.values())} step days, "
           f"{sum('weight' in v for v in fit.values())} weigh-ins, {sum(len(v.get('exercises', [])) for v in fit.values())} workouts")
     return fit
 
@@ -448,10 +447,10 @@ def read_recovery(tok, today):
                     raise
                 res = health_api(tok, f"dataTypes/{kind}/dataPoints?pageSize=60")  # filter syntax not accepted: read the latest page instead
         except urllib.error.HTTPError as ex:  # one vital failing never hides the other
-            print(f"Game: recovery {key} read failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:160])
+            log(f"Game: recovery {key} read failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:160])
             continue
         except Exception as ex:
-            print(f"Game: recovery {key} read failed: {type(ex).__name__}: {str(ex)[:160]}")
+            log(f"Game: recovery {key} read failed: {type(ex).__name__}: {str(ex)[:160]}")
             continue
         for p in res.get("dataPoints", []):
             d, v = _civil_date(p), _number(p, want)
@@ -459,7 +458,7 @@ def read_recovery(tok, today):
                 out.setdefault(d, {})[key] = round(v, 1)
         if res.get("dataPoints") and not any(key in v for v in out.values()):
             paths = lambda o, pre="": [q for k, v in o.items() for q in ([pre + k] if not isinstance(v, dict) else paths(v, pre + k + "."))] if isinstance(o, dict) else []
-            print(f"Game: recovery {key}: {len(res['dataPoints'])} points but no value found; fields: " + ",".join(paths(res["dataPoints"][0]))[:300])
+            log(f"Game: recovery {key}: {len(res['dataPoints'])} points but no value found; fields: " + ",".join(paths(res["dataPoints"][0]))[:300])
     return out
 
 
@@ -1005,7 +1004,7 @@ def hobby_quests(state, url):
             state["xp"] -= hob["videos"].pop(key)
             notes.append("Removed a video quest")
     except Exception as ex:
-        print(f"Game: video quests failed ({type(ex).__name__}: {str(ex)[:120]})")
+        log(f"Game: video quests failed ({type(ex).__name__}: {str(ex)[:120]})")
     return notes[:7] + ([f"...and {len(notes) - 7} more"] if len(notes) > 7 else [])
 
 
@@ -1027,7 +1026,7 @@ def philly_games(state, now):
                 j = json.loads(get(f"https://site.api.espn.com/apis/site/v2/sports/{path}/teams/phi/schedule"))
                 ok += 1
             except Exception as ex:
-                print(f"Game: {nick} schedule read failed ({type(ex).__name__})")
+                log(f"Game: {nick} schedule read failed ({type(ex).__name__})")
                 continue
             for e in j.get("events", []):
                 try:
@@ -1047,12 +1046,12 @@ def philly_games(state, now):
         if ok:
             cache = {"at": now.isoformat(timespec="minutes") if ok == len(SPORTS) else "", "games": sorted(games, key=lambda g: (g["d"], g["t"]))}
             state["sports"] = cache
-            print(f"Game: sports ok, {len(games)} games in the next 7 days")
+            log(f"Game: sports ok, {len(games)} games in the next 7 days")
     return cache.get("games", [])
 
 
 def main():
-    state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
+    state = load_json(STATE_FILE, {})
     state.setdefault("days", {}); state.setdefault("xp", 0); state.setdefault("posted", [])
     state.setdefault("plans", [])
     if not isinstance(state.get("ledger"), dict):  # v1 (card fund / savings jar) -> v2 wallet
@@ -1080,9 +1079,10 @@ def main():
                 state["guideId"] = send(guide_hook, gp)
             state["guideSig"] = sig
     if not url:
-        print("Game: GAME_ICS_URL not set; skipping")
+        log("Game: GAME_ICS_URL not set; skipping")
+        beat("game", skip="GAME_ICS_URL not set")
         if not DRY_RUN:
-            STATE_FILE.write_text(json.dumps(state, indent=1) + "\n")
+            save_json(STATE_FILE, state)
         return
     if os.environ.get("GAME_TEST_STATS"):  # local testing only
         stats, plans, moves = json.loads(os.environ["GAME_TEST_STATS"]), {}, json.loads(os.environ.get("GAME_TEST_MOVES", "[]"))
@@ -1096,9 +1096,9 @@ def main():
         try:
             fit = read_fitbit(date.fromisoformat(GAME_START) - timedelta(days=14), today)
             ex = sorted({t for v in fit.values() for t, _ in v.get("exercises", [])})
-            print(f"Game: Fitbit ok, {len(fit)} days, workout types seen: {', '.join(ex) or 'none'}")
+            log(f"Game: Fitbit ok, {len(fit)} days, workout types seen: {', '.join(ex) or 'none'}")
         except Exception as e:  # Fitbit trouble never breaks the game; self-reported stats still count
-            print(f"Game: Fitbit read failed ({type(e).__name__}: {str(e)[:120]})")
+            log(f"Game: Fitbit read failed ({type(e).__name__}: {str(e)[:120]})")
             fit = {}
     else:
         fit = json.loads(os.environ.get("GAME_TEST_FIT", "{}"))
@@ -1163,12 +1163,12 @@ def main():
         if not os.environ.get("GAME_TEST_STATS"):
             notes += hobby_quests(state, url)
     except Exception as ex:
-        print(f"Game: hobby quests failed ({type(ex).__name__}: {str(ex)[:120]})")
+        log(f"Game: hobby quests failed ({type(ex).__name__}: {str(ex)[:120]})")
     try:  # Nov 28: Sleep XP (XP only); never allowed to break the game
         notes += sleep_quests(state, fit, today)
     except Exception as ex:
-        print(f"Game: sleep XP failed ({type(ex).__name__}: {str(ex)[:120]})")
-    print(f"Game: {len(stats)} STATS days, {len(changed)} new/changed, {state['xp']} XP, "
+        log(f"Game: sleep XP failed ({type(ex).__name__}: {str(ex)[:120]})")
+    log(f"Game: {len(stats)} STATS days, {len(changed)} new/changed, {state['xp']} XP, "
           f"balance {usd(balance(state))}, owed ${owed(state):g}, {len(msgs)} money events")
 
     if game_hook or DRY_RUN:
@@ -1292,7 +1292,7 @@ def main():
                     tot["str"][j] += lift
         state["board"]["stats"] = tot
     except Exception as ex:
-        print(f"Game: board extras failed ({type(ex).__name__}: {str(ex)[:120]})")
+        log(f"Game: board extras failed ({type(ex).__name__}: {str(ex)[:120]})")
     try:  # Nov 28: last night's sleep + Vitality (+1 for 7+ h, +1 asleep on time on a work night, +3 for the 5-of-7 week)
         state["board"]["sleep"] = sleep_board(state, today)
         vit = [0, 0]
@@ -1311,23 +1311,25 @@ def main():
                 vit[0] += 3 * (sum(nights[d]["min"] >= SLEEP_MIN for d in wk if d in nights and d < today.isoformat()) >= SLEEP_WEEK_NIGHTS)
         state["board"].setdefault("stats", {})["vit"] = vit
     except Exception as ex:
-        print(f"Game: sleep board failed ({type(ex).__name__}: {str(ex)[:120]})")
+        log(f"Game: sleep board failed ({type(ex).__name__}: {str(ex)[:120]})")
     try:  # Nov 28: recovery line (display only)
         state["board"]["recovery"] = recovery_board(state, fit, today)
     except Exception as ex:
-        print(f"Game: recovery board failed ({type(ex).__name__}: {str(ex)[:120]})")
+        log(f"Game: recovery board failed ({type(ex).__name__}: {str(ex)[:120]})")
     try:
         if not os.environ.get("GAME_TEST_STATS") or os.environ.get("GAME_TEST_SPORTS"):
             days2 = (today.isoformat(), (today + timedelta(days=1)).isoformat())
             state["board"]["games"] = [g for g in philly_games(state, now) if g["d"] in days2]
     except Exception as ex:
-        print(f"Game: board extras failed ({type(ex).__name__}: {str(ex)[:120]})")
+        log(f"Game: board extras failed ({type(ex).__name__}: {str(ex)[:120]})")
     if not DRY_RUN:
-        STATE_FILE.write_text(json.dumps(state, indent=1) + "\n")
+        save_json(STATE_FILE, state)
+    beat("game", ok=True)
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as ex:  # never break the spoiler workflow
-        print(f"Game bot error: {type(ex).__name__}: {str(ex)[:200]}")
+        log(f"Game bot error: {type(ex).__name__}: {str(ex)[:200]}")
+        beat("game", error=ex)

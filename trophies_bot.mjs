@@ -40,6 +40,26 @@ function saveState(state) {
   fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 1) + "\n");
 }
 
+// Heartbeat for healthcheck.py (same format as heartbeat.py). Only error type names are kept.
+const HEALTH_FILE = process.env.HEALTH_FILE || new URL("./bot_health.json", import.meta.url);
+function beat({ ok = false, posted = 0, skip = null, error = null } = {}) {
+  try {
+    const data = fs.existsSync(HEALTH_FILE) ? JSON.parse(fs.readFileSync(HEALTH_FILE, "utf8")) : {};
+    const rec = ((data.bots ||= {}).trophies ||= {});
+    const at = new Date().toISOString().replace(/\.\d+Z$/, "+00:00");
+    rec.last_run = at;
+    if (ok) rec.last_ok = at;
+    if (posted) { rec.last_post = at; rec.last_post_count = posted; }
+    if (skip) rec.last_skip = { at, reason: String(skip).slice(0, 120) };
+    if (error) rec.last_error = { at, type: String((error && error.name) || error).slice(0, 60) };
+    const sorted = (o) => (o && typeof o === "object" && !Array.isArray(o))
+      ? Object.fromEntries(Object.keys(o).sort().map((k) => [k, sorted(o[k])])) : o;
+    fs.writeFileSync(HEALTH_FILE, JSON.stringify(sorted(data), null, 1) + "\n");
+  } catch (e) {
+    console.log(`heartbeat: couldn't record trophies (${e.name})`);
+  }
+}
+
 async function main() {
   if (!WEBHOOK || !NPSSO) {
     console.log("TROPHIES_WEBHOOK_URL or PSN_NPSSO not set; skipping trophies");
@@ -58,6 +78,7 @@ async function main() {
     auth = await exchangeAccessCodeForAuthTokens(await exchangeNpssoForAccessCode(NPSSO));
   } catch (e) {
     console.log(`Trophies: PSN sign-in failed: ${e.message}`);
+    beat({ skip: "PSN sign-in failed (PSN_NPSSO expired?)" });
     if (state && !state.authWarned) {
       await post({ content: "Trophy feed paused: the PlayStation sign-in token (PSN_NPSSO) has expired. Refresh the repo secret to turn it back on." });
       state.authWarned = true;
@@ -136,6 +157,7 @@ async function main() {
     week: week.filter((w) => new Date(w.at).getTime() > cutoff), lastTrophy,
     nowPlayingId: nowPlaying.id, nowPlayingSig: nowPlaying.sig });
   console.log(`${count} trophy(s) posted`);
+  beat({ ok: true, posted: count });
 }
 
 // "Now Playing" card in #trophies: one message the bot keeps editing (Tim pins it).
@@ -213,4 +235,7 @@ async function weeklyRecap(week, lastRecap) {
   return today;
 }
 
-main().catch((e) => console.log(`Trophies bot error: ${e.message}`));
+main().catch((e) => {
+  console.log(`Trophies bot error: ${e.message}`);
+  beat({ error: e });
+});

@@ -1,0 +1,19 @@
+[
+ {"eventID": "test-community-day", "name": "Test Community Day", "eventType": "community-day", "heading": "Community Day",
+  "link": "https://leekduck.test/events/test-community-day/", "image": "https://img.test/cd.jpg",
+  "start": "{{now+48h|local}}", "end": "{{now+51h|local}}",
+  "extraData": {"communityday": {"spawns": [{"name": "Jangmo-o"}, {"name": "Shadow Ho-Oh"}],
+                                  "bonuses": [{"text": "3× Stardust*"}, {"text": "2× Candy"}]}}},
+ {"eventID": "test-raids", "name": "Test Raid Battles", "eventType": "raid-battles", "heading": "Raid Battles",
+  "link": "https://leekduck.test/events/test-raids/", "start": "{{now-1h}}", "end": "{{now+3d}}",
+  "extraData": {"raidbattles": {"bosses": [{"name": "Kommo-o", "canBeShiny": true}, {"name": "Test Mon", "canBeShiny": false}], "shinies": []}}},
+ {"eventID": "test-spotlight", "name": "Test Spotlight Hour", "eventType": "pokemon-spotlight-hour", "heading": "Spotlight Hour",
+  "link": "https://leekduck.test/events/test-spotlight/", "start": "{{now+96h|local}}", "end": "{{now+97h|local}}",
+  "extraData": {"spotlight": {"name": "Porygon-Z", "canBeShiny": true, "bonus": "2× Catch XP"}}},
+ {"eventID": "test-gbl", "name": "GO Battle League: Test Cup", "eventType": "go-battle-league", "heading": "GBL",
+  "start": "{{now-1h}}", "end": "{{now+5d}}"},
+ {"eventID": "test-far-future", "name": "Far Future Event", "eventType": "event", "heading": "Event",
+  "start": "{{now+30d}}", "end": "{{now+31d}}"},
+ {"eventID": "test-over", "name": "Finished Event", "eventType": "event", "heading": "Event",
+  "start": "{{now-5d}}", "end": "{{now-1d}}"}
+]
