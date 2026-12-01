@@ -278,12 +278,12 @@
  "boardHour": "2026-12-01 08",
  "fitbit": {
   "ok": true,
-  "checked": "2026-12-01T08:30-05:00",
+  "checked": "2026-12-01T08:45-05:00",
   "today_steps": 101
  },
  "board": {
   "date": "2026-12-01",
-  "asOf": "Tue 8:30 AM",
+  "asOf": "Tue 8:45 AM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 30,
@@ -300,7 +300,7 @@
   "nextReward": 15,
   "boss": "\ud83c\udf3f Fiber Hydra 0/5",
   "steps": 101,
-  "stepsAt": "08:30",
+  "stepsAt": "08:45",
   "stepTarget": 10000,
   "fitWalk": false,
   "fitLift": false,
