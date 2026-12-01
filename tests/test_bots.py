@@ -129,12 +129,27 @@ class MTGCompare(unittest.TestCase):
         again = run("mtgcompare", files={"mtgcompare_seen.json": json.dumps(seen)})
         self.assertEqual(again.posts, [])
 
-    def test_outside_run_window_skips_quietly(self):
+    def test_once_per_slot_however_late_the_run(self):
         sc = scenarios.mtgcompare()
         env = {k: v for k, v in sc["env"].items() if k != "FORCE"}
-        r = run_bot(sc["script"], sc["routes"], env, sc["files"])
-        # depends on the clock: either it's a run window or it says it skipped; never an error
-        self.assertEqual(r.raised, "")
+        first = run_bot(sc["script"], sc["routes"], env, sc["files"], sc["delete"])
+        self.assertEqual(len(first.posts), 3)                        # no state yet: checks right away
+        slot = first.state("mtgcompare_state.json")["lastSlot"]
+        second = run_bot(sc["script"], sc["routes"], env,
+                         {**sc["files"], "mtgcompare_state.json": json.dumps({"lastSlot": slot})}, sc["delete"])
+        self.assertEqual(second.posts, [])
+        self.assertIn("already checked", second.stdout)
+
+    def test_slots(self):
+        from datetime import datetime, timezone
+        from harness import import_bot
+        slot = import_bot("mtgcompare_bot").current_slot
+        utc = lambda s: datetime.fromisoformat(s).replace(tzinfo=timezone.utc)
+        self.assertEqual(slot(utc("2026-12-01T12:00")), "2026-12-01T12")
+        self.assertEqual(slot(utc("2026-12-01T12:50")), "2026-12-01T12")   # a late run still counts for 12:00
+        self.assertEqual(slot(utc("2026-12-01T22:59")), "2026-12-01T12")
+        self.assertEqual(slot(utc("2026-12-01T23:40")), "2026-12-01T23")
+        self.assertEqual(slot(utc("2026-12-02T03:00")), "2026-12-01T23")   # after midnight: yesterday's 23:00
 
 
 class PokemonGo(unittest.TestCase):

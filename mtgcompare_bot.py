@@ -4,8 +4,14 @@ Reads MTGCompare's public US pages twice a day, finds sealed products whose
 cheapest in-stock price dropped by MIN_DROP_PCT or more (2+ stores in stock),
 and posts each one once to the existing deals thread.
 
-Env: DEALS_DISCORD_WEBHOOK_URL (same webhook deals_bot.py uses).
-State: mtgcompare_seen.json (slug|price keys; a further drop posts again).
+Runs once per slot (12:00 and 23:00 UTC): the first workflow run at or after each slot
+time does the check, however late it starts, and later runs wait for the next slot.
+(It used to need a run in the first 15 minutes of the hour, and silently skipped the
+slot when GitHub started the workflow late.)
+
+Env: DEALS_DISCORD_WEBHOOK_URL (same webhook deals_bot.py uses). FORCE=1 ignores the slots.
+State: mtgcompare_seen.json (slug|price keys; a further drop posts again),
+       mtgcompare_state.json (the last slot checked).
 Set DRY_RUN=1 to print instead of posting.
 """
 import html
@@ -13,7 +19,7 @@ import re
 import sys
 import time
 import urllib.robotparser
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from botkit import HERE, beat, dry_run, env, get_text, load_json, log, post_webhook, read_thread_id, save_json
 
@@ -23,8 +29,9 @@ MIN_DROP_PCT = 15.0      # trigger: price fell at least this much
 MIN_STORES = 2           # in stock at 2+ stores
 MIN_PRICE = 10.0         # skip single packs and other small change
 MAX_POSTS = 10           # per run
-RUN_HOURS_UTC = {12, 23}  # ~7-8 AM and ~6-7 PM ET; only first 15 min of the hour
+RUN_HOURS_UTC = {12, 23}  # ~7-8 AM and ~6-7 PM ET
 SEEN_FILE = HERE / "mtgcompare_seen.json"
+STATE_FILE = HERE / "mtgcompare_state.json"
 THREAD_FILE = HERE / "deals_thread.txt"
 DEFAULT_THREAD = "1572958267640913930"  # "Sealed & Secret Lair Finds" (same fallback as deals_bot.py; deals_thread.txt only exists after a thread is re-created)
 UA = "NotTimTurner-mtg-spoiler-bot (+https://github.com/NotTimTurner/mtg-spoiler-bot)"
@@ -81,11 +88,20 @@ def post(webhook, thread_id, item):
                  query=f"?thread_id={thread_id}&wait=true", ua=UA)
 
 
+def current_slot(now):
+    """The latest slot time at or before `now` (UTC), as "YYYY-MM-DDTHH"."""
+    candidates = [datetime(d.year, d.month, d.day, h, tzinfo=timezone.utc)
+                  for d in (now.date(), now.date() - timedelta(days=1)) for h in RUN_HOURS_UTC]
+    return max(c for c in candidates if c <= now).strftime("%Y-%m-%dT%H")
+
+
 def main():
     now = datetime.now(timezone.utc)
     dry = dry_run()
-    if not dry and not (now.hour in RUN_HOURS_UTC and now.minute < 15) and env("FORCE") != "1":
-        log("MTGCompare: not a run window, skipping")
+    slot = current_slot(now)
+    state = load_json(STATE_FILE, {})
+    if not dry and state.get("lastSlot") == slot and env("FORCE") != "1":
+        log(f"MTGCompare: already checked the {slot}:00 UTC slot, skipping")
         return
     webhook = env("DEALS_DISCORD_WEBHOOK_URL")
     if not webhook and not dry:
@@ -129,6 +145,7 @@ def main():
     log(f"MTGCompare: posted {len(new_items)}")
     if not dry:
         save_json(SEEN_FILE, seen[-2000:], indent=0, newline=False)
+        save_json(STATE_FILE, {"lastSlot": slot})  # one check per slot, like the old window
     # a check only counts when at least one page was read and parsed
     beat("mtgcompare", ok=pages_read > 0, posted=0 if dry else len(new_items), skip=last_problem)
 
