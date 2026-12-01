@@ -1,0 +1,12 @@
+[
+ {"id": 900001, "title": "Test Quest (Epic Games) Giveaway", "status": "Active", "platforms": "PC, Epic Games Store",
+  "published_date": "{{now-1d|gp}}", "end_date": "{{now+5d|gp}}", "worth": "$19.99", "description": "A free test game.",
+  "open_giveaway_url": "https://gp.test/open/900001", "gamerpower_url": "https://gp.test/900001", "image": "https://img.test/900001.jpg"},
+ {"id": 900002, "title": "Test Racer Steam Key Giveaway", "status": "Active", "platforms": "PC, Steam",
+  "published_date": "{{now-2h|gp}}", "end_date": "N/A", "worth": "N/A", "description": "",
+  "open_giveaway_url": "https://gp.test/open/900002", "image": ""},
+ {"id": 900003, "title": "Old Giveaway", "status": "Active", "platforms": "PC, GOG",
+  "published_date": "2020-01-01 00:00:00", "end_date": "N/A", "worth": "$5.00"},
+ {"id": 900004, "title": "Expired Giveaway", "status": "Expired", "platforms": "PC, Steam",
+  "published_date": "{{now-1d|gp}}", "end_date": "N/A"}
+]

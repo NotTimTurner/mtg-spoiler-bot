@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+ <title>Test deal search</title>
+ <item>
+  <title>Magic: The Gathering Test Secret Lair Drop $29.99</title>
+  <link>https://deals.test/f/111-test-secret-lair</link>
+  <guid>https://deals.test/f/111-test-secret-lair</guid>
+  <pubDate>{{now-1h|rfc822}}</pubDate>
+  <description>Secret Lair deal</description>
+ </item>
+ <item>
+  <title>MTG Test Collector Booster Box $199</title>
+  <link>https://deals.test/f/112-test-collector</link>
+  <guid>https://deals.test/f/112-test-collector</guid>
+  <pubDate>{{now-2h|rfc822}}</pubDate>
+  <description>Collector deal</description>
+ </item>
+ <item>
+  <title>Kitchen Knife Set 50% off</title>
+  <link>https://deals.test/f/113-knives</link>
+  <guid>https://deals.test/f/113-knives</guid>
+  <pubDate>{{now-1h|rfc822}}</pubDate>
+  <description>Not Magic</description>
+ </item>
+</channel></rss>

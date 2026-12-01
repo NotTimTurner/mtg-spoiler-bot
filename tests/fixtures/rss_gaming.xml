@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
+<channel>
+ <title>Test Gaming News</title>
+ <item>
+  <title>Test RPG &amp;amp; Friends announced</title>
+  <link>https://news.test/gaming/test-rpg</link>
+  <guid isPermaLink="false">gaming-1001</guid>
+  <pubDate>{{now-2h|rfc822}}</pubDate>
+  <description>&lt;p&gt;A new &lt;b&gt;test&lt;/b&gt; RPG is coming.&lt;/p&gt;</description>
+  <media:content url="https://img.test/gaming/rpg.jpg" medium="image"/>
+ </item>
+ <item>
+  <title>Test Racer gets a demo</title>
+  <link>https://news.test/gaming/test-racer</link>
+  <guid isPermaLink="false">gaming-1000</guid>
+  <pubDate>{{now-5h|rfc822}}</pubDate>
+  <description>Short summary.</description>
+  <content:encoded>&lt;p&gt;Full text&lt;/p&gt;&lt;img src="https://img.test/gaming/racer.png"&gt;</content:encoded>
+ </item>
+ <item>
+  <title>Very old story</title>
+  <link>https://news.test/gaming/old</link>
+  <guid isPermaLink="false">gaming-0001</guid>
+  <pubDate>{{now-10d|rfc822}}</pubDate>
+  <description>Old.</description>
+ </item>
+</channel>
+</rss>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+ <title>Test Kit News</title>
+ <entry>
+  <id>tag:kits.test,2026:post-77</id>
+  <title>HG Test Gundam revealed</title>
+  <link rel="replies" href="https://kits.test/77#comments"/>
+  <link rel="alternate" href="https://kits.test/77"/>
+  <published>{{now-3h}}</published>
+  <summary>New HG kit.</summary>
+  <content type="html">&lt;img src="https://img.test/kits/77.jpg"&gt;&lt;p&gt;Pictures inside.&lt;/p&gt;</content>
+ </entry>
+</feed>

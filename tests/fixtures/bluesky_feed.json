@@ -1,0 +1,11 @@
+{"feed": [
+ {"post": {"uri": "at://did:plc:test/app.bsky.feed.post/today1",
+   "record": {"text": "MTG Arena Daily Deals\n550 Gold for 10 gems, 1,200 Gold for 20 gems\nPlus a sleeve +2 more", "createdAt": "{{now-3h}}"},
+   "embed": {"images": [{"fullsize": "https://cdn.bsky.test/img/today1.jpg", "alt": "deals"}]}}},
+ {"reason": {"$type": "app.bsky.feed.defs#reasonRepost"},
+  "post": {"uri": "at://did:plc:other/app.bsky.feed.post/repost1", "record": {"text": "Daily deals (repost)", "createdAt": "{{now-1h}}"}}},
+ {"post": {"uri": "at://did:plc:test/app.bsky.feed.post/chat1",
+   "record": {"text": "Thanks everyone for 10k followers!", "createdAt": "{{now-5h}}"}}},
+ {"post": {"uri": "at://did:plc:test/app.bsky.feed.post/old1",
+   "record": {"text": "MTG Arena Daily Deals\nOld news", "createdAt": "{{now-5d}}"}}}
+]}

@@ -1,0 +1,4 @@
+[
+ {"id": "p1", "name": "Spiky Card", "set": "tst", "collector_number": "9", "lang": "en", "games": ["paper"], "prices": {"usd": "12.00", "usd_foil": "30.00"}, "scryfall_uri": "https://scryfall.test/p1"},
+ {"id": "p2", "name": "Flat Card", "set": "tst", "collector_number": "10", "lang": "en", "games": ["paper"], "prices": {"usd": "5.00"}, "scryfall_uri": "https://scryfall.test/p2"}
+]
