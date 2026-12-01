@@ -133,9 +133,29 @@
     "logged": true
    },
    "sig": "{\"budget\": 1834, \"cal\": 1942, \"carbs\": 228.8, \"fat\": 104.5, \"fiber\": 23, \"meal_prep\": true, \"pills\": 3, \"protein\": 124, \"sat_fat\": 38.5, \"steps\": 12244}"
+  },
+  "2026-11-30": {
+   "xp": 60,
+   "hits": {
+    "cal": true,
+    "protein": false,
+    "sat_fat": false,
+    "carbs": true,
+    "sugar": null,
+    "fiber": false,
+    "fat": true,
+    "chol": null,
+    "water": null,
+    "steps": false,
+    "lift": false,
+    "pedal": null,
+    "pills": false,
+    "logged": true
+   },
+   "sig": "{\"budget\": 1837, \"cal\": 1556, \"carbs\": 167, \"fat\": 49.8, \"fiber\": 11.8, \"pills\": 3, \"protein\": 110.6, \"sat_fat\": 16.3, \"steps\": 5695}"
   }
  },
- "xp": 596,
+ "xp": 656,
  "posted": [
   "2026-11-19",
   "2026-11-23",
@@ -144,7 +164,8 @@
   "2026-11-26",
   "2026-11-27",
   "2026-11-28",
-  "2026-11-29"
+  "2026-11-29",
+  "2026-11-30"
  ],
  "plans": [
   "2026-11-21",
@@ -158,11 +179,11 @@
  "boardId": "1573737384003244195",
  "boardDay": "2026-11-21",
  "todayLine": {
-  "date": "2026-11-30",
-  "level": "HG \u00b7 596 XP",
-  "yesterday": 55,
-  "workout": "Full body A: DB goblet squat 4\u00d78\u201310 \u00b7 Bench press 4\u00d76\u20138 \u00b7 One-arm DB row 3\u00d710/side \u00b7 DB Romanian deadlift 3\u00d710 \u00b7 Farmer carry 3\u00d740 steps \u00b7 Dead bug 3\u00d710/side",
-  "money": "$32 balance",
+  "date": "2026-12-01",
+  "level": "HG \u00b7 656 XP",
+  "yesterday": 60,
+  "workout": "Rest day (walk; pedal if under 10k)",
+  "money": "$30 balance",
   "boss": "\ud83c\udf3f Fiber Hydra 0/5"
  },
  "guideId": "1573752484277780714",
@@ -212,6 +233,11 @@
    "amount": 0,
    "date": "2026-11-29",
    "note": "weekly bonuses"
+  },
+  "day:2026-11-30": {
+   "amount": -2,
+   "date": "2026-11-30",
+   "note": "missions"
   }
  },
  "practice": {},
@@ -249,41 +275,37 @@
   "2026-11-30|9",
   "2026-11-30|10"
  ],
- "boardHour": "2026-11-30 23",
+ "boardHour": "2026-12-01 00",
  "fitbit": {
   "ok": true,
-  "checked": "2026-11-30T23:45-05:00",
-  "today_steps": 5614
+  "checked": "2026-12-01T00:00-05:00",
+  "today_steps": null
  },
  "board": {
-  "date": "2026-11-30",
-  "asOf": "Mon 11:45 PM",
+  "date": "2026-12-01",
+  "asOf": "Tue 12:00 AM",
   "testWeek": false,
   "practiceWeek": 0,
-  "balance": 32,
-  "week": 0,
-  "yesterday": 5,
+  "balance": 30,
+  "week": -2,
+  "yesterday": -2,
   "busted": false,
   "owed": 0,
   "due": "",
   "level": "HG",
-  "xp": 596,
+  "xp": 656,
   "next": "RG",
-  "toNext": 304,
+  "toNext": 244,
   "levelSpan": 600,
   "nextReward": 15,
   "boss": "\ud83c\udf3f Fiber Hydra 0/5",
-  "steps": 5614,
-  "stepsAt": "23:45",
+  "steps": null,
+  "stepsAt": "00:00",
   "stepTarget": 10000,
   "fitWalk": false,
   "fitLift": false,
-  "pedalMin": 45,
+  "pedalMin": 0,
   "history": [
-   {
-    "d": "2026-11-02",
-    "amt": null
-   },
    {
     "d": "2026-11-03",
     "amt": null
@@ -391,6 +413,10 @@
    {
     "d": "2026-11-29",
     "amt": 5
+   },
+   {
+    "d": "2026-11-30",
+    "amt": -2
    }
   ],
   "weights": [
@@ -416,14 +442,14 @@
    }
   ],
   "streaks": {
-   "log": 7,
-   "cal": 0,
+   "log": 8,
+   "cal": 1,
    "protein": 0,
    "sat_fat": 0,
-   "carbs": 0,
+   "carbs": 1,
    "fiber": 0,
-   "fat": 0,
-   "steps": 2
+   "fat": 1,
+   "steps": 0
   },
   "stats": {
    "str": [
@@ -435,7 +461,7 @@
     5
    ],
    "vit": [
-    1,
+    2,
     2
    ]
   },
@@ -512,13 +538,7 @@
      433,
      "23:58"
     ]
-   ],
-   "d": "2026-11-30",
-   "min": 433,
-   "asleep": "23:58",
-   "long": true,
-   "bed": false,
-   "xp": 10
+   ]
   },
   "recovery": {
    "rhr": 69.0,
@@ -530,16 +550,16 @@
   },
   "games": [
    {
-    "d": "2026-11-30",
-    "t": "19:30",
-    "label": "Flyers at TOR",
-    "tv": "NBC Sports Phil"
-   },
-   {
     "d": "2026-12-01",
     "t": "19:00",
     "label": "Sixers vs MEM",
     "tv": "DAZN MEM"
+   },
+   {
+    "d": "2026-12-02",
+    "t": "19:00",
+    "label": "Sixers vs DEN",
+    "tv": "NBA TV"
    }
   ]
  },
