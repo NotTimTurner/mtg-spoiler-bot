@@ -27,6 +27,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from heartbeat import beat
+
 ACTOR = "mtgadailydeals.com"
 FEED_URL = ("https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?"
             + urllib.parse.urlencode({"actor": ACTOR, "limit": 10, "filter": "posts_no_replies"}))
@@ -111,6 +113,7 @@ def currency_deals(text, day):
 def main():
     if not WEBHOOK and not DRY_RUN:
         print("DEALS_DISCORD_WEBHOOK_URL not set; skipping Arena deals")
+        beat("arena", skip="DEALS_DISCORD_WEBHOOK_URL not set")
         return
     seen = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else []
     feed = get_json(FEED_URL).get("feed", [])
@@ -181,6 +184,7 @@ def main():
 
     if not DRY_RUN:
         STATE_FILE.write_text(json.dumps(seen[-200:], indent=1) + "\n")
+    beat("arena", ok=True, posted=0 if DRY_RUN else len(new[:MAX_POSTS]))
 
 
 if __name__ == "__main__":
@@ -188,3 +192,4 @@ if __name__ == "__main__":
         main()
     except Exception as e:  # never break the spoiler workflow
         print(f"Arena deals bot error: {e}")
+        beat("arena", error=e)

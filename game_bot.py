@@ -27,6 +27,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from heartbeat import beat
+
 ET = ZoneInfo("America/New_York")
 HERE = Path(__file__).parent
 STATE_FILE = HERE / "game_state.json"
@@ -1081,6 +1083,7 @@ def main():
             state["guideSig"] = sig
     if not url:
         print("Game: GAME_ICS_URL not set; skipping")
+        beat("game", skip="GAME_ICS_URL not set")
         if not DRY_RUN:
             STATE_FILE.write_text(json.dumps(state, indent=1) + "\n")
         return
@@ -1324,6 +1327,7 @@ def main():
         print(f"Game: board extras failed ({type(ex).__name__}: {str(ex)[:120]})")
     if not DRY_RUN:
         STATE_FILE.write_text(json.dumps(state, indent=1) + "\n")
+    beat("game", ok=True)
 
 
 if __name__ == "__main__":
@@ -1331,3 +1335,4 @@ if __name__ == "__main__":
         main()
     except Exception as ex:  # never break the spoiler workflow
         print(f"Game bot error: {type(ex).__name__}: {str(ex)[:200]}")
+        beat("game", error=ex)

@@ -23,6 +23,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from heartbeat import beat
+
 FOLDER_ID = "1azCWzaJgKqTp4Rpv1qm0dGC3Z30_OozB"  # "Discord deal queue" in Tim's Drive
 STATE_FILE = Path(__file__).with_name("posted_deals.json")
 FILES_TO_CHECK = 10   # newest N files in the folder
@@ -120,6 +122,7 @@ def post_deal(d):
 def main():
     if not WEBHOOK and not DRY_RUN:
         print("DEALS_DISCORD_WEBHOOK_URL not set; skipping deals")
+        beat("deals", skip="DEALS_DISCORD_WEBHOOK_URL not set")
         return
     posted = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else []
     seen = set(posted)
@@ -155,6 +158,7 @@ def main():
     if not DRY_RUN:
         STATE_FILE.write_text(json.dumps(posted[-500:], indent=1) + "\n")
     print(f"{count} new deal(s) posted")
+    beat("deals", ok=True, posted=0 if DRY_RUN else count)
 
 
 if __name__ == "__main__":
@@ -162,3 +166,4 @@ if __name__ == "__main__":
         main()
     except Exception as e:  # never break the spoiler workflow
         print(f"Deals bot error: {e}")
+        beat("deals", error=e)

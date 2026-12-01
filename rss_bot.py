@@ -26,6 +26,8 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
+from heartbeat import beat
+
 # name, feed url, webhook env var, embed color
 FEEDS = [
     ("Gematsu", "https://www.gematsu.com/feed", "GAMING_NEWS_WEBHOOK_URL", 0xE53935),
@@ -179,6 +181,7 @@ def main():
     state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
     now = datetime.now(timezone.utc)
     total = 0
+    feeds_ok, problem = 0, None
     for name, url, env, color, *rest in FEEDS:
         thread = rest[0] if rest else None
         webhook = os.environ.get(env, "")
@@ -189,7 +192,9 @@ def main():
             items = parse_feed(fetch(url))
         except Exception as ex:
             print(f"RSS: {name}: fetch/parse error: {ex}")
+            problem = f"{name}: fetch/parse error ({type(ex).__name__})"
             continue
+        feeds_ok += 1
         first_run = name not in state
         seen = state.get(name, [])
         seen_set = set(seen)
@@ -225,6 +230,7 @@ def main():
     if not DRY_RUN:
         STATE_FILE.write_text(json.dumps(state, indent=1) + "\n")
     print(f"RSS: {total} article(s) posted")
+    beat("rss", ok=feeds_ok > 0, posted=0 if DRY_RUN else total, skip=problem)
 
 
 if __name__ == "__main__":
@@ -232,3 +238,4 @@ if __name__ == "__main__":
         main()
     except Exception as ex:  # never break the spoiler workflow
         print(f"RSS bot error: {ex}")
+        beat("rss", error=ex)

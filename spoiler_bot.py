@@ -23,6 +23,8 @@ import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
+from heartbeat import beat
+
 SCRYFALL = "https://api.scryfall.com"
 HEADERS = {"User-Agent": "MTGSpoilerDiscordBot/1.0", "Accept": "application/json"}
 STATE_FILE = Path(__file__).with_name("seen.json")
@@ -225,6 +227,7 @@ def post_embeds(embeds):
 
 def main():
     if not WEBHOOK and not DRY_RUN:
+        beat("spoilers", skip="DISCORD_WEBHOOK_URL not set")
         sys.exit("DISCORD_WEBHOOK_URL is not set")
 
     first_run = not STATE_FILE.exists()
@@ -312,7 +315,12 @@ def main():
 
     # Sets that left the watch window are dropped, which keeps the file small.
     STATE_FILE.write_text(json.dumps(new_seen, indent=1, sort_keys=True))
+    beat("spoilers", ok=True, posted=0 if first_run or DRY_RUN else len(to_post))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as ex:
+        beat("spoilers", error=ex)
+        raise

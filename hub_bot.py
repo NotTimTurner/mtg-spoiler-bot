@@ -29,6 +29,8 @@ from datetime import date, datetime, timedelta, time as dtime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from heartbeat import beat
+
 ET = ZoneInfo("America/New_York")
 HERE = Path(__file__).parent
 STATE_FILE = HERE / "hub_state.json"
@@ -295,6 +297,7 @@ def post_today(state, now):
     hook = os.environ.get("TODAY_WEBHOOK_URL", "")
     if not hook and not DRY_RUN:
         print("Today: TODAY_WEBHOOK_URL not set; skipping")
+        beat("today", skip="TODAY_WEBHOOK_URL not set")
         return
     today = now.date()
     force = os.environ.get("FORCE_TODAY") == "1"
@@ -349,6 +352,7 @@ def post_today(state, now):
     webhook_send(hook, {"username": "Today", "embeds": [embed], "allowed_mentions": {"parse": []}})
     state["todayPosted"] = today.isoformat()
     print(f"Today: posted ({len(fields)} sections)")
+    beat("today", ok=True, posted=0 if DRY_RUN else 1)
 
 
 # ---------- #shiny-dex ----------
@@ -406,6 +410,8 @@ def main():
             part(state, now)
         except Exception as ex:
             print(f"Hub bot: {part.__name__} error: {type(ex).__name__}: {str(ex)[:200]}")
+            if part is post_today:
+                beat("today", error=ex)
         time.sleep(1)
     if not DRY_RUN:
         STATE_FILE.write_text(json.dumps(state, indent=1) + "\n")

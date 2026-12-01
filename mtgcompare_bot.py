@@ -18,6 +18,8 @@ import urllib.request
 import urllib.robotparser
 from datetime import datetime, timezone
 
+from heartbeat import beat
+
 BASE = "https://mtgcompare.app"
 PAGES = ["/us/price-moves", "/us/hot-100"]  # drops (▼) are read from both
 MIN_DROP_PCT = 15.0      # trigger: price fell at least this much
@@ -96,24 +98,30 @@ def main():
     webhook = os.environ.get("DEALS_DISCORD_WEBHOOK_URL")
     if not webhook and not dry:
         print("MTGCompare: no DEALS_DISCORD_WEBHOOK_URL, skipping")
+        beat("mtgcompare", skip="DEALS_DISCORD_WEBHOOK_URL not set")
         return
     thread_id = (open(THREAD_FILE).read().strip() if os.path.exists(THREAD_FILE) else "") or DEFAULT_THREAD
     if not thread_id and not dry:
         print("MTGCompare: no deals_thread.txt yet, skipping")
+        beat("mtgcompare", skip="no deals thread id")
         return
 
     seen = json.load(open(SEEN_FILE)) if os.path.exists(SEEN_FILE) else []
     found = {}
+    pages_read, last_problem = 0, None
     for path in PAGES:
         if not allowed(path):
             print(f"MTGCompare: robots.txt disallows {path}, skipping it")
+            last_problem = f"robots.txt disallows {path}"
             continue
         try:
             page_items = parse(get(BASE + path))
             print(f"MTGCompare: {path} -> {len(page_items)} drops over {MIN_DROP_PCT}%")
             found.update(page_items)
+            pages_read += 1
         except Exception as e:
             print(f"MTGCompare: failed to read {path}: {e}")
+            last_problem = f"couldn't read {path} ({type(e).__name__})"
         time.sleep(2)
 
     new_items = [i for i in sorted(found.values(), key=lambda i: -i["pct"])
@@ -129,6 +137,8 @@ def main():
     print(f"MTGCompare: posted {len(new_items)}")
     if not dry:
         json.dump(seen[-2000:], open(SEEN_FILE, "w"), indent=0)
+    # a check only counts when at least one page was read and parsed
+    beat("mtgcompare", ok=pages_read > 0, posted=0 if dry else len(new_items), skip=last_problem)
 
 
 if __name__ == "__main__":
@@ -136,4 +146,5 @@ if __name__ == "__main__":
         main()
     except Exception as e:
         print(f"MTGCompare error: {e}")
+        beat("mtgcompare", error=e)
         sys.exit(1)

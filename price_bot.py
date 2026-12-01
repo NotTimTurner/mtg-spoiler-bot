@@ -24,6 +24,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from heartbeat import beat
+
 HIST = Path(__file__).with_name("price_history")
 ET = ZoneInfo("America/New_York")
 LOOKBACK_DAYS = 3
@@ -87,6 +89,7 @@ def post(payload):
 def main():
     if not WEBHOOK and not DRY_RUN:
         print("PRICE_ALERTS_WEBHOOK_URL not set; skipping price alerts")
+        beat("price", skip="PRICE_ALERTS_WEBHOOK_URL not set")
         return
     HIST.mkdir(exist_ok=True)
     (HIST / "UPDATED").unlink(missing_ok=True)
@@ -102,6 +105,7 @@ def main():
     with gzip.open(HIST / f"prices-{today}.json.gz", "wt") as f:
         json.dump({k: v[0] for k, v in snap.items()}, f)
     (HIST / "UPDATED").write_text(today)
+    beat("price", ok=True)
 
     target = (now - timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%d")
     older = [f for f in files if f.name < f"prices-{today}.json.gz"]
@@ -148,6 +152,7 @@ def main():
         print(json.dumps(embed, indent=1))
     else:
         post({"username": "Price Alerts", "embeds": [embed], "allowed_mentions": {"parse": []}})
+        beat("price", posted=1)
 
 
 if __name__ == "__main__":
@@ -155,3 +160,4 @@ if __name__ == "__main__":
         main()
     except Exception as ex:  # never break the spoiler workflow
         print(f"Price bot error: {ex}")
+        beat("price", error=ex)

@@ -18,6 +18,8 @@ import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from heartbeat import beat
+
 API = "https://www.gamerpower.com/api/filter?platform=epic-games-store.steam.gog&type=game"
 STATE_FILE = Path(__file__).with_name("free_games_seen.json")
 MAX_AGE_DAYS = 14
@@ -38,6 +40,7 @@ def store(platforms):
 def main():
     if not WEBHOOK and not DRY_RUN:
         print("FREE_GAMES_WEBHOOK_URL not set; skipping free games")
+        beat("free_games", skip="FREE_GAMES_WEBHOOK_URL not set")
         return
     seen = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else []
     seen_set = set(seen)
@@ -45,6 +48,7 @@ def main():
     data = json.load(urllib.request.urlopen(req, timeout=30))
     if not isinstance(data, list):
         print(f"GamerPower returned no list: {data}")
+        beat("free_games", skip="GamerPower returned no list")
         return
     cutoff = datetime.now() - timedelta(days=MAX_AGE_DAYS)
     new = []
@@ -94,6 +98,7 @@ def main():
     if not DRY_RUN:
         STATE_FILE.write_text(json.dumps(seen[-500:], indent=1) + "\n")
     print(f"{count} free game(s) posted")
+    beat("free_games", ok=True, posted=0 if DRY_RUN else count)
 
 
 if __name__ == "__main__":
@@ -101,3 +106,4 @@ if __name__ == "__main__":
         main()
     except Exception as ex:  # never break the spoiler workflow
         print(f"Free games bot error: {ex}")
+        beat("free_games", error=ex)

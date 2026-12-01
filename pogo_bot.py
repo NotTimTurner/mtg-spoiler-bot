@@ -22,6 +22,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from heartbeat import beat
+
 DATA_URL = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.min.json"
 STATE_FILE = Path(__file__).with_name("pogo_seen.json")
 MISSING_FILE = Path(__file__).with_name("missing_shinies.json")
@@ -160,6 +162,7 @@ def post(payload):
 def main():
     if not WEBHOOK and not DRY_RUN:
         print("POKEMON_GO_WEBHOOK_URL not set; skipping Pokémon GO events")
+        beat("pogo", skip="POKEMON_GO_WEBHOOK_URL not set")
         return
     seen = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else []
     seen_set = set(seen)
@@ -207,6 +210,7 @@ def main():
     if not DRY_RUN:
         STATE_FILE.write_text(json.dumps(seen[-500:], indent=1) + "\n")
     print(f"{count} Pokémon GO event(s) posted")
+    beat("pogo", ok=True, posted=0 if DRY_RUN else count)
 
 
 if __name__ == "__main__":
@@ -214,3 +218,4 @@ if __name__ == "__main__":
         main()
     except Exception as ex:  # never break the spoiler workflow
         print(f"Pokémon GO bot error: {ex}")
+        beat("pogo", error=ex)

@@ -126,15 +126,33 @@ jobs:
           path: price_history
           key: prices-${{ github.run_id }}
 
+      - name: Check bot health (alerts on quiet skips)
+        if: always()                 # also runs when spoilers failed, so stale bots still alert
+        continue-on-error: true
+        env:
+          HEALTH_WEBHOOK_URL: ${{ secrets.HEALTH_WEBHOOK_URL }}
+        run: python3 healthcheck.py
+
       - name: Save seen cards
+        if: always()                 # keep heartbeats and alert state even when a step failed
         run: |
           git config user.name "spoiler-bot"
           git config user.email "spoiler-bot@users.noreply.github.com"
           git add seen.json
-          for f in posted_deals.json deals_thread.txt arena_seen.json arena_thread.txt pogo_seen.json free_games_seen.json trophies_state.json rss_seen.json slickdeals_thread.txt mtgcompare_seen.json hub_state.json game_state.json; do
+          for f in posted_deals.json deals_thread.txt arena_seen.json arena_thread.txt pogo_seen.json free_games_seen.json trophies_state.json rss_seen.json slickdeals_thread.txt mtgcompare_seen.json hub_state.json game_state.json bot_health.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
-          git diff --cached --quiet || (git commit -m "Update seen cards" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Update seen cards"
+          # Someone may have pushed during the run (e.g. an edit to missing_shinies.json):
+          # rebase onto it instead of losing this run's state.
+          for i in 1 2 3; do
+            if git pull --rebase --quiet origin main && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          echo "Couldn't push state after 3 tries"
+          exit 1
 
       - name: Alert after 3 failed runs in a row
         if: failure()
