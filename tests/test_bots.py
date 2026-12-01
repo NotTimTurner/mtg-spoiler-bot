@@ -3,7 +3,7 @@ import json
 import unittest
 
 import scenarios
-from harness import run_bot
+from harness import Resp, http_error, run_bot, serve
 
 
 def run(name, dry=False, files=None, delete=None, **discord_opts):
@@ -48,6 +48,28 @@ class Spoilers(unittest.TestCase):
         self.assertEqual(r.posts, [])
         self.assertIn("First run", r.stdout)
 
+    def test_failed_second_batch_keeps_the_first_batch_seen(self):
+        cards = {"object": "list", "has_more": False, "data": [
+            {"id": f"n{i}", "name": f"New Card {i}", "oracle_id": f"on{i}", "collector_number": str(100 + i),
+             "rarity": "common", "type_line": "Instant", "image_status": "highres_scan",
+             "image_uris": {"normal": f"https://img.test/n{i}.jpg"}} for i in range(12)]}
+        calls = {"n": 0}
+
+        def discord_fails_second_time(req):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                raise http_error(req.full_url, 500)
+            return Resp(b"", status=204)
+        sc = scenarios.spoiler()
+        routes = [("api.scryfall.com/sets", serve("scryfall_sets.json")),
+                  ("q=e%3Atst", lambda req: Resp(cards)),
+                  ("q=e%3Atsc", lambda req: Resp({"data": [], "has_more": False})),
+                  ("discord.com", discord_fails_second_time)]
+        r = run_bot(sc["script"], routes, sc["env"], sc["files"])
+        self.assertEqual(r.raised, "HTTPError")
+        seen = r.state("seen.json")["tst"]
+        self.assertEqual(len([c for c in seen if c.startswith("n")]), 10)   # first 10 posted and saved; 2 retry next run
+
     def test_discord_rate_limit_is_retried(self):
         r = run("spoiler", rate_limit_first=True)
         self.assertEqual(len(r.posts), 2)
@@ -61,6 +83,17 @@ class Deals(unittest.TestCase):
         self.assertEqual(urls, ["deals?wait=true&thread_id=1572958267640913930", "tournaments?wait=true",
                                 "deals?wait=true&thread_id=1572958267640913930"])
         self.assertEqual(r.state("posted_deals.json"), ["deal-001", "deal-002", "deal-003"])
+
+    def test_rate_limit_waits_for_next_run_instead_of_a_new_thread(self):
+        sc = scenarios.deals()
+
+        def rate_limited(req):
+            raise http_error(req.full_url, 429, b'{"retry_after": 5}')
+        routes = [r for r in sc["routes"] if r[0] != "discord.com"] + [("discord.com", rate_limited)]
+        r = run_bot(sc["script"], routes, sc["env"], sc["files"], sc["delete"])
+        self.assertEqual(len(r.posts), 1)                       # tried once, no "start a thread" request
+        self.assertNotIn("deals_thread.txt", r.files)
+        self.assertNotIn("posted_deals.json", r.files)          # nothing marked posted: retried next run
 
     def test_deleted_thread_starts_a_new_one(self):
         r = run("deals", thread_gone=True)
@@ -96,12 +129,27 @@ class MTGCompare(unittest.TestCase):
         again = run("mtgcompare", files={"mtgcompare_seen.json": json.dumps(seen)})
         self.assertEqual(again.posts, [])
 
-    def test_outside_run_window_skips_quietly(self):
+    def test_once_per_slot_however_late_the_run(self):
         sc = scenarios.mtgcompare()
         env = {k: v for k, v in sc["env"].items() if k != "FORCE"}
-        r = run_bot(sc["script"], sc["routes"], env, sc["files"])
-        # depends on the clock: either it's a run window or it says it skipped; never an error
-        self.assertEqual(r.raised, "")
+        first = run_bot(sc["script"], sc["routes"], env, sc["files"], sc["delete"])
+        self.assertEqual(len(first.posts), 3)                        # no state yet: checks right away
+        slot = first.state("mtgcompare_state.json")["lastSlot"]
+        second = run_bot(sc["script"], sc["routes"], env,
+                         {**sc["files"], "mtgcompare_state.json": json.dumps({"lastSlot": slot})}, sc["delete"])
+        self.assertEqual(second.posts, [])
+        self.assertIn("already checked", second.stdout)
+
+    def test_slots(self):
+        from datetime import datetime, timezone
+        from harness import import_bot
+        slot = import_bot("mtgcompare_bot").current_slot
+        utc = lambda s: datetime.fromisoformat(s).replace(tzinfo=timezone.utc)
+        self.assertEqual(slot(utc("2026-12-01T12:00")), "2026-12-01T12")
+        self.assertEqual(slot(utc("2026-12-01T12:50")), "2026-12-01T12")   # a late run still counts for 12:00
+        self.assertEqual(slot(utc("2026-12-01T22:59")), "2026-12-01T12")
+        self.assertEqual(slot(utc("2026-12-01T23:40")), "2026-12-01T23")
+        self.assertEqual(slot(utc("2026-12-02T03:00")), "2026-12-01T23")   # after midnight: yesterday's 23:00
 
 
 class PokemonGo(unittest.TestCase):

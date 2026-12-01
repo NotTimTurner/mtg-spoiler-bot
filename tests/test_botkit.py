@@ -72,6 +72,28 @@ class Webhooks(unittest.TestCase):
         self.assertEqual(tmp.read_text(), "new-thread-1\n")
         self.assertEqual(json.loads(self.calls[1].data)["thread_name"], "Finds")
 
+    def test_rate_limit_or_outage_never_starts_a_thread(self):
+        for code in (429, 500, 502, 503):
+            with self.subTest(code=code):
+                tmp = Path(tempfile.mkdtemp()) / "thread.txt"
+                tmp.write_text("111\n")
+
+                def busy(req, code=code):
+                    raise http_error(req.full_url, code, b'{"retry_after": 1}')
+                with self.fake_web(busy):
+                    with self.assertRaises(urllib.error.HTTPError):
+                        bk.post_in_thread("https://discord.com/api/webhooks/1/x", {}, tmp, "",
+                                          new_thread={"name": "Finds", "tags": []})
+                self.assertEqual(len(self.calls), 1)          # no second "start a thread" request
+                self.assertEqual(tmp.read_text(), "111\n")    # saved thread id untouched
+
+    def test_archived_or_locked_thread_starts_a_new_one(self):
+        for code, body in ((403, b"{}"), (400, b'{"code": 50083}'), (400, b'{"code": 160005}')):
+            with self.subTest(code=code, body=body):
+                self.assertTrue(bk.thread_unusable(http_error("u", code, body)))
+        self.assertFalse(bk.thread_unusable(http_error("u", 400, b'{"code": 50035}')))  # bad payload: not a thread problem
+        self.assertFalse(bk.thread_unusable(http_error("u", 404, b'{"code": 10015}')))  # the webhook itself is gone
+
     def test_thread_without_fallback_raises(self):
         tmp = Path(tempfile.mkdtemp()) / "none.txt"
         with self.fake_web(discord(thread_gone=True)):

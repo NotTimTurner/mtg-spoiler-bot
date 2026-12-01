@@ -315,16 +315,7 @@ def read_fitbit(since, today):
         page += 1
         if not token:
             break
-    try:  # TEST ONLY (Nov 21): does Lose It food reach the Health API? Read and print, nothing else
-        nut = rollup(tok, "nutrition-log", today - timedelta(days=1), end)
-        for k in sorted(nut):
-            log(f"Nutrition test {k}: " + json.dumps({a: b for a, b in nut[k].items() if not a.startswith("civil")}, sort_keys=True)[:1500])
-        if not nut:
-            log("Nutrition test: no data")
-    except urllib.error.HTTPError as ex:
-        log(f"Nutrition test failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:300])
-    except Exception as ex:
-        log(f"Nutrition test failed: {type(ex).__name__}: {str(ex)[:200]}")
+    # (The Nov 21 "Nutrition test" that printed food-log values into the public Actions log was removed.)
     try:  # Nov 28: resting heart rate + HRV for the Day page's recovery line (display only; counts go in the public log, never values)
         rec = read_recovery(tok, today)
         for k, v in rec.items():

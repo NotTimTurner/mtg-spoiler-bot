@@ -5,7 +5,7 @@
 // one warning to the channel and stops until the secret is refreshed
 // (sign in at playstation.com, then open https://ca.account.sony.com/api/v1/ssocookie).
 //
-// Runs once an hour (the first run in each hour) to keep PSN logins low.
+// Runs about once an hour (when the last attempt was 55+ minutes ago) to keep PSN logins low.
 // State (last check time, titles) is kept in trophies_state.json.
 // Never fails the workflow.
 //
@@ -66,9 +66,12 @@ async function main() {
     return;
   }
   const state = fs.existsSync(STATE_FILE) ? JSON.parse(fs.readFileSync(STATE_FILE, "utf8")) : null;
-  const minute = new Date().getUTCMinutes();
-  if (state && minute >= 15 && process.env.FORCE !== "1") {
-    console.log("Trophies: checked hourly; skipping this run");
+  // Hourly: check when the last attempt was 55+ minutes ago, however late GitHub started
+  // this run (it used to need a run in the first 15 minutes of the hour and skipped the
+  // whole hour otherwise). Failed sign-ins count as attempts, so PSN logins stay hourly.
+  const last = state && (state.lastAttempt || state.lastCheck);
+  if (last && Date.now() - new Date(last).getTime() < 55 * 60 * 1000 && process.env.FORCE !== "1") {
+    console.log("Trophies: checked within the hour; skipping this run");
     return;
   }
   const runStart = new Date().toISOString();
@@ -79,9 +82,12 @@ async function main() {
   } catch (e) {
     console.log(`Trophies: PSN sign-in failed: ${e.message}`);
     beat({ skip: "PSN sign-in failed (PSN_NPSSO expired?)" });
-    if (state && !state.authWarned) {
-      await post({ content: "Trophy feed paused: the PlayStation sign-in token (PSN_NPSSO) has expired. Refresh the repo secret to turn it back on." });
-      state.authWarned = true;
+    if (state) {
+      if (!state.authWarned) {
+        await post({ content: "Trophy feed paused: the PlayStation sign-in token (PSN_NPSSO) has expired. Refresh the repo secret to turn it back on." });
+        state.authWarned = true;
+      }
+      state.lastAttempt = runStart;
       saveState(state);
     }
     return;
@@ -153,7 +159,7 @@ async function main() {
     console.log(`Now Playing card error: ${e.message}`);
   }
   const cutoff = Date.now() - 8 * 864e5;
-  saveState({ lastCheck: runStart, authWarned: false, lastRecap: recapDate || state.lastRecap,
+  saveState({ lastCheck: runStart, lastAttempt: runStart, authWarned: false, lastRecap: recapDate || state.lastRecap,
     week: week.filter((w) => new Date(w.at).getTime() > cutoff), lastTrophy,
     nowPlayingId: nowPlaying.id, nowPlayingSig: nowPlaying.sig });
   console.log(`${count} trophy(s) posted`);

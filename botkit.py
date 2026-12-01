@@ -174,6 +174,26 @@ def chunks(text, size=1900):
 
 # ---------- forum threads ----------
 
+# Discord error codes that mean the thread itself can't be used any more
+# (10003 Unknown Channel, 50083 thread archived, 160005 thread locked).
+_THREAD_GONE_CODES = {10003, 50083, 160005}
+
+
+def thread_unusable(error):
+    """True when an HTTP error means the thread is gone or closed: 404, 403, or a Discord
+    error code saying so. Rate limits (429) and Discord outages (5xx) are not: those
+    must not start a duplicate thread."""
+    if error.code not in (400, 403, 404):
+        return False
+    try:
+        code = json.loads(error.read() or b"{}").get("code")
+    except (ValueError, AttributeError, OSError):
+        code = None
+    if code == 10015:  # Unknown Webhook: the webhook itself is gone, a new thread won't help
+        return False
+    return error.code in (403, 404) or code in _THREAD_GONE_CODES
+
+
 def read_thread_id(path, default=""):
     path = Path(path)
     return (path.read_text().strip() if path.exists() else "") or default
@@ -182,8 +202,10 @@ def read_thread_id(path, default=""):
 def post_in_thread(webhook, payload, thread_file, default="", new_thread=None, attachment=None,
                    log_prefix="", timeout=30, ua=DISCORD_UA):
     """Post into the forum thread whose id is in `thread_file` (or `default`).
-    new_thread = {"name": ..., "tags": [...]}: if posting there fails with an HTTP error, or
-    there's no id yet, start that thread and save its id. Without new_thread, errors raise.
+    new_thread = {"name": ..., "tags": [...]}: if the thread is gone or closed (see
+    thread_unusable), or there's no id yet, start that thread and save its id. Any other
+    error (rate limit, Discord outage) raises, so the post is retried next run.
+    Without new_thread, every error raises.
     attachment = (bytes, content_type, filename, boundary_prefix) for one uploaded file.
     Returns (thread id, True if a new thread was started)."""
     def send(p, query):
@@ -201,7 +223,7 @@ def post_in_thread(webhook, payload, thread_file, default="", new_thread=None, a
             send(payload, f"?wait=true&thread_id={tid}")
             return tid, False
         except urllib.error.HTTPError as e:
-            if not new_thread:
+            if not new_thread or not thread_unusable(e):
                 raise
             print(f"{log_prefix}Couldn't post in thread {tid} ({e.code}); starting a new thread")
     elif not new_thread:

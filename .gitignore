@@ -1,3 +1,5 @@
 __pycache__/
 # price history lives in the Actions cache, not the repo
 price_history/
+# only the encrypted game_state.enc is committed (see state_crypt.py)
+game_state.json
