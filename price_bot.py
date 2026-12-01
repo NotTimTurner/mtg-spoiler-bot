@@ -17,16 +17,12 @@ Env vars:
 """
 import gzip
 import json
-import os
-import time
-import urllib.request
 from datetime import datetime, timedelta
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from heartbeat import beat
+from botkit import HERE, beat, dry_run, env, log, open_url, post_webhook
 
-HIST = Path(__file__).with_name("price_history")
+HIST = HERE / "price_history"
 ET = ZoneInfo("America/New_York")
 LOOKBACK_DAYS = 3
 KEEP_DAYS = 8
@@ -35,22 +31,21 @@ MIN_OLD = 0.50         # ignore cards that were basically free
 MIN_JUMP_PCT = 50
 MIN_JUMP_USD = 2.00
 MAX_POSTS = 15
-WEBHOOK = os.environ.get("PRICE_ALERTS_WEBHOOK_URL", "")
-DRY_RUN = os.environ.get("DRY_RUN") == "1"
-FORCE = os.environ.get("FORCE") == "1"
+WEBHOOK = env("PRICE_ALERTS_WEBHOOK_URL")
+DRY_RUN = dry_run()
+FORCE = env("FORCE") == "1"
 UA = "MTGSpoilerDiscordBot/1.0 (github.com/NotTimTurner/mtg-spoiler-bot)"
 
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    return urllib.request.urlopen(req, timeout=300)
+    return open_url(url, headers={"User-Agent": UA, "Accept": "application/json"}, timeout=300)
 
 
 def iter_cards(meta):
     """Yield card objects from Scryfall's bulk file (new gzipped JSON Lines, or the old JSON array)."""
     url = meta.get("jsonl_download_uri")
     if url:
-        print(f"Downloading {url} ({meta.get('compressed_size', 0) // 1_000_000} MB compressed)")
+        log(f"Downloading {url} ({meta.get('compressed_size', 0) // 1_000_000} MB compressed)")
         with get(url) as r, gzip.open(r, "rt", encoding="utf-8") as lines:
             for line in lines:
                 line = line.strip()
@@ -58,7 +53,7 @@ def iter_cards(meta):
                     yield json.loads(line)
         return
     url = meta["download_uri"]
-    print(f"Downloading {url} ({meta.get('size', 0) // 1_000_000} MB)")
+    log(f"Downloading {url} ({meta.get('size', 0) // 1_000_000} MB)")
     with get(url) as r:
         yield from json.load(r)
 
@@ -78,17 +73,9 @@ def snapshot():
     return snap
 
 
-def post(payload):
-    req = urllib.request.Request(
-        WEBHOOK, data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json",
-                 "User-Agent": "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)"})
-    urllib.request.urlopen(req, timeout=30).read()
-
-
 def main():
     if not WEBHOOK and not DRY_RUN:
-        print("PRICE_ALERTS_WEBHOOK_URL not set; skipping price alerts")
+        log("PRICE_ALERTS_WEBHOOK_URL not set; skipping price alerts")
         beat("price", skip="PRICE_ALERTS_WEBHOOK_URL not set")
         return
     HIST.mkdir(exist_ok=True)
@@ -97,11 +84,11 @@ def main():
     today = now.strftime("%Y-%m-%d")
     files = sorted(HIST.glob("prices-*.json.gz"))
     if not FORCE and (now.hour < 11 or any(f.name == f"prices-{today}.json.gz" for f in files)):
-        print("Price alerts: already checked today (or before 11 AM ET); skipping")
+        log("Price alerts: already checked today (or before 11 AM ET); skipping")
         return
 
     snap = snapshot()
-    print(f"Price snapshot: {len(snap)} prices")
+    log(f"Price snapshot: {len(snap)} prices")
     with gzip.open(HIST / f"prices-{today}.json.gz", "wt") as f:
         json.dump({k: v[0] for k, v in snap.items()}, f)
     (HIST / "UPDATED").write_text(today)
@@ -114,7 +101,7 @@ def main():
             f.unlink()
     older = [f for f in older if f.exists()]
     if not older:
-        print("Price alerts: first snapshot saved; alerts start tomorrow")
+        log("Price alerts: first snapshot saved; alerts start tomorrow")
         return
     base_file = next((f for f in reversed(older) if f.name <= f"prices-{target}.json.gz"), older[0])
     with gzip.open(base_file, "rt") as f:
@@ -136,7 +123,7 @@ def main():
         if (s[3], s[7]) not in seen:
             seen.add((s[3], s[7]))
             top.append(s)
-    print(f"Price alerts: {len(top)} cards up {MIN_JUMP_PCT}%+ since {base_day}")
+    log(f"Price alerts: {len(top)} cards up {MIN_JUMP_PCT}%+ since {base_day}")
     if not top:
         return
     lines = [f"**[{n}]({u})** ({s} #{c}{', foil' if foil else ''}): ${o:.2f} → **${p:.2f}** (+{pct:.0f}%)"
@@ -149,9 +136,9 @@ def main():
         "footer": {"text": f"TCGplayer market via Scryfall · min ${MIN_PRICE:.0f}, +{MIN_JUMP_PCT}% and +${MIN_JUMP_USD:.0f}"},
     }
     if DRY_RUN:
-        print(json.dumps(embed, indent=1))
+        log(json.dumps(embed, indent=1))
     else:
-        post({"username": "Price Alerts", "embeds": [embed], "allowed_mentions": {"parse": []}})
+        post_webhook(WEBHOOK, {"username": "Price Alerts", "embeds": [embed], "allowed_mentions": {"parse": []}})
         beat("price", posted=1)
 
 
@@ -159,5 +146,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as ex:  # never break the spoiler workflow
-        print(f"Price bot error: {ex}")
+        log(f"Price bot error: {ex}")
         beat("price", error=ex)
