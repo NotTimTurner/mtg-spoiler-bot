@@ -24,15 +24,12 @@ import json
 import os
 import time
 import urllib.error
-import urllib.request
 from datetime import date, datetime, timedelta, time as dtime
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from heartbeat import beat
+from botkit import DISCORD_UA, HERE, beat, dry_run, get_bytes, load_json, log, post_webhook, save_json
 
 ET = ZoneInfo("America/New_York")
-HERE = Path(__file__).parent
 STATE_FILE = HERE / "hub_state.json"
 MISSING_FILE = HERE / "missing_shinies.json"
 DEX_TOTAL = 1359          # HOME living dex entries tracked in CTA Dex (Nov 14, 2026)
@@ -41,9 +38,9 @@ LAT, LON, PLACE = 40.1215, -75.3399, "Norristown"
 GIVEAWAYS_URL = "https://www.gamerpower.com/api/filter?platform=epic-games-store.steam.gog&type=game"
 CH_SPOILERS, CH_DEALS, CH_TROPHIES = "1224728498900570242", "1572361786873614387", "1572430946752528424"
 POGO_URL = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.min.json"
-DRY_RUN = os.environ.get("DRY_RUN") == "1"
+DRY_RUN = dry_run()
 CAL_FAILS = []
-UA = "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)"
+UA = DISCORD_UA
 
 WMO = {0: "☀️ Clear", 1: "🌤️ Mostly clear", 2: "⛅ Partly cloudy", 3: "☁️ Cloudy", 45: "🌫️ Fog", 48: "🌫️ Fog",
        51: "🌦️ Light drizzle", 53: "🌦️ Drizzle", 55: "🌧️ Heavy drizzle", 56: "🌧️ Freezing drizzle",
@@ -56,19 +53,17 @@ DAY_PAGE_URL = "https://claude.ai/artifact/Sc8KaeyS6coqmWZpaw5fS6"  # Tim's Day 
 
 
 def get(url, timeout=30):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    return urllib.request.urlopen(req, timeout=timeout).read()
+    return get_bytes(url, headers={"User-Agent": UA}, timeout=timeout)
 
 
 def webhook_send(url, payload, edit_id=None):
     """Post (or edit) a webhook message; returns the message id."""
     if DRY_RUN:
-        print("WOULD", "EDIT" if edit_id else "POST", json.dumps(payload, ensure_ascii=False)[:1500])
+        log("WOULD", "EDIT" if edit_id else "POST", json.dumps(payload, ensure_ascii=False)[:1500])
         return edit_id or "dry-run"
-    target = f"{url}/messages/{edit_id}" if edit_id else f"{url}?wait=true"
-    req = urllib.request.Request(target, data=json.dumps(payload).encode(), method="PATCH" if edit_id else "POST",
-                                 headers={"Content-Type": "application/json", "User-Agent": UA})
-    return json.loads(urllib.request.urlopen(req, timeout=30).read())["id"]
+    if edit_id:
+        return post_webhook(f"{url}/messages/{edit_id}", payload, method="PATCH")["id"]
+    return post_webhook(url, payload, "?wait=true")["id"]
 
 
 # ---------- #today ----------
@@ -97,7 +92,7 @@ def calendar_lines(today):
         try:
             cal = icalendar.Calendar.from_ical(get(url))
         except Exception as ex:
-            print(f"Today: a calendar failed to load ({type(ex).__name__})")  # never print the secret URL
+            log(f"Today: a calendar failed to load ({type(ex).__name__})")  # never print the secret URL
             CAL_FAILS.append(type(ex).__name__)
             continue
         name = str(cal.get("X-WR-CALNAME", "")).strip()
@@ -269,7 +264,7 @@ def gaming_lines(today):
         if ending:
             out.append("🎁 Free game ending **today**: " + ", ".join(ending[:4]))
     except Exception as ex:
-        print(f"Today: free games failed: {type(ex).__name__}")
+        log(f"Today: free games failed: {type(ex).__name__}")
     return out
 
 
@@ -296,7 +291,7 @@ def health_lines(problems):
 def post_today(state, now):
     hook = os.environ.get("TODAY_WEBHOOK_URL", "")
     if not hook and not DRY_RUN:
-        print("Today: TODAY_WEBHOOK_URL not set; skipping")
+        log("Today: TODAY_WEBHOOK_URL not set; skipping")
         beat("today", skip="TODAY_WEBHOOK_URL not set")
         return
     today = now.date()
@@ -309,7 +304,7 @@ def post_today(state, now):
         try:
             val = fn()
         except Exception as ex:
-            print(f"Today: {label} failed: {type(ex).__name__}: {str(ex)[:120]}")
+            log(f"Today: {label} failed: {type(ex).__name__}: {str(ex)[:120]}")
             problems.append(f"{label} couldn't load")
             return
         if val is None:
@@ -328,7 +323,7 @@ def post_today(state, now):
     try:
         pogo = todays_pogo(today)
     except Exception as ex:
-        print(f"Today: Pokémon GO failed: {type(ex).__name__}")
+        log(f"Today: Pokémon GO failed: {type(ex).__name__}")
         problems.append("Pokémon GO events couldn't load")
 
     def pogo_text():
@@ -351,7 +346,7 @@ def post_today(state, now):
              "footer": {"text": "Tim HQ · daily"}}
     webhook_send(hook, {"username": "Today", "embeds": [embed], "allowed_mentions": {"parse": []}})
     state["todayPosted"] = today.isoformat()
-    print(f"Today: posted ({len(fields)} sections)")
+    log(f"Today: posted ({len(fields)} sections)")
     beat("today", ok=True, posted=0 if DRY_RUN else 1)
 
 
@@ -360,7 +355,7 @@ def post_today(state, now):
 def post_shiny(state, now):
     hook = os.environ.get("SHINY_WEBHOOK_URL", "")
     if not hook and not DRY_RUN:
-        print("Shiny: SHINY_WEBHOOK_URL not set; skipping")
+        log("Shiny: SHINY_WEBHOOK_URL not set; skipping")
         return
     missing = json.loads(MISSING_FILE.read_text())
     if isinstance(missing, dict):  # {"_note": ..., "missing": [...]}
@@ -394,11 +389,11 @@ def post_shiny(state, now):
             raise
         msg_id = webhook_send(hook, payload)  # card was deleted: post a new one
     state.update(shinyMsgId=msg_id, shinyMissing=len(missing), shinyDay=now.date().isoformat())
-    print(f"Shiny: card updated ({have}/{DEX_TOTAL})")
+    log(f"Shiny: card updated ({have}/{DEX_TOTAL})")
 
 
 def main():
-    state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
+    state = load_json(STATE_FILE, {})
     now = datetime.now(ET)
     if "counts" not in state:  # baseline so the first Overnight recap has numbers
         try:
@@ -409,16 +404,16 @@ def main():
         try:
             part(state, now)
         except Exception as ex:
-            print(f"Hub bot: {part.__name__} error: {type(ex).__name__}: {str(ex)[:200]}")
+            log(f"Hub bot: {part.__name__} error: {type(ex).__name__}: {str(ex)[:200]}")
             if part is post_today:
                 beat("today", error=ex)
         time.sleep(1)
     if not DRY_RUN:
-        STATE_FILE.write_text(json.dumps(state, indent=1) + "\n")
+        save_json(STATE_FILE, state)
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as ex:  # never break the spoiler workflow
-        print(f"Hub bot error: {ex}")
+        log(f"Hub bot error: {ex}")
