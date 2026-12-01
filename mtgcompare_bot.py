@@ -9,16 +9,13 @@ State: mtgcompare_seen.json (slug|price keys; a further drop posts again).
 Set DRY_RUN=1 to print instead of posting.
 """
 import html
-import json
-import os
 import re
 import sys
 import time
-import urllib.request
 import urllib.robotparser
 from datetime import datetime, timezone
 
-from heartbeat import beat
+from botkit import HERE, beat, dry_run, env, get_text, load_json, log, post_webhook, read_thread_id, save_json
 
 BASE = "https://mtgcompare.app"
 PAGES = ["/us/price-moves", "/us/hot-100"]  # drops (▼) are read from both
@@ -27,8 +24,8 @@ MIN_STORES = 2           # in stock at 2+ stores
 MIN_PRICE = 10.0         # skip single packs and other small change
 MAX_POSTS = 10           # per run
 RUN_HOURS_UTC = {12, 23}  # ~7-8 AM and ~6-7 PM ET; only first 15 min of the hour
-SEEN_FILE = "mtgcompare_seen.json"
-THREAD_FILE = "deals_thread.txt"
+SEEN_FILE = HERE / "mtgcompare_seen.json"
+THREAD_FILE = HERE / "deals_thread.txt"
 DEFAULT_THREAD = "1572958267640913930"  # "Sealed & Secret Lair Finds" (same fallback as deals_bot.py; deals_thread.txt only exists after a thread is re-created)
 UA = "NotTimTurner-mtg-spoiler-bot (+https://github.com/NotTimTurner/mtg-spoiler-bot)"
 
@@ -41,9 +38,7 @@ DROP_RE = re.compile(r"▼\s*([\d.]+)\s*%\s*·\s*\$([\d,.]+)\s*(?:→\s*\$([\d,.
 
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read().decode("utf-8", "replace")
+    return get_text(url, headers={"User-Agent": UA})
 
 
 def allowed(path):
@@ -76,51 +71,48 @@ def parse(page_html):
 
 
 def post(webhook, thread_id, item):
-    url = f"{webhook}?thread_id={thread_id}&wait=true"
     content = (
         f"📉 **{item['title']}**\n"
         f"${item['new']:,.2f} (was ${item['old']:,.2f}, down {item['pct']:.1f}%) · "
         f"in stock at {item['stores']} of {item['total']} stores\n"
         f"<{BASE}{item['slug']}> · via MTGCompare, check the store's page before buying"
     )
-    body = json.dumps({"content": content, "allowed_mentions": {"parse": []}}).encode()
-    req = urllib.request.Request(url, data=body, method="POST",
-                                 headers={"Content-Type": "application/json", "User-Agent": UA})
-    urllib.request.urlopen(req, timeout=30).read()
+    post_webhook(webhook, {"content": content, "allowed_mentions": {"parse": []}},
+                 query=f"?thread_id={thread_id}&wait=true", ua=UA)
 
 
 def main():
     now = datetime.now(timezone.utc)
-    dry = os.environ.get("DRY_RUN") == "1"
-    if not dry and not (now.hour in RUN_HOURS_UTC and now.minute < 15) and os.environ.get("FORCE") != "1":
-        print("MTGCompare: not a run window, skipping")
+    dry = dry_run()
+    if not dry and not (now.hour in RUN_HOURS_UTC and now.minute < 15) and env("FORCE") != "1":
+        log("MTGCompare: not a run window, skipping")
         return
-    webhook = os.environ.get("DEALS_DISCORD_WEBHOOK_URL")
+    webhook = env("DEALS_DISCORD_WEBHOOK_URL")
     if not webhook and not dry:
-        print("MTGCompare: no DEALS_DISCORD_WEBHOOK_URL, skipping")
+        log("MTGCompare: no DEALS_DISCORD_WEBHOOK_URL, skipping")
         beat("mtgcompare", skip="DEALS_DISCORD_WEBHOOK_URL not set")
         return
-    thread_id = (open(THREAD_FILE).read().strip() if os.path.exists(THREAD_FILE) else "") or DEFAULT_THREAD
+    thread_id = read_thread_id(THREAD_FILE, DEFAULT_THREAD)
     if not thread_id and not dry:
-        print("MTGCompare: no deals_thread.txt yet, skipping")
+        log("MTGCompare: no deals_thread.txt yet, skipping")
         beat("mtgcompare", skip="no deals thread id")
         return
 
-    seen = json.load(open(SEEN_FILE)) if os.path.exists(SEEN_FILE) else []
+    seen = load_json(SEEN_FILE, [])
     found = {}
     pages_read, last_problem = 0, None
     for path in PAGES:
         if not allowed(path):
-            print(f"MTGCompare: robots.txt disallows {path}, skipping it")
+            log(f"MTGCompare: robots.txt disallows {path}, skipping it")
             last_problem = f"robots.txt disallows {path}"
             continue
         try:
             page_items = parse(get(BASE + path))
-            print(f"MTGCompare: {path} -> {len(page_items)} drops over {MIN_DROP_PCT}%")
+            log(f"MTGCompare: {path} -> {len(page_items)} drops over {MIN_DROP_PCT}%")
             found.update(page_items)
             pages_read += 1
         except Exception as e:
-            print(f"MTGCompare: failed to read {path}: {e}")
+            log(f"MTGCompare: failed to read {path}: {e}")
             last_problem = f"couldn't read {path} ({type(e).__name__})"
         time.sleep(2)
 
@@ -128,15 +120,15 @@ def main():
                  if f"{i['slug']}|{i['new']:.2f}" not in seen][:MAX_POSTS]
     for item in new_items:
         if dry:
-            print("WOULD POST:", item)
+            log("WOULD POST:", item)
         else:
             post(webhook, thread_id, item)
             time.sleep(1.5)
         seen.append(f"{item['slug']}|{item['new']:.2f}")
 
-    print(f"MTGCompare: posted {len(new_items)}")
+    log(f"MTGCompare: posted {len(new_items)}")
     if not dry:
-        json.dump(seen[-2000:], open(SEEN_FILE, "w"), indent=0)
+        save_json(SEEN_FILE, seen[-2000:], indent=0, newline=False)
     # a check only counts when at least one page was read and parsed
     beat("mtgcompare", ok=pages_read > 0, posted=0 if dry else len(new_items), skip=last_problem)
 
@@ -145,6 +137,6 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as e:
-        print(f"MTGCompare error: {e}")
+        log(f"MTGCompare error: {e}")
         beat("mtgcompare", error=e)
         sys.exit(1)
