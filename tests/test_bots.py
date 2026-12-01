@@ -3,7 +3,7 @@ import json
 import unittest
 
 import scenarios
-from harness import run_bot
+from harness import Resp, http_error, run_bot, serve
 
 
 def run(name, dry=False, files=None, delete=None, **discord_opts):
@@ -61,6 +61,17 @@ class Deals(unittest.TestCase):
         self.assertEqual(urls, ["deals?wait=true&thread_id=1572958267640913930", "tournaments?wait=true",
                                 "deals?wait=true&thread_id=1572958267640913930"])
         self.assertEqual(r.state("posted_deals.json"), ["deal-001", "deal-002", "deal-003"])
+
+    def test_rate_limit_waits_for_next_run_instead_of_a_new_thread(self):
+        sc = scenarios.deals()
+
+        def rate_limited(req):
+            raise http_error(req.full_url, 429, b'{"retry_after": 5}')
+        routes = [r for r in sc["routes"] if r[0] != "discord.com"] + [("discord.com", rate_limited)]
+        r = run_bot(sc["script"], routes, sc["env"], sc["files"], sc["delete"])
+        self.assertEqual(len(r.posts), 1)                       # tried once, no "start a thread" request
+        self.assertNotIn("deals_thread.txt", r.files)
+        self.assertNotIn("posted_deals.json", r.files)          # nothing marked posted: retried next run
 
     def test_deleted_thread_starts_a_new_one(self):
         r = run("deals", thread_gone=True)
