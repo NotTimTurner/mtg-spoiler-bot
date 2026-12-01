@@ -157,6 +157,15 @@ jobs:
           echo "Couldn't push state after 3 tries"
           exit 1
 
+      - name: Ping the outside heartbeat (alerts if runs stop altogether)
+        if: always()
+        continue-on-error: true
+        env:
+          HEARTBEAT_PING_URL: ${{ secrets.HEARTBEAT_PING_URL }}
+        run: |
+          if [ -z "$HEARTBEAT_PING_URL" ]; then echo "HEARTBEAT_PING_URL not set; no ping"; exit 0; fi
+          curl -fsS -m 10 --retry 3 -o /dev/null "$HEARTBEAT_PING_URL" && echo "Heartbeat pinged"
+
       - name: Fail if spoilers failed
         if: steps.spoilers.outcome == 'failure'
         run: |
