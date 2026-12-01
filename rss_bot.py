@@ -15,18 +15,13 @@ Env vars:
   DRY_RUN=1                 print instead of posting
 """
 import html
-import json
-import os
 import re
 import time
-import urllib.error
-import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
-from pathlib import Path
 
-from heartbeat import beat
+from botkit import HERE, beat, dry_run, env, get_bytes, load_json, log, post_in_thread, post_webhook, save_json
 
 # name, feed url, webhook env var, embed color
 FEEDS = [
@@ -44,18 +39,18 @@ SLICKDEALS = "https://slickdeals.net/newsearch.php?q={}&searcharea=deals&searchi
 DEAL_THREAD = {
     "key": "thread:slickdeals_extra",         # shared seen list, so a deal found by 2 searches posts once
     "name": "Slickdeals: Secret Lair, Collector & Commander",
-    "file": Path(__file__).with_name("slickdeals_thread.txt"),
+    "file": HERE / "slickdeals_thread.txt",
     "tags": ["1572361864002666497", "1572361916251377806"],   # Sealed, Secret Lair (same IDs as deals_bot.py)
     "title_re": re.compile(r"magic|\bmtg\b|secret lair|commander deck|collector booster", re.I),
 }
 for _q in ("secret lair", "collector booster", "commander deck", "mtg"):
     FEEDS.append((f"Slickdeals: {_q}", SLICKDEALS.format(_q.replace(" ", "+")),
                   "DEALS_DISCORD_WEBHOOK_URL", 0x1E88E5, DEAL_THREAD))
-STATE_FILE = Path(__file__).with_name("rss_seen.json")
+STATE_FILE = HERE / "rss_seen.json"
 MAX_PER_FEED = 3          # per run, so a busy feed can't flood the channel
 MAX_AGE = timedelta(days=3)
 KEEP = 300                # ids remembered per feed
-DRY_RUN = os.environ.get("DRY_RUN") == "1"
+DRY_RUN = dry_run()
 UA = "Mozilla/5.0 (compatible; NotTimTurner-news-bot; +https://github.com/NotTimTurner/mtg-spoiler-bot)"
 NS = {
     "atom": "http://www.w3.org/2005/Atom",
@@ -129,29 +124,14 @@ def parse_feed(raw):
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/xml, */*"})
-    return urllib.request.urlopen(req, timeout=30).read()
+    return get_bytes(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/xml, */*"})
 
 
 def thread_post(webhook, payload, thread):
     """Post into the feed's forum thread; start the thread (and save its id) if it's missing."""
-    tid = thread["file"].read_text().strip() if thread["file"].exists() else ""
-    if tid:
-        try:
-            send(webhook + "?wait=true&thread_id=" + tid, payload)
-            return
-        except urllib.error.HTTPError as ex:
-            print(f"RSS: thread {tid} unusable ({ex.code}); starting a new one")
-    msg = send(webhook + "?wait=true", {**payload, "thread_name": thread["name"], "applied_tags": thread["tags"]})
-    thread["file"].write_text(msg["channel_id"] + "\n")
-    print(f"RSS: started thread {thread['name']!r}")
-
-
-def send(url, payload):
-    req = urllib.request.Request(url, data=json.dumps(payload).encode(),
-                                 headers={"Content-Type": "application/json", "User-Agent": UA})
-    raw = urllib.request.urlopen(req, timeout=30).read()
-    return json.loads(raw) if raw else {}
+    _, started = post_in_thread(webhook, payload, thread["file"], new_thread=thread, log_prefix="RSS: ", ua=UA)
+    if started:
+        log(f"RSS: started thread {thread['name']!r}")
 
 
 def post(webhook, name, color, item, thread=None):
@@ -167,31 +147,31 @@ def post(webhook, name, color, item, thread=None):
     if item["image"]:
         embed["image"] = {"url": item["image"]}
     if DRY_RUN:
-        print("WOULD POST:", name, "|", embed["title"], "|", item["link"], "| thread:" if thread else "", thread["name"] if thread else "")
+        log("WOULD POST:", name, "|", embed["title"], "|", item["link"], "| thread:" if thread else "", thread["name"] if thread else "")
         return
     payload = {"username": name[:80], "embeds": [embed], "allowed_mentions": {"parse": []}}
     if thread:
         thread_post(webhook, payload, thread)
     else:
-        send(webhook, payload)
+        post_webhook(webhook, payload, ua=UA)
     time.sleep(2)
 
 
 def main():
-    state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
+    state = load_json(STATE_FILE, {})
     now = datetime.now(timezone.utc)
     total = 0
     feeds_ok, problem = 0, None
-    for name, url, env, color, *rest in FEEDS:
+    for name, url, env_name, color, *rest in FEEDS:
         thread = rest[0] if rest else None
-        webhook = os.environ.get(env, "")
+        webhook = env(env_name)
         if not webhook and not DRY_RUN:
-            print(f"RSS: {name}: {env} not set; skipping")
+            log(f"RSS: {name}: {env_name} not set; skipping")
             continue
         try:
             items = parse_feed(fetch(url))
         except Exception as ex:
-            print(f"RSS: {name}: fetch/parse error: {ex}")
+            log(f"RSS: {name}: fetch/parse error: {ex}")
             problem = f"{name}: fetch/parse error ({type(ex).__name__})"
             continue
         feeds_ok += 1
@@ -206,7 +186,7 @@ def main():
         fresh = [i for i in new if not i["date"] or now - i["date"] <= MAX_AGE]
         fresh.sort(key=lambda i: i["date"] or now)  # oldest first, so channel reads in order
         to_post = fresh[-1:] if first_run else fresh[:MAX_PER_FEED]
-        print(f"RSS: {name}: {len(items)} items, {len(new)} new, posting {len(to_post)}"
+        log(f"RSS: {name}: {len(items)} items, {len(new)} new, posting {len(to_post)}"
               + (" (first run)" if first_run else ""))
         posted_ids = set()
         for item in to_post:
@@ -216,7 +196,7 @@ def main():
                 if thread:
                     group.append(item["link"]); group_set.add(item["link"])
             except Exception as ex:
-                print(f"RSS: {name}: post error: {ex}")
+                log(f"RSS: {name}: post error: {ex}")
                 break
         # remember posted items, stale items, and on first run everything
         for i in new:
@@ -228,8 +208,8 @@ def main():
                 group.extend(i["link"] for i in new if i["link"] not in group_set)
             state[thread["key"]] = group[-KEEP:]
     if not DRY_RUN:
-        STATE_FILE.write_text(json.dumps(state, indent=1) + "\n")
-    print(f"RSS: {total} article(s) posted")
+        save_json(STATE_FILE, state)
+    log(f"RSS: {total} article(s) posted")
     beat("rss", ok=feeds_ok > 0, posted=0 if DRY_RUN else total, skip=problem)
 
 
@@ -237,5 +217,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as ex:  # never break the spoiler workflow
-        print(f"RSS bot error: {ex}")
+        log(f"RSS bot error: {ex}")
         beat("rss", error=ex)
