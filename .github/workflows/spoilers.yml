@@ -22,6 +22,9 @@ jobs:
           ref: main              # always use the latest repo state, even on re-runs
 
       - name: Post new spoilers
+        id: spoilers
+        continue-on-error: true      # a Scryfall outage no longer stops the other bots;
+                                     # "Fail if spoilers failed" below still fails the run
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python3 spoiler_bot.py
@@ -152,6 +155,12 @@ jobs:
             sleep 5
           done
           echo "Couldn't push state after 3 tries"
+          exit 1
+
+      - name: Fail if spoilers failed
+        if: steps.spoilers.outcome == 'failure'
+        run: |
+          echo "Post new spoilers failed (see that step); the other bots still ran and saved their state."
           exit 1
 
       - name: Alert after 3 failed runs in a row

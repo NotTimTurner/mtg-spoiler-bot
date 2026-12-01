@@ -271,6 +271,8 @@ def main():
                 time.sleep(2)
             for code, card, _ in batch:  # mark seen only after a successful post
                 new_seen[code].append(card["id"])
+            if not DRY_RUN:  # save as we go, so a later failed batch can't re-post this one
+                save_json(STATE_FILE, new_seen, sort_keys=True, newline=False)
 
     # Sets that left the watch window are dropped, which keeps the file small.
     save_json(STATE_FILE, new_seen, sort_keys=True, newline=False)

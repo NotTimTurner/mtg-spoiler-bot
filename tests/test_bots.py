@@ -48,6 +48,28 @@ class Spoilers(unittest.TestCase):
         self.assertEqual(r.posts, [])
         self.assertIn("First run", r.stdout)
 
+    def test_failed_second_batch_keeps_the_first_batch_seen(self):
+        cards = {"object": "list", "has_more": False, "data": [
+            {"id": f"n{i}", "name": f"New Card {i}", "oracle_id": f"on{i}", "collector_number": str(100 + i),
+             "rarity": "common", "type_line": "Instant", "image_status": "highres_scan",
+             "image_uris": {"normal": f"https://img.test/n{i}.jpg"}} for i in range(12)]}
+        calls = {"n": 0}
+
+        def discord_fails_second_time(req):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                raise http_error(req.full_url, 500)
+            return Resp(b"", status=204)
+        sc = scenarios.spoiler()
+        routes = [("api.scryfall.com/sets", serve("scryfall_sets.json")),
+                  ("q=e%3Atst", lambda req: Resp(cards)),
+                  ("q=e%3Atsc", lambda req: Resp({"data": [], "has_more": False})),
+                  ("discord.com", discord_fails_second_time)]
+        r = run_bot(sc["script"], routes, sc["env"], sc["files"])
+        self.assertEqual(r.raised, "HTTPError")
+        seen = r.state("seen.json")["tst"]
+        self.assertEqual(len([c for c in seen if c.startswith("n")]), 10)   # first 10 posted and saved; 2 retry next run
+
     def test_discord_rate_limit_is_retried(self):
         r = run("spoiler", rate_limit_first=True)
         self.assertEqual(len(r.posts), 2)
