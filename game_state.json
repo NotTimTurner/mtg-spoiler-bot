@@ -306,15 +306,15 @@
   "2026-12-01|10",
   "2026-12-02|0"
  ],
- "boardHour": "2026-12-02 12",
+ "boardHour": "2026-12-02 13",
  "fitbit": {
   "ok": true,
-  "checked": "2026-12-02T12:45-05:00",
+  "checked": "2026-12-02T13:00-05:00",
   "today_steps": 1137
  },
  "board": {
   "date": "2026-12-02",
-  "asOf": "Wed 12:45 PM",
+  "asOf": "Wed 1:00 PM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 37,
@@ -331,7 +331,7 @@
   "nextReward": 15,
   "boss": "\ud83c\udf3f Fiber Hydra 0/5",
   "steps": 1137,
-  "stepsAt": "12:45",
+  "stepsAt": "13:00",
   "stepTarget": 10000,
   "fitWalk": false,
   "fitLift": false,
@@ -590,7 +590,7 @@
    "xp": 15
   },
   "recovery": {
-   "rhr": 71.0,
+   "rhr": 70.0,
    "rhrD": "2026-12-02",
    "rhrAvg": 70.4,
    "hrv": 62.0,
@@ -901,7 +901,7 @@
    "hrv": 68.4
   },
   "2026-12-02": {
-   "rhr": 71.0,
+   "rhr": 70.0,
    "hrv": 62.0
   }
  },
