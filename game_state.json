@@ -308,12 +308,12 @@
  "boardHour": "2026-12-02 05",
  "fitbit": {
   "ok": true,
-  "checked": "2026-12-02T05:16-05:00",
+  "checked": "2026-12-02T05:30-05:00",
   "today_steps": 0
  },
  "board": {
   "date": "2026-12-02",
-  "asOf": "Wed 5:16 AM",
+  "asOf": "Wed 5:30 AM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 37,
@@ -330,7 +330,7 @@
   "nextReward": 15,
   "boss": "\ud83c\udf3f Fiber Hydra 0/5",
   "steps": 0,
-  "stepsAt": "05:16",
+  "stepsAt": "05:30",
   "stepTarget": 10000,
   "fitWalk": false,
   "fitLift": false,
@@ -657,14 +657,8 @@
   }
  ],
  "sports": {
-  "at": "2026-12-01T23:30-05:00",
+  "at": "2026-12-02T05:30-05:00",
   "games": [
-   {
-    "d": "2026-12-01",
-    "t": "19:00",
-    "label": "Sixers vs MEM",
-    "tv": "DAZN MEM"
-   },
    {
     "d": "2026-12-02",
     "t": "19:00",
