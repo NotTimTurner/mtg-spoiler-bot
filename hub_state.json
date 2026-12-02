@@ -3,10 +3,10 @@
  "shinyMsgId": "1573690256358903909",
  "shinyMissing": 446,
  "shinyDay": "2026-12-02",
- "counts": {
-  "spoilers": 134,
-  "drops": 39,
-  "arena": 23,
-  "news": 279
+ "postCounts": {
+  "spoilers": 0,
+  "drops": 0,
+  "arena": 0,
+  "news": 0
  }
 }
