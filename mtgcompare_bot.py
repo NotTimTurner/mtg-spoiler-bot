@@ -139,7 +139,10 @@ def main():
             log("WOULD POST:", item)
         else:
             post(webhook, thread_id, item)
+            seen.append(f"{item['slug']}|{item['new']:.2f}")
+            save_json(SEEN_FILE, seen[-2000:], indent=0, newline=False)  # save as we go: no re-posts after a failure
             time.sleep(1.5)
+            continue
         seen.append(f"{item['slug']}|{item['new']:.2f}")
 
     log(f"MTGCompare: posted {len(new_items)}")

@@ -107,8 +107,12 @@ def hub(**discord_opts):
         script="hub_bot.py",
         env={"TODAY_WEBHOOK_URL": hook("today"), "SHINY_WEBHOOK_URL": hook("shiny-dex"), "FORCE_TODAY": "1",
              "TODAY_COUNTDOWNS": "12-31|Test New Year's Eve\n2099-01-01|Far away"},
-        files={"hub_state.json": json.dumps({"counts": {"spoilers": 0, "drops": 0, "arena": 0, "news": 0},
+        files={"hub_state.json": json.dumps({"postCounts": {"spoilers": 100, "drops": 40, "arena": 9, "news": 300},
                                              "shinyMsgId": "shiny-card-1", "shinyMissing": 0, "shinyDay": "2000-01-01"}),
+               # running totals since yesterday's recap: +12 spoilers, +3 drops (2 MTGCompare + 1 deal), +1 Arena
+               "bot_health.json": json.dumps({"bots": {"spoilers": {"posts_total": 112}, "mtgcompare": {"posts_total": 30},
+                                                       "deals": {"posts_total": 13}, "arena": {"posts_total": 10},
+                                                       "rss": {"posts_total": 310}}}),
                "missing_shinies.json": json.dumps({"missing": ["kommo-o", "porygon-z"]})},
         routes=[("open-meteo.com", serve("openmeteo.json")), ("ScrapedDuck", serve("scrapedduck_events.json")),
                 ("gamerpower.com", serve("gamerpower.json")), ("discord.com", discord(**discord_opts))])

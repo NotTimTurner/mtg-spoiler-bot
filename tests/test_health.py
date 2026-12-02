@@ -120,6 +120,7 @@ class Heartbeats(unittest.TestCase):
                 rec = r.state("bot_health.json")["bots"][bot]
                 self.assertIn("last_ok", rec)
                 self.assertGreater(rec["last_post_count"], 0)
+                self.assertGreaterEqual(rec["posts_total"], rec["last_post_count"])   # running count for #today
 
 
 if __name__ == "__main__":

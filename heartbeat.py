@@ -42,6 +42,7 @@ def beat(bot, ok=False, posted=0, skip=None, error=None):
         if posted:
             rec["last_post"] = at
             rec["last_post_count"] = int(posted)
+            rec["posts_total"] = int(rec.get("posts_total", 0)) + int(posted)  # running count, for #today's recap
         if skip:
             rec["last_skip"] = {"at": at, "reason": str(skip)[:120]}
         if error is not None:

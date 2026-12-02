@@ -167,12 +167,19 @@ class Result:
         return json.loads(text) if text else None
 
 
+RUNTIME_STATE = ("bot_health.json", "mtgcompare_state.json", "game_state.enc")
+
+
 def run_bot(script, routes=(), env=None, files=None, delete=(), dry=False, extra_files=None):
     """Run one bot offline. routes: [(url substring, handler)], first match wins.
     files: {path: text} written before the run. delete: paths removed first."""
     work = Path(tempfile.mkdtemp(prefix="bot-test-"))
     root = work / "repo"
     shutil.copytree(REPO, root, ignore=shutil.ignore_patterns(".git", "__pycache__", "tests", "price_history"))
+    # Run-time state the live workflow commits: every test starts without it unless the
+    # scenario provides its own, so results don't depend on the last real run.
+    for name in RUNTIME_STATE:
+        (root / name).unlink(missing_ok=True)
     for name in delete:
         (root / name).unlink(missing_ok=True)
     for name, text in (files or {}).items():

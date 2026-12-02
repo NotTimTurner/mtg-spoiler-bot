@@ -216,23 +216,22 @@ def todays_pogo(today):
     return live
 
 
-def count_json(name):
-    f = HERE / name
-    if not f.exists():
-        return 0
-    d = json.loads(f.read_text())
-    if isinstance(d, dict):
-        return sum(len(v) for v in d.values() if isinstance(v, list))
-    return len(d)
+def post_totals():
+    """Running post counts per bot from bot_health.json (heartbeat.py keeps them).
+    The recap used to count entries in the seen lists, but those lists are capped,
+    so once full the counts stopped growing and the recap read 0."""
+    f = HERE / "bot_health.json"
+    bots = json.loads(f.read_text()).get("bots", {}) if f.exists() else {}
+    return lambda name: int(bots.get(name, {}).get("posts_total", 0))
 
 
 def recap_lines(state):
-    counts = {"spoilers": count_json("seen.json"),
-              "drops": count_json("mtgcompare_seen.json") + count_json("posted_deals.json"),
-              "arena": count_json("arena_seen.json"),
-              "news": count_json("rss_seen.json")}
-    prev = state.get("counts") or {}
-    state["counts"] = counts
+    total = post_totals()
+    counts = {"spoilers": total("spoilers"), "drops": total("mtgcompare") + total("deals"),
+              "arena": total("arena"), "news": total("rss")}
+    prev = state.get("postCounts") or {}
+    state["postCounts"] = counts
+    state.pop("counts", None)  # the old list-length counts
     if not prev:
         return ["(counts start tomorrow)"]
     d = {k: max(counts[k] - prev.get(k, 0), 0) for k in counts}
@@ -395,7 +394,7 @@ def post_shiny(state, now):
 def main():
     state = load_json(STATE_FILE, {})
     now = datetime.now(ET)
-    if "counts" not in state:  # baseline so the first Overnight recap has numbers
+    if "postCounts" not in state:  # baseline so the first Overnight recap has numbers
         try:
             recap_lines(state)
         except Exception:

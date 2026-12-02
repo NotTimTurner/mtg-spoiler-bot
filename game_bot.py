@@ -1057,7 +1057,11 @@ def main():
     game_hook = os.environ.get("GAME_WEBHOOK_URL", "").strip()
     plan_hook = os.environ.get("MEALPLAN_WEBHOOK_URL", "").strip()
     guide_hook = os.environ.get("GUIDES_WEBHOOK_URL", "").strip()
-    post = lambda payload: send(game_hook, dict(payload, username="Quest Log", allowed_mentions={"parse": []}))
+    # Quest Log posts go through an outbox kept in game_state.json: everything this run wants
+    # to post is queued and saved first, then sent one by one, saving after each. If Discord
+    # fails partway, the rest go out next run: nothing is posted twice and nothing is lost.
+    outbox = state.setdefault("outbox", [])
+    post = lambda payload: outbox.append(dict(payload, username="Quest Log", allowed_mentions={"parse": []}))
     if guide_hook or DRY_RUN:  # workout guide card, re-posted only when the plan changes
         gp = guide_payload()
         sig = json.dumps(gp, sort_keys=True)
@@ -1200,6 +1204,14 @@ def main():
                 post({"content": "📟 " + msg})
                 sent.append(key)
         state["reminded"] = sent[-60:]
+        if outbox:
+            if not DRY_RUN:
+                save_json(STATE_FILE, state)  # the queue and everything it reports, before any sending
+            while outbox:
+                send(game_hook, outbox[0])
+                outbox.pop(0)
+                if not DRY_RUN:
+                    save_json(STATE_FILE, state)
         # mission board: edit in place; refresh when anything changed or once an hour
         hour_key = now.strftime("%Y-%m-%d %H")
         if changed or msgs or notes or state.get("boardHour") != hour_key:
