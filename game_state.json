@@ -155,7 +155,7 @@
    "sig": "{\"budget\": 1837, \"cal\": 1556, \"carbs\": 167, \"fat\": 49.8, \"fiber\": 11.8, \"pills\": 3, \"protein\": 110.6, \"sat_fat\": 16.3, \"steps\": 5704}"
   }
  },
- "xp": 666,
+ "xp": 686,
  "posted": [
   "2026-11-19",
   "2026-11-23",
@@ -180,7 +180,7 @@
  "boardDay": "2026-11-21",
  "todayLine": {
   "date": "2026-12-01",
-  "level": "HG \u00b7 666 XP",
+  "level": "HG \u00b7 686 XP",
   "yesterday": 60,
   "workout": "Rest day (walk; pedal if under 10k)",
   "money": "$33 balance",
@@ -282,12 +282,12 @@
  "boardHour": "2026-12-01 23",
  "fitbit": {
   "ok": true,
-  "checked": "2026-12-01T23:00-05:00",
+  "checked": "2026-12-01T23:15-05:00",
   "today_steps": 6080
  },
  "board": {
   "date": "2026-12-01",
-  "asOf": "Tue 11:00 PM",
+  "asOf": "Tue 11:15 PM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 33,
@@ -297,14 +297,14 @@
   "owed": 0,
   "due": "",
   "level": "HG",
-  "xp": 666,
+  "xp": 686,
   "next": "RG",
-  "toNext": 234,
+  "toNext": 214,
   "levelSpan": 600,
   "nextReward": 15,
   "boss": "\ud83c\udf3f Fiber Hydra 0/5",
   "steps": 6080,
-  "stepsAt": "23:00",
+  "stepsAt": "23:15",
   "stepTarget": 10000,
   "fitWalk": false,
   "fitLift": true,
@@ -619,7 +619,9 @@
    "Grand Theft Auto VI|bronze|2026-11-30T00:01:36Z": 2
   },
   "builds": {},
-  "videos": {}
+  "videos": {
+   "https://youtube.com/shorts/eweaeqebog8?si=hoih_ksasom2ziwd": 20
+  }
  },
  "lastBoss": "sat_fat",
  "bossLog": [
