@@ -37,7 +37,9 @@ UA = DISCORD_UA
 GOALS = {"protein": 140, "sat_fat": 15, "fat": 51, "carbs": 180, "sugar": 60, "fiber": 30, "chol": 200, "water": 100, "steps": 10000}
 
 # ---- workout plan: 3 lifts after work (Mon/Wed/Fri); pedal only to catch up on steps ----
-LIFT_DAYS = {0: "A", 2: "B", 4: "C"}  # weekday -> workout
+LIFT_DAYS = {0: "A", 2: "B", 4: "C"}  # weekday -> workout (the planned days; from LIFT_ANYDAY a lift counts on any day)
+LIFT_ANYDAY = "2026-11-30"  # Tim, Dec 1: lifts pay on any day: +$3 each for the first 3 in a Mon-Sun week, -$3 per lift short at week close
+LIFTS_PER_WEEK = 3
 WORKOUTS = {  # Nov 28: 3-day full-body split (full sets; until FULL_SETS_FROM it's 2 sets of 12, lighter)
     "A": ("Full body A", ["DB goblet squat 4×8–10", "Bench press 4×6–8", "One-arm DB row 3×10/side",
                           "DB Romanian deadlift 3×10", "Farmer carry 3×40 steps", "Dead bug 3×10/side"]),
@@ -85,7 +87,7 @@ BOSSES = {  # key: (name, emoji, stat checker, hits needed per week)
     "fat": ("Grease Golem", "🧈", "fat under 51 g", 5),
     "sugar": ("Sugar Slime", "🟢", "sugar under 60 g", 5), "carbs": ("Carb Kraken", "🦑", "carbs under 180 g", 5), "fiber": ("Fiber Hydra", "🌿", "fiber 30 g+", 5),
     "protein": ("Protein Golem", "🗿", "protein 140 g+", 5),
-    "lift": ("Iron Titan", "🏋️", "all 3 lift days done", 3),
+    "lift": ("Iron Titan", "🏋️", "3 lifts this week (any day)", 3),
     "cal": ("Snack Goblin", "👺", "at or under your calorie budget", 5),
 }
 
@@ -127,8 +129,9 @@ def score(day, s):
     if (s.get("steps") or 0) >= 12500:
         xp += 10; lines.append("+10 12.5k steps bonus")
     if s.get("workout"):
-        pts = 40 if day.weekday() in LIFT_DAYS else 20
-        xp += pts; lines.append(f"+{pts} workout" + ("" if day.weekday() in LIFT_DAYS else " (bonus day)"))
+        full = day.weekday() in LIFT_DAYS or day.isoformat() >= LIFT_ANYDAY  # Dec 1: any day counts in full
+        pts = 40 if full else 20
+        xp += pts; lines.append(f"+{pts} workout" + ("" if full else " (bonus day)"))
     if all(h[k] for k in ("cal", "protein", "fat" if swap else "sat_fat", "carbs")):
         xp += 25; lines.append("+25 PERFECT DAY")
     return xp, h, lines
@@ -558,7 +561,7 @@ def day_post(day, s, xp, h, lines):
              mark("water", "water", s.get("water"), " oz"),
              mark("steps", "steps", f"{s.get('steps'):,}" if s.get("steps") is not None else None),
              ("✅ workout " + WORKOUTS.get(s["workout"], (s["workout"],))[0]) if s.get("workout") else
-             ("❌ lift day missed" if day.weekday() in LIFT_DAYS else None),
+             ("❌ lift day missed" if day.weekday() in LIFT_DAYS and day.isoformat() < LIFT_ANYDAY else None),
              mark("pedal", "pedal", s.get("pedal_min"), " min")]
     return {"title": f"📊 {day:%a %b} {day.day}: +{xp} XP",
             "description": "\n".join(p for p in parts if p) + "\n\n" + " · ".join(lines),
@@ -627,11 +630,11 @@ FORFEIT_AFTER = 3            # this many busted weeks in a row cancels the next 
 # reminders: (weekdays, "HH:MM" ET, text). Tim works from home 9-5 M-F, lunch hour at noon.
 REMINDERS = [
     ((0, 1, 2, 3, 4), "12:00", "🍽️ Lunch hour: log breakfast + lunch in Lose It, aim for 40 g protein, take a 10-min walk."),
-    ((0,), "17:00", "🏋️ Work's done. **Lift A: Full body** when Daisy's home (~5:30). +$3 / −$3"),
+    ((0,), "17:00", "🏋️ Work's done. **Lift A: Full body** when Daisy's home (~5:30). +$3 (3 lifts a week, any day)"),
     ((1,), "17:00", "🚶 Work's done. Daisy's home ~7:30: take a walk for steps."),
-    ((2,), "17:00", "🏋️ Work's done. **Lift B: Full body** tonight (+$3 / −$3), and **cook extra** so Daisy has Thursday lunch (+$1 / −$1)."),
+    ((2,), "17:00", "🏋️ Work's done. **Lift B: Full body** tonight (+$3; 3 lifts a week, any day), and **cook extra** so Daisy has Thursday lunch (+$1 / −$1)."),
     ((3,), "17:00", "🚶 Work's done. Daisy's home ~6:30: take a walk for steps."),
-    ((4,), "17:00", "🏋️ Work's done. **Lift C: Full body** (Daisy's home from ~4). +$3 / −$3"),
+    ((4,), "17:00", "🏋️ Work's done. **Lift C: Full body** (Daisy's home from ~4). +$3 (3 lifts a week, any day)"),
     ((5,), "09:00", "🌳 Fun day: long walk or an activity with Daisy (+$3), then lunch or dinner out. Log it in Lose It."),
     ((6,), "10:00", "🥡 Meal prep day: Mon/Tue lunches for you and Daisy. +$3 / −$3"),
     ((5, 6), "17:00", ""),  # weekend: just the 5 PM step check
@@ -664,7 +667,31 @@ def daily_for(day):
     return [("fat", "fat < 51 g", 1, 1) if k == "sat_fat" else (k, l, p, m) for k, l, p, m in DAILY]
 
 
-def day_missions(day, s, doubled=False, f=None):
+def lift_done(s, f):
+    """A lift that day: STATS/DONE "workout", or a Fitbit weights session of 15+ min."""
+    return bool((s or {}).get("workout") or (f or {}).get("flags", {}).get("workout")) or fit_lift(f)
+
+
+def week_lift_days(monday, stats, fit, upto=None):
+    """Days (iso) in that Mon-Sun week with a lift, in order; upto = last day to look at."""
+    out = []
+    for i in range(7):
+        d = monday + timedelta(days=i)
+        if upto and d > upto:
+            break
+        k = d.isoformat()
+        if lift_done(stats.get(k), (fit or {}).get(k)):
+            out.append(k)
+    return out
+
+
+def lift_rank(d, stats, fit):
+    """1-based rank of d's lift within its week (None if no lift that day)."""
+    days = week_lift_days(week_start(d), stats, fit, upto=d)
+    return len(days) if days and days[-1] == d.isoformat() else None
+
+
+def day_missions(day, s, doubled=False, f=None, rank=None):
     """[(label, ok, amount)] for one finished day. s=None means nothing logged (every food mission missed).
     f = that day's Fitbit data (steps and workouts are checked against it when present)."""
     h = hits(s) if s else {}
@@ -681,7 +708,12 @@ def day_missions(day, s, doubled=False, f=None):
         else:
             m(label, s is not None if key == "log" else h.get(key) is True, pay, miss)
     wd = day.weekday()
-    if wd in LIFT_DAYS:
+    if day.isoformat() >= LIFT_ANYDAY:  # Dec 1: any day; +$3 for each of the week's first 3 lifts (shortfall settles at week close)
+        if lift_done(s, f) and (rank is None or rank <= LIFTS_PER_WEEK):
+            wk_key = str((s or {}).get("workout") or fl.get("workout") or "")
+            name = WORKOUTS[wk_key][0] if wk_key in WORKOUTS else (wk_key or "workout")
+            out.append((f"lift{' %d/%d' % (rank, LIFTS_PER_WEEK) if rank else ''} ({name})" + (" ⌚" if fit_lift(f) else ""), True, LIFT_PAY[0]))
+    elif wd in LIFT_DAYS:
         ok = bool((s or {}).get("workout") or fl.get("workout")) or fit_lift(f)
         m(f"lift {LIFT_DAYS[wd]} ({WORKOUTS[LIFT_DAYS[wd]][0].split(' (')[0]})" + (" ⌚" if fit_lift(f) else ""), ok, *LIFT_PAY)
     if wd == 2:
@@ -735,7 +767,7 @@ def settle(state, stats, today, fit=None):
     while d <= today - timedelta(days=1):
         k = d.isoformat()
         if k in stats or d <= today - timedelta(days=2):
-            items = day_missions(d, stats.get(k), is_busted_on(state, k), fit.get(k))
+            items = day_missions(d, stats.get(k), is_busted_on(state, k), fit.get(k), lift_rank(d, stats, fit))
             amt = sum(a for _, _, a in items)
             old = led.get("day:" + k)
             if not old or old["amount"] != amt:
@@ -752,6 +784,14 @@ def settle(state, stats, today, fit=None):
             days = [(w + timedelta(days=i)).isoformat() for i in range(7)]
             perfect = all(k in stats and all(ok for _, ok, _ in day_missions(date.fromisoformat(k), stats[k], False, fit.get(k)))
                           for k in days)
+            if wk >= LIFT_ANYDAY:  # Dec 1: lifts settle weekly (3 a week, any day)
+                n_l = len(week_lift_days(w, stats, fit))
+                if n_l < LIFTS_PER_WEEK:
+                    perfect = False
+                    pen = (LIFTS_PER_WEEK - n_l) * LIFT_PAY[1] * (BUST_MULT if busted_now(state) else 1)
+                    amt -= pen; lines.append(f"🏋️ Lifts: {n_l} of {LIFTS_PER_WEEK} this week {fmt(-pen)}")
+                else:
+                    lines.append(f"🏋️ Lifts: {n_l} of {LIFTS_PER_WEEK} this week ✅ (paid as you went)")
             if perfect:
                 amt += PERFECT_WEEK; lines.append(f"🏆 Perfect week {fmt(PERFECT_WEEK)}")
             wt = lambda ds: [fit[k]["weight"] if "weight" in fit.get(k, {}) else stats[k]["weight"] for k in ds
@@ -861,7 +901,11 @@ def board(state, today):
     for _, label, pay, miss in daily_for(today):
         todays.append(f"⬜ {label} `+${pay}/−${miss * mult}`")
     wd = today.weekday()
-    if wd in LIFT_DAYS:
+    if today.isoformat() >= LIFT_ANYDAY:  # Dec 1: lifts any day, 3 a week
+        n_l = sum(1 for d, r in state["days"].items() if week_start(date.fromisoformat(d)) == monday and d < today.isoformat() and r["hits"].get("lift"))
+        todays.append(f"✅ lifts this week: {n_l}/{LIFTS_PER_WEEK}" if n_l >= LIFTS_PER_WEEK else
+                      f"⬜ **lift (any day)**: {n_l}/{LIFTS_PER_WEEK} this week `+${LIFT_PAY[0]} each · −${LIFT_PAY[1] * mult} per lift short on Sunday`")
+    elif wd in LIFT_DAYS:
         todays.append(f"⬜ **{WORKOUTS[LIFT_DAYS[wd]][0]}** `+${LIFT_PAY[0]}/−${LIFT_PAY[1] * mult}`")
     if wd == 2:
         todays.append(f"⬜ cook extra for Daisy's Thursday lunch `+${COOK_EXTRA_PAY[0]}/−${COOK_EXTRA_PAY[1] * mult}`")
@@ -1106,8 +1150,8 @@ def main():
         f = fit.get(k, {})
         if "steps" in f:
             s["steps"] = f["steps"]
-        if not s.get("workout") and fit_lift(f) and date.fromisoformat(k).weekday() in LIFT_DAYS:
-            s["workout"] = LIFT_DAYS[date.fromisoformat(k).weekday()]
+        if not s.get("workout") and fit_lift(f) and (date.fromisoformat(k).weekday() in LIFT_DAYS or k >= LIFT_ANYDAY):
+            s["workout"] = LIFT_DAYS.get(date.fromisoformat(k).weekday(), "lift")
     for k, fl in flags.items():  # taps from the Day page (DONE events)
         if k < GAME_START:
             continue
@@ -1262,6 +1306,7 @@ def main():
         "history": [{"d": dd, "amt": (state["ledger"].get("day:" + dd) or {}).get("amount", state.get("practice", {}).get(dd))}
                     for dd in [(today - timedelta(days=i)).isoformat() for i in range(28, 0, -1)]],
         "weights": [{"d": k, "lb": v} for k, v in state.get("weightLog", {}).items() if k >= (today - timedelta(days=60)).isoformat()],
+        "lifts": {"days": week_lift_days(monday, stats, fit), "need": LIFTS_PER_WEEK, "pay": LIFT_PAY[0]},  # Dec 1: this week's lift days (any day)
     }
     try:  # Nov 24: streaks and Strength/Agility totals for the Day page (display only)
         state["board"]["streaks"] = {k: streak(state, hk, today) for k, hk in (
