@@ -1,8 +1,11 @@
 name: MTG Spoilers
 
 on:
+  # cron-job.org dispatches this workflow every 15 minutes; that's the real schedule.
+  # GitHub's own cron is only an hourly backup in case cron-job.org stops (it used to run
+  # every 20 minutes too, which made about 7 runs an hour).
   schedule:
-    - cron: "7,27,47 * * * *"   # every 20 minutes, offset from the busy top of the hour
+    - cron: "37 * * * *"
   workflow_dispatch:             # lets you run it manually from the Actions tab
 
 permissions:

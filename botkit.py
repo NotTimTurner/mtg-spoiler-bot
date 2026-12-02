@@ -162,8 +162,12 @@ def chunks(text, size=1900):
     """Split text into pieces under Discord's 2000-character limit, on line breaks where possible."""
     out, cur = [], ""
     for line in text.split("\n"):
-        while len(line) > size:
-            out.append(line[:size]); line = line[size:]
+        if len(line) > size:  # a very long line: send what came before it first, so order is kept
+            if cur.strip():
+                out.append(cur)
+            cur = ""
+            while len(line) > size:
+                out.append(line[:size]); line = line[size:]
         if len(cur) + len(line) + 1 > size:
             out.append(cur); cur = ""
         cur += line + "\n"

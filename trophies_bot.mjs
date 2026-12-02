@@ -49,7 +49,7 @@ function beat({ ok = false, posted = 0, skip = null, error = null } = {}) {
     const at = new Date().toISOString().replace(/\.\d+Z$/, "+00:00");
     rec.last_run = at;
     if (ok) rec.last_ok = at;
-    if (posted) { rec.last_post = at; rec.last_post_count = posted; }
+    if (posted) { rec.last_post = at; rec.last_post_count = posted; rec.posts_total = (rec.posts_total || 0) + posted; }
     if (skip) rec.last_skip = { at, reason: String(skip).slice(0, 120) };
     if (error) rec.last_error = { at, type: String((error && error.name) || error).slice(0, 60) };
     const sorted = (o) => (o && typeof o === "object" && !Array.isArray(o))
@@ -108,11 +108,16 @@ async function main() {
   console.log(`Trophies: ${changed.length} game(s) with new trophies since ${state.lastCheck}`);
   let count = 0;
   let lastTrophy = state.lastTrophy || null;
+  // Save as we go: after each game's trophies are posted, remember how far that game got
+  // (doneUntil) and save, so a failure on a later game can't re-post this one next run.
+  const doneUntil = state.doneUntil || {};
   for (const t of changed.reverse()) {
     const opts = { npServiceName: t.npServiceName };
     const earned = await getUserTrophiesEarnedForTitle(auth, "me", t.npCommunicationId, "all", opts);
+    const after = doneUntil[t.npCommunicationId] && new Date(doneUntil[t.npCommunicationId]) > since
+      ? new Date(doneUntil[t.npCommunicationId]) : since;
     const fresh = earned.trophies
-      .filter((x) => x.earned && x.earnedDateTime && new Date(x.earnedDateTime) > since)
+      .filter((x) => x.earned && x.earnedDateTime && new Date(x.earnedDateTime) > after)
       .sort((a, b) => new Date(a.earnedDateTime) - new Date(b.earnedDateTime));
     if (!fresh.length) continue;
     const info = await getTitleTrophies(auth, t.npCommunicationId, "all", opts);
@@ -150,6 +155,8 @@ async function main() {
     lastTrophy = { game: t.trophyTitleName, name: (byId.get(newest.trophyId) || {}).trophyName || "Trophy",
       type: newest.trophyType, at: newest.earnedDateTime };
     for (const x of fresh) week.push({ game: t.trophyTitleName, type: x.trophyType, at: x.earnedDateTime });
+    doneUntil[t.npCommunicationId] = newest.earnedDateTime;
+    saveState({ ...state, week, lastTrophy, doneUntil, lastAttempt: runStart });
   }
   const recapDate = await weeklyRecap(week, state.lastRecap);
   let nowPlaying = { id: state.nowPlayingId, sig: state.nowPlayingSig };
@@ -159,6 +166,7 @@ async function main() {
     console.log(`Now Playing card error: ${e.message}`);
   }
   const cutoff = Date.now() - 8 * 864e5;
+  // the whole check finished: lastCheck moves to this run's start, so doneUntil is no longer needed
   saveState({ lastCheck: runStart, lastAttempt: runStart, authWarned: false, lastRecap: recapDate || state.lastRecap,
     week: week.filter((w) => new Date(w.at).getTime() > cutoff), lastTrophy,
     nowPlayingId: nowPlaying.id, nowPlayingSig: nowPlaying.sig });

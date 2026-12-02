@@ -153,6 +153,8 @@ def main():
                                           attachment=attach_image(payload, image), timeout=60)
             log(f"New thread: {tid}" if started else f"Posted {title_line} in thread {tid}")
         seen.append(p["uri"])
+        if not DRY_RUN:  # save as we go, so a later failure can't re-post this one
+            save_json(STATE_FILE, seen[-200:])
         time.sleep(2)
 
     if not DRY_RUN:

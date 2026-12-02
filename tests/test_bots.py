@@ -43,6 +43,9 @@ class Spoilers(unittest.TestCase):
         self.assertNotIn("Old Staple", " ".join(embed_titles(r)))
         self.assertIn("TSC: skipped 1 reprints", r.stdout)
 
+    def test_dry_run_leaves_seen_json_alone(self):
+        self.assertNotIn("seen.json", run("spoiler", dry=True).files)
+
     def test_first_run_records_without_posting(self):
         r = run("spoiler", delete=["seen.json"], files={})
         self.assertEqual(r.posts, [])
@@ -160,6 +163,16 @@ class PokemonGo(unittest.TestCase):
 
 
 class FreeGames(unittest.TestCase):
+    def test_odd_end_date_no_longer_blocks_everything(self):
+        sc = scenarios.free_games()
+        games = json.loads(__import__("harness").fixture("gamerpower.json"))
+        games[0]["end_date"] = "Dec 6, 2026"
+        routes = [("gamerpower.com", lambda req: Resp(games))] + [r for r in sc["routes"] if r[0] == "discord.com"]
+        r = run_bot(sc["script"], routes, sc["env"], sc["files"])
+        self.assertEqual(r.raised, "")
+        self.assertEqual(len(r.posts), 2)
+        self.assertNotIn("Ends", r.posts[0].json["embeds"][0]["description"])
+
     def test_new_active_giveaways(self):
         r = run("free_games")
         self.assertEqual(embed_titles(r), ["Test Quest (Epic Games)", "Test Racer Steam"])
@@ -195,6 +208,56 @@ class Hub(unittest.TestCase):
         fields = {f["name"] for f in r.posts[0].json["embeds"][0]["fields"]}
         self.assertTrue({"Weather", "Calendar", "Pokémon GO"} <= fields)
         self.assertTrue(r.posts[1].url.endswith("/messages/shiny-card-1"))
+
+    def test_overnight_counts_come_from_running_totals(self):
+        r = run("hub")
+        overnight = next(f["value"] for f in r.posts[0].json["embeds"][0]["fields"] if f["name"] == "Overnight")
+        self.assertIn("12 new spoilers", overnight)
+        self.assertIn("3 deals / price drops and 1 Arena deal post", overnight)
+        self.assertEqual(r.state("hub_state.json")["postCounts"]["spoilers"], 112)
+
+
+def failing_on(call_number, then=None):
+    """Fake Discord that fails the Nth call with a 500, otherwise answers like discord()."""
+    from harness import discord
+    ok, calls = then or discord(), {"n": 0}
+
+    def handler(req):
+        calls["n"] += 1
+        if calls["n"] == call_number:
+            raise http_error(req.full_url, 500)
+        return ok(req)
+    return handler
+
+
+class SaveAsYouPost(unittest.TestCase):
+    def test_quest_log_outbox_resumes_without_duplicates(self):
+        sc = scenarios.game()
+        first = run_bot(sc["script"], [("discord.com", failing_on(4))], sc["env"], sc["files"])
+        sent_first = [c.json for c in first.posts][:3]          # calls 1-3 succeeded (1 = guide card)
+        state = first.state("game_state.json")
+        self.assertTrue(state["outbox"])                          # the rest are queued, saved
+        second = run_bot(sc["script"], sc["routes"], sc["env"], {"game_state.json": json.dumps(state)})
+        titles = lambda posts: [json.dumps(p, sort_keys=True) for p in posts]
+        resent = [c.json for c in second.posts if "Mission board" not in json.dumps(c.json)]
+        self.assertFalse(set(titles(sent_first[1:])) & set(titles(resent)))   # nothing posted twice
+        everything = [c.json for c in scenarios_run_once()]
+        self.assertEqual(len(sent_first) - 1 + len(resent), len(everything))  # and nothing lost
+        self.assertEqual(second.state("game_state.json")["outbox"], [])
+
+    def test_mtgcompare_failure_keeps_earlier_posts_seen(self):
+        sc = scenarios.mtgcompare()
+        routes = [r for r in sc["routes"] if r[0] != "discord.com"] + [("discord.com", failing_on(2))]
+        r = run_bot(sc["script"], routes, sc["env"], sc["files"], sc["delete"])
+        self.assertEqual(r.raised, "SystemExit")
+        self.assertEqual(r.state("mtgcompare_seen.json"), ["/us/p/test-play-booster-box|60.00"])
+
+
+def scenarios_run_once():
+    """Quest Log's non-board posts in a run where Discord never fails."""
+    sc = scenarios.game()
+    r = run_bot(sc["script"], sc["routes"], sc["env"], sc["files"])
+    return [c for c in r.posts if "Mission board" not in json.dumps(c.json) and "Workout Guides" not in json.dumps(c.json)]
 
 
 class QuestLog(unittest.TestCase):

@@ -103,15 +103,14 @@ class Webhooks(unittest.TestCase):
     def test_chunks_stay_under_discord_limit(self):
         parts = bk.chunks("line\n" * 1000 + "x" * 5000)
         self.assertTrue(all(len(p) <= 1901 for p in parts))
-        joined = "".join(parts).replace("\n", "")
-        self.assertEqual(sorted(joined), sorted(("line" * 1000) + "x" * 5000))  # nothing lost
+        self.assertEqual("".join(parts).replace("\n", ""), ("line" * 1000) + "x" * 5000)  # nothing lost, in order
 
-    @unittest.expectedFailure
     def test_chunks_keep_order_around_a_very_long_line(self):
-        # KNOWN BUG (pre-existing, from deals_bot): a line over 1900 characters is emitted
-        # before the text that came ahead of it. Remove expectedFailure once fixed.
-        parts = bk.chunks("intro\n" + "x" * 2500)
+        # used to emit a line over 1900 characters before the text that came ahead of it
+        parts = bk.chunks("intro\n" + "x" * 2500 + "\noutro")
         self.assertTrue(parts[0].startswith("intro"))
+        self.assertEqual("".join(parts).replace("\n", ""), "intro" + "x" * 2500 + "outro")
+        self.assertTrue(all(len(p) <= 1901 for p in parts))
 
 
 class StateFiles(unittest.TestCase):

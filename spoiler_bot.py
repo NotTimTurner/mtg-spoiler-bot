@@ -275,7 +275,9 @@ def main():
                 save_json(STATE_FILE, new_seen, sort_keys=True, newline=False)
 
     # Sets that left the watch window are dropped, which keeps the file small.
-    save_json(STATE_FILE, new_seen, sort_keys=True, newline=False)
+    # A dry run saves nothing (it used to mark cards seen without posting them).
+    if not DRY_RUN:
+        save_json(STATE_FILE, new_seen, sort_keys=True, newline=False)
     beat("spoilers", ok=True, posted=0 if first_run or DRY_RUN else len(to_post))
 
 
