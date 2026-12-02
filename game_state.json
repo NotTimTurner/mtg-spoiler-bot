@@ -282,12 +282,12 @@
  "boardHour": "2026-12-01 23",
  "fitbit": {
   "ok": true,
-  "checked": "2026-12-01T23:15-05:00",
+  "checked": "2026-12-01T23:30-05:00",
   "today_steps": 6080
  },
  "board": {
   "date": "2026-12-01",
-  "asOf": "Tue 11:15 PM",
+  "asOf": "Tue 11:30 PM",
   "testWeek": false,
   "practiceWeek": 0,
   "balance": 33,
@@ -304,7 +304,7 @@
   "nextReward": 15,
   "boss": "\ud83c\udf3f Fiber Hydra 0/5",
   "steps": 6080,
-  "stepsAt": "23:15",
+  "stepsAt": "23:30",
   "stepTarget": 10000,
   "fitWalk": false,
   "fitLift": true,
@@ -637,7 +637,7 @@
   }
  ],
  "sports": {
-  "at": "2026-12-01T17:30-05:00",
+  "at": "2026-12-01T23:30-05:00",
   "games": [
    {
     "d": "2026-12-01",
