@@ -21,13 +21,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Workflow files parse
+        run: |
+          pip install -q pyyaml
+          python3 -c "import sys, yaml; [yaml.safe_load(open(f)) for f in sys.argv[1:]]" .github/workflows/*.yml
+
       - name: Python files compile
         run: python3 -m py_compile *.py tests/*.py
 
       - name: Node files parse
         run: for f in *.mjs; do node --check "$f"; done
 
-      - name: Tests (offline: fixtures and fake webhooks, nothing is posted)
+      - name: Tests (offline, fake webhooks, nothing is posted)
         run: |
           pip install -q cryptography==43.0.3   # test_state_crypt.py uses it
           python3 -m unittest discover -s tests
