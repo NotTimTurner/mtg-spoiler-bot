@@ -269,6 +269,37 @@ class QuestLog(unittest.TestCase):
         self.assertIn("pedal about **40 min**", json.dumps(r.posts[-2].json, ensure_ascii=False))
 
 
+class TodayWorkout(unittest.TestCase):
+    """#today's workout line now that lifts count on any day (no more "Rest day" on Tue/Thu/Sat/Sun)."""
+    STATS = {"2026-11-30": {"cal": 1800, "workout": "A"}, "2026-12-01": {"cal": 1800}, "2026-12-02": {"cal": 1800}}
+
+    def today_line(self, now, stats, fit):
+        sc = scenarios.game()
+        env = {**sc["env"], "GAME_TEST_NOW": now, "GAME_TEST_STATS": json.dumps(stats), "GAME_TEST_FIT": json.dumps(fit)}
+        r = run_bot(sc["script"], sc["routes"], env, sc["files"])
+        self.assertEqual(r.raised, "")
+        return r.state("game_state.json")["todayLine"]["workout"]
+
+    def test_off_day_shows_next_in_rotation(self):
+        # Mon: A logged. Tue: a Fitbit weights session with no workout logged gets the next letter (B),
+        # so Thursday's line points at C, not "Rest day" (and not B, which the old "lift" label gave).
+        line = self.today_line("2026-12-03T09:00:00", self.STATS,
+                               {"2026-12-01": {"exercises": [["WEIGHTS", 40]]}})
+        self.assertTrue(line.startswith("Next up, any day: Full body C: "), line)
+        self.assertIn("(2/3 this week)", line)
+
+    def test_lifted_today_and_all_done(self):
+        stats = {**self.STATS, "2026-12-03": {"cal": 1800, "workout": "B"}}
+        self.assertEqual(self.today_line("2026-12-03T20:00:00", stats, {}), "Lifted today (2/3 this week)")
+        stats["2026-12-04"] = {"cal": 1800, "workout": "C"}
+        self.assertIn("All 3 lifts done", self.today_line("2026-12-05T09:00:00", stats, {}))
+
+    def test_planned_day_keeps_its_letter(self):
+        line = self.today_line("2026-12-02T09:00:00", self.STATS, {})
+        self.assertTrue(line.startswith("Full body B: "), line)
+        self.assertIn("(1/3 this week)", line)
+
+
 class DryRuns(unittest.TestCase):
     def test_no_bot_posts_in_dry_run(self):
         for name in scenarios.SCENARIOS:

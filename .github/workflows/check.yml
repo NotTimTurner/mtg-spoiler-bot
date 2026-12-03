@@ -1,0 +1,33 @@
+name: Check code
+
+# Runs on pushes that change code (not the bot's own state commits every 15 minutes).
+# A typo shows up here as a failed check and a GitHub email, before the next bot run hits it.
+on:
+  push:
+    paths:
+      - "**.py"
+      - "**.mjs"
+      - "tests/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python files compile
+        run: python3 -m py_compile *.py tests/*.py
+
+      - name: Node files parse
+        run: for f in *.mjs; do node --check "$f"; done
+
+      - name: Tests (offline: fixtures and fake webhooks, nothing is posted)
+        run: |
+          pip install -q cryptography==43.0.3   # test_state_crypt.py uses it
+          python3 -m unittest discover -s tests

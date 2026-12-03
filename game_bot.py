@@ -691,6 +691,23 @@ def lift_rank(d, stats, fit):
     return len(days) if days and days[-1] == d.isoformat() else None
 
 
+def planned_workout(day, stats, fit=None):
+    """The workout letter for day, the same way the Day page picks it: the weekday's letter on
+    Mon/Wed/Fri, otherwise the next one in the A->B->C rotation after the last lift logged
+    earlier that week, otherwise the letter of the next Mon/Wed/Fri."""
+    if day.weekday() in LIFT_DAYS:
+        return LIFT_DAYS[day.weekday()]
+    monday, last = week_start(day), None
+    for i in range((day - monday).days):
+        k = (monday + timedelta(days=i)).isoformat()
+        w = str((stats.get(k) or {}).get("workout") or ((fit or {}).get(k) or {}).get("flags", {}).get("workout") or "").upper()
+        if w in WORKOUTS:
+            last = w
+    if last:
+        return {"A": "B", "B": "C", "C": "A"}[last]
+    return next(LIFT_DAYS[(day.weekday() + i) % 7] for i in range(1, 8) if (day.weekday() + i) % 7 in LIFT_DAYS)
+
+
 def day_missions(day, s, doubled=False, f=None, rank=None):
     """[(label, ok, amount)] for one finished day. s=None means nothing logged (every food mission missed).
     f = that day's Fitbit data (steps and workouts are checked against it when present)."""
@@ -1150,12 +1167,10 @@ def main():
         state["weightLog"] = dict(sorted(state.get("weightLog", {}).items())[-120:])
     else:
         state.setdefault("fitbit", {})["ok"] = False
-    for k, s in stats.items():  # Fitbit is the source of truth for steps (and fills in a missing lift)
+    for k, s in stats.items():  # Fitbit is the source of truth for steps
         f = fit.get(k, {})
         if "steps" in f:
             s["steps"] = f["steps"]
-        if not s.get("workout") and fit_lift(f) and (date.fromisoformat(k).weekday() in LIFT_DAYS or k >= LIFT_ANYDAY):
-            s["workout"] = LIFT_DAYS.get(date.fromisoformat(k).weekday(), "lift")
     for k, fl in flags.items():  # taps from the Day page (DONE events)
         if k < GAME_START:
             continue
@@ -1163,6 +1178,10 @@ def main():
             stats[k].update(fl)
         else:
             fit.setdefault(k, {})["flags"] = fl
+    for k in sorted(stats):  # a Fitbit lift fills in a missing workout (after the DONE taps, so the rotation sees them)
+        s, f = stats[k], fit.get(k, {})
+        if not s.get("workout") and fit_lift(f) and (date.fromisoformat(k).weekday() in LIFT_DAYS or k >= LIFT_ANYDAY):
+            s["workout"] = planned_workout(date.fromisoformat(k), stats, fit)  # Dec 3: rotation letter on any day, not "lift"
 
     # weekly boss (XP only)
     monday = week_start(today)
@@ -1283,14 +1302,26 @@ def main():
 
     # summary for hub_bot's #today
     y = (today - timedelta(days=1)).isoformat()
-    wk = LIFT_DAYS.get(today.weekday())
+    if today.isoformat() >= LIFT_ANYDAY:  # Dec 3: lifts count any day, so no more "Rest day" on Tue/Thu/Sat/Sun
+        wk = planned_workout(today, stats, fit)
+        lifted = week_lift_days(monday, stats, fit, upto=today)
+        if today.isoformat() in lifted:
+            wk_line = f"Lifted today ({len(lifted)}/{LIFTS_PER_WEEK} this week)"
+        elif len(lifted) >= LIFTS_PER_WEEK:
+            wk_line = f"All {LIFTS_PER_WEEK} lifts done this week (walk; pedal if under 10k)"
+        else:
+            wk_line = (f"{'' if today.weekday() in LIFT_DAYS else 'Next up, any day: '}{WORKOUTS[wk][0]}: "
+                       + " · ".join(WORKOUTS[wk][1]) + f" ({len(lifted)}/{LIFTS_PER_WEEK} this week)")
+    else:
+        wk = LIFT_DAYS.get(today.weekday())
+        wk_line = (f"{WORKOUTS[wk][0]}: " + " · ".join(WORKOUTS[wk][1])) if wk else "Rest day (walk; pedal if under 10k)"
     (_, name), _ = level_of(state["xp"])
     test = today.isoformat() < MONEY_START
     state["todayLine"] = {
         "date": today.isoformat(),
         "level": f"{name} · {state['xp']:,} XP",
         "yesterday": state["days"][y]["xp"] if y in state["days"] else None,
-        "workout": (f"{WORKOUTS[wk][0]}: " + " · ".join(WORKOUTS[wk][1])) if wk else "Rest day (walk; pedal if under 10k)",
+        "workout": wk_line,
         "money": ("🚨 BUSTED: move $%g to savings · " % owed(state) if busted_now(state) else "")
                  + ("test week (money starts Nov 30)" if test else f"{usd(balance(state))} balance"),
         "boss": f"{BOSSES[state['boss']['key']][1]} {BOSSES[state['boss']['key']][0]} "
