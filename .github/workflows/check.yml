@@ -7,6 +7,7 @@ on:
     paths:
       - "**.py"
       - "**.mjs"
+      - "day-page/**"
       - "tests/**"
       - ".github/workflows/**"
   workflow_dispatch:
@@ -30,7 +31,10 @@ jobs:
         run: python3 -m py_compile *.py tests/*.py
 
       - name: Node files parse
-        run: for f in *.mjs; do node --check "$f"; done
+        run: for f in $(git ls-files '*.mjs' '*.js'); do node --check "$f"; done
+
+      - name: Day page check tools (day-page/README.md)
+        run: node day-page/selftest.mjs
 
       - name: Tests (offline, fake webhooks, nothing is posted)
         run: |

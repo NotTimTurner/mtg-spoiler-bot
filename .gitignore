@@ -3,3 +3,5 @@ __pycache__/
 price_history/
 # only the encrypted game_state.enc is committed (see state_crypt.py)
 game_state.json
+# day-page/build.mjs output: a copy of the private Day page, never committed
+day-page/out/
