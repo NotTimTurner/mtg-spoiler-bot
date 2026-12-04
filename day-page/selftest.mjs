@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks build.mjs itself against a tiny made-up page (CI runs this; the real page isn't in this repo).
 import assert from "node:assert/strict";
-import { syntaxErrors, calendarIds, testCopy, scripts } from "./build.mjs";
+import { syntaxErrors, calendarIds, testCopy, scripts, localFiles } from "./build.mjs";
 
 const page = `<!DOCTYPE html><html><head><title>x</title></head><body><p>hi</p>
 <script>
@@ -23,4 +23,10 @@ assert.match(s[1], /window\.claude = /);
 assert.match(s[2], /PASS|FAIL/);
 assert.match(s[3], /const BOT = /);
 assert.deepEqual(syntaxErrors(copy), [], "the fake runtime and the checks parse");
+// A page split into files: only relative paths count as the page's own files.
+const split = `<link rel="stylesheet" href="style.css"><link rel="icon" href="data:,"><a href="https://x.test/">x</a>
+<script src="workout-data.js"></script><script src="app.js"></script><script src="https://cdn.test/lib.js"></script>`;
+assert.deepEqual(localFiles(split), ["style.css", "workout-data.js", "app.js"]);
+const ids = { BOT: "b@test", FOOD: "f@test" };
+assert.match(scripts(testCopy(split, ids))[0], /"BOT":"b@test"/, "ids can come from the page's script files");
 console.log("day-page selftest ok");

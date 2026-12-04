@@ -5,28 +5,31 @@ build a test copy from a local copy of it. `day-page/out/` (the build output, wh
 
 ## Editing the page: the routine
 
-1. Read the live page with the artifacts tools (`list_files` / `read_file`, slug in the handoff doc) and save it,
-   plus `recipes.json`, to a scratch folder. Keep an untouched copy as `index.orig.html`.
+1. Read the live page with the artifacts tools (`list_files` / `read_file`, slug in the handoff doc) and save
+   **every** file (index.html, style.css, workout-data.js, app.js, recipes.json) to `<scratch>/live/`. Copy that
+   folder to `<scratch>/new/` and make your edits there.
 2. Make the change on `index.html` (a small patch script that fails unless each replacement matches exactly once works well).
 3. Build and serve the test copies:
 
-       node day-page/build.mjs <scratch>/index.html --old <scratch>/index.orig.html --out <scratch>/dp-out
+       node day-page/build.mjs <scratch>/new/index.html --old <scratch>/live/index.html --out <scratch>/dp-out
        node day-page/serve.mjs <scratch>/dp-out
 
-   `build.mjs` also stops with an error if any inline script doesn't parse (one syntax error blanks the whole page).
+   `build.mjs` also stops with an error if any inline script or script file doesn't parse (one syntax error blanks
+   the whole page), or if the page loads a file that isn't there.
 4. Open each scenario in a browser (the in-app browser works) and read the tab title: `PASS <scenario>` or
    `FAIL <scenario>: <what went wrong>`. Load a new URL for each one (add `?n=1`, `?n=2`, …): changing only the
    `#hash` doesn't reload the page.
 
-       http://127.0.0.1:8765/page.html?n=1#off
-       http://127.0.0.1:8765/page.html?n=2#auto      (reloads itself once; give it ~6 s)
-       http://127.0.0.1:8765/page.html?n=3#undo
-       http://127.0.0.1:8765/page.html?n=4#failsave
-       http://127.0.0.1:8765/page.html?n=5#calfail
+       http://127.0.0.1:8765/page/index.html?n=1#off
+       http://127.0.0.1:8765/page/index.html?n=2#auto      (reloads itself once; give it ~6 s)
+       http://127.0.0.1:8765/page/index.html?n=3#undo
+       http://127.0.0.1:8765/page/index.html?n=4#failsave
+       http://127.0.0.1:8765/page/index.html?n=5#calfail
 
-   `old.html` with the same scenarios shows what the live version does, for comparing.
-5. Check the live version hasn't moved since step 1 (`list_files` sha256), then `publish_files` with that
-   `base_version`, and compare the published sha256 with your file.
+   `old/index.html` with the same scenarios shows what the live version does, for comparing.
+5. Check the live version hasn't moved since step 1 (`list_files` sha256), then `publish_files` (patch mode, only the
+   files you changed) with that `base_version`, and compare the published sha256 values with your files. The server
+   puts a small style wrapper in front of index.html, so only that file's hash differs; the rest must match.
 
 ## Scenarios
 
