@@ -34,7 +34,7 @@ DRY_RUN = dry_run()
 UA = DISCORD_UA
 
 # ---- goals (Lose It goals, Oct 30 2026) ----
-GOALS = {"protein": 140, "sat_fat": 15, "fat": 51, "carbs": 180, "sugar": 60, "fiber": 30, "chol": 200, "water": 100, "steps": 10000}
+GOALS = {"protein": 140, "sat_fat": 15, "fat": 51, "carbs": 180, "sugar": 60, "fiber": 30, "chol": 200, "steps": 10000}
 
 # ---- workout plan: 3 lifts after work (Mon/Wed/Fri); pedal only to catch up on steps ----
 LIFT_DAYS = {0: "A", 2: "B", 4: "C"}  # weekday -> workout (the planned days; from LIFT_ANYDAY a lift counts on any day)
@@ -85,7 +85,7 @@ FAT_SWAP = "2026-11-30"  # Tim, Nov 30: total fat < 51 g replaces sat fat as the
 BOSSES = {  # key: (name, emoji, stat checker, hits needed per week)
     "sat_fat": ("Sat Fat Dragon", "🐉", "sat fat under 15 g", 5),
     "fat": ("Grease Golem", "🧈", "fat under 51 g", 5),
-    "sugar": ("Sugar Slime", "🟢", "sugar under 60 g", 5), "carbs": ("Carb Kraken", "🦑", "carbs under 180 g", 5), "fiber": ("Fiber Hydra", "🌿", "fiber 30 g+", 5),
+    "carbs": ("Carb Kraken", "🦑", "carbs under 180 g", 5), "fiber": ("Fiber Hydra", "🌿", "fiber 30 g+", 5),
     "protein": ("Protein Golem", "🗿", "protein 140 g+", 5),
     "lift": ("Iron Titan", "🏋️", "3 lifts this week (any day)", 3),
     "cal": ("Snack Goblin", "👺", "at or under your calorie budget", 5),
@@ -102,7 +102,6 @@ def hits(s):
         "fiber": None if g("fiber") is None else g("fiber") >= GOALS["fiber"],
         "fat": None if g("fat") is None else g("fat") < GOALS["fat"],  # total fat < 51 g (25% of 1,834); the $1 mission from FAT_SWAP
         "chol": None if g("chol") is None else g("chol") < GOALS["chol"],
-        "water": None if g("water") is None else g("water") >= GOALS["water"],
         "steps": None if g("steps") is None else g("steps") >= GOALS["steps"],
         "lift": bool(s.get("workout")),
         "pedal": None if g("pedal_min") is None else g("pedal_min") >= PEDAL_GOAL,
@@ -118,7 +117,7 @@ def score(day, s):
              ("fat", 20, "fat < 51 g") if swap else ("sat_fat", 20, "sat fat < 15 g"),
              ("carbs", 10, "carbs < 180 g"), ("fiber", 10, "fiber 30 g+"),
              ("sat_fat", 10, "sat fat < 15 g") if swap else ("fat", 10, "fat < 51 g"),
-             ("water", 10, "water 100 oz+"), ("steps", 15, "10k steps"), ("pedal", 10, "pedal session"), ("pills", 5, "all 4 pills")]
+             ("steps", 15, "10k steps"), ("pedal", 10, "pedal session"), ("pills", 5, "all 4 pills")]
     for k, pts, label in table:
         if h[k]:
             xp += pts; lines.append(f"+{pts} {label}")
@@ -163,7 +162,7 @@ def pick_boss(state, monday):
     if not prev:
         return "fat" if swap else "sat_fat"
     rates = {}
-    for k in [b for b in BOSSES if b != "sugar" and b != ("sat_fat" if swap else "fat")]:  # sugar retired Nov 22; sat fat boss -> fat boss from FAT_SWAP
+    for k in [b for b in BOSSES if b != ("sat_fat" if swap else "fat")]:  # sat fat boss -> fat boss from FAT_SWAP
         vals = [state["days"][d]["hits"].get(k) for d in prev]
         vals = [v for v in vals if v is not None]
         rates[k] = (sum(vals) / len(vals)) if vals else 1.0
@@ -176,14 +175,9 @@ def boss_progress(state, monday, key):
     return got, BOSSES[key][3]
 
 
-def streak(state, key, today, lift_only=False):
+def streak(state, key, today):
     n, d = 0, today - timedelta(days=1)
     while True:
-        if lift_only and d.weekday() not in LIFT_DAYS:
-            d -= timedelta(days=1)
-            if (today - d).days > 400:
-                break
-            continue
         rec = state["days"].get(d.isoformat())
         if not rec or not rec["hits"].get(key):
             break
@@ -558,10 +552,8 @@ def day_post(day, s, xp, h, lines):
              mark("protein", "protein", s.get("protein"), " g"), mark("fat", "fat", s.get("fat"), " g"),
              mark("carbs", "carbs", s.get("carbs"), " g"), mark("fiber", "fiber", s.get("fiber"), " g"),
              mark("sat_fat", "sat fat", s.get("sat_fat"), " g"),
-             mark("water", "water", s.get("water"), " oz"),
              mark("steps", "steps", f"{s.get('steps'):,}" if s.get("steps") is not None else None),
-             ("✅ workout " + WORKOUTS.get(s["workout"], (s["workout"],))[0]) if s.get("workout") else
-             ("❌ lift day missed" if day.weekday() in LIFT_DAYS and day.isoformat() < LIFT_ANYDAY else None),
+             ("✅ workout " + WORKOUTS.get(s["workout"], (s["workout"],))[0]) if s.get("workout") else None,
              mark("pedal", "pedal", s.get("pedal_min"), " min")]
     return {"title": f"📊 {day:%a %b} {day.day}: +{xp} XP",
             "description": "\n".join(p for p in parts if p) + "\n\n" + " · ".join(lines),
@@ -770,15 +762,7 @@ def settle(state, stats, today, fit=None):
     led = state.setdefault("ledger", {})
     msgs = []
     start = date.fromisoformat(MONEY_START)
-    # practice dollars for the test week (not counted)
-    prac = {}
-    d = date.fromisoformat(GAME_START)
-    while d < min(start, today):
-        k = d.isoformat()
-        if k in stats or d <= today - timedelta(days=2):
-            prac[k] = sum(a for _, _, a in day_missions(d, stats.get(k), False, fit.get(k)))
-        d += timedelta(days=1)
-    state["practice"] = prac
+    state.pop("practice", None)  # Dec 3: the test week's practice dollars are gone (the test week ended Nov 22)
     # real days
     d = start
     while d <= today - timedelta(days=1):
@@ -900,15 +884,10 @@ def board(state, today):
     (lo, name), nxt = level_of(xp)
     frac = 1.0 if not nxt else (xp - lo) / (nxt[0] - lo)
     bal = balance(state)
-    test = today.isoformat() < MONEY_START
     monday = week_start(today)
     wk_days = [(monday + timedelta(days=i)).isoformat() for i in range(7)]
-    if test:
-        wk = sum(v for k, v in state.get("practice", {}).items() if k in wk_days)
-        top = (f"🧪 **Test week**: money starts Mon Nov 30.\nPractice earnings this week: **{fmt(wk)}**")
-    else:
-        wk = sum(e["amount"] for k, e in state["ledger"].items() if k.startswith("day:") and e["date"] in wk_days)
-        top = f"💵 Balance **{usd(bal)}** · this week {fmt(wk)}" + ("\n🛡️ Grace week: misses cost $0 until Mon Nov 30" if today.isoformat() < PENALTY_START else "")
+    wk = sum(e["amount"] for k, e in state["ledger"].items() if k.startswith("day:") and e["date"] in wk_days)
+    top = f"💵 Balance **{usd(bal)}** · this week {fmt(wk)}"
     if busted_now(state):
         b = next(b for b in state["busts"] if not b.get("paid"))
         top = (f"🚨 **BUSTED** 🚨 Move **${owed(state):g}** to savings by {date.fromisoformat(b['due']):%a %b} "
@@ -918,12 +897,10 @@ def board(state, today):
     for _, label, pay, miss in daily_for(today):
         todays.append(f"⬜ {label} `+${pay}/−${miss * mult}`")
     wd = today.weekday()
-    if today.isoformat() >= LIFT_ANYDAY:  # Dec 1: lifts any day, 3 a week
-        n_l = sum(1 for d, r in state["days"].items() if week_start(date.fromisoformat(d)) == monday and d < today.isoformat() and r["hits"].get("lift"))
-        todays.append(f"✅ lifts this week: {n_l}/{LIFTS_PER_WEEK}" if n_l >= LIFTS_PER_WEEK else
-                      f"⬜ **lift (any day)**: {n_l}/{LIFTS_PER_WEEK} this week `+${LIFT_PAY[0]} each · −${LIFT_PAY[1] * mult} per lift short on Sunday`")
-    elif wd in LIFT_DAYS:
-        todays.append(f"⬜ **{WORKOUTS[LIFT_DAYS[wd]][0]}** `+${LIFT_PAY[0]}/−${LIFT_PAY[1] * mult}`")
+    # Dec 1: lifts any day, 3 a week
+    n_l = sum(1 for d, r in state["days"].items() if week_start(date.fromisoformat(d)) == monday and d < today.isoformat() and r["hits"].get("lift"))
+    todays.append(f"✅ lifts this week: {n_l}/{LIFTS_PER_WEEK}" if n_l >= LIFTS_PER_WEEK else
+                  f"⬜ **lift (any day)**: {n_l}/{LIFTS_PER_WEEK} this week `+${LIFT_PAY[0]} each · −${LIFT_PAY[1] * mult} per lift short on Sunday`")
     if wd == 2:
         todays.append(f"⬜ cook extra for Daisy's Thursday lunch `+${COOK_EXTRA_PAY[0]}/−${COOK_EXTRA_PAY[1] * mult}`")
     if wd == 5:
@@ -935,8 +912,7 @@ def board(state, today):
         todays.append(f"⌚ steps so far: **{fsteps:,}** / {GOALS['steps']:,}")
     y = (today - timedelta(days=1)).isoformat()
     ye = state["ledger"].get("day:" + y)
-    yv = ye["amount"] if ye else state.get("practice", {}).get(y)
-    yline = f"{fmt(yv)}" + (" (practice)" if not ye and yv is not None else "") if yv is not None else "waiting for the log"
+    yline = fmt(ye["amount"]) if ye else "waiting for the log"
     bkey = state["boss"]["key"]
     bname, bemoji, bdesc, _ = BOSSES[bkey]
     got, need = boss_progress(state, monday, bkey)
@@ -949,7 +925,7 @@ def board(state, today):
          "inline": True},
         {"name": f"{bemoji} Boss: {bname} (XP only)", "value": f"{bdesc}: {got}/{need}", "inline": False},
     ]
-    return {"title": "📱 Mission board", "color": 0xE53935 if busted_now(state) else (0x9E9E9E if test else 0x43A047),
+    return {"title": "📱 Mission board", "color": 0xE53935 if busted_now(state) else 0x43A047,
             "fields": fields,
             "footer": {"text": "Missions settle from the daily food-log wrap-up · videos in #workout-guides · "
                                "not medical advice"},
@@ -1106,10 +1082,7 @@ def main():
     state = load_json(STATE_FILE, {})
     state.setdefault("days", {}); state.setdefault("xp", 0); state.setdefault("posted", [])
     state.setdefault("plans", [])
-    if not isinstance(state.get("ledger"), dict):  # v1 (card fund / savings jar) -> v2 wallet
-        for k in ("ledger", "fund", "owed", "missRun", "settled", "moves", "levelsPaid", "start", "bossStreak", "rewards"):
-            state.pop(k, None)
-        state["ledger"] = {}
+    state.setdefault("ledger", {})
     now = datetime.fromisoformat(os.environ["GAME_TEST_NOW"]).replace(tzinfo=ET) if os.environ.get("GAME_TEST_NOW") else datetime.now(ET)
     today = now.date()
     for d in [d for d in state["days"] if d < GAME_START]:  # drop test days from before the start
@@ -1302,28 +1275,24 @@ def main():
 
     # summary for hub_bot's #today
     y = (today - timedelta(days=1)).isoformat()
-    if today.isoformat() >= LIFT_ANYDAY:  # Dec 3: lifts count any day, so no more "Rest day" on Tue/Thu/Sat/Sun
-        wk = planned_workout(today, stats, fit)
-        lifted = week_lift_days(monday, stats, fit, upto=today)
-        if today.isoformat() in lifted:
-            wk_line = f"Lifted today ({len(lifted)}/{LIFTS_PER_WEEK} this week)"
-        elif len(lifted) >= LIFTS_PER_WEEK:
-            wk_line = f"All {LIFTS_PER_WEEK} lifts done this week (walk; pedal if under 10k)"
-        else:
-            wk_line = (f"{'' if today.weekday() in LIFT_DAYS else 'Next up, any day: '}{WORKOUTS[wk][0]}: "
-                       + " · ".join(WORKOUTS[wk][1]) + f" ({len(lifted)}/{LIFTS_PER_WEEK} this week)")
+    # Dec 3: lifts count any day, so no more "Rest day" on Tue/Thu/Sat/Sun
+    wk = planned_workout(today, stats, fit)
+    lifted = week_lift_days(monday, stats, fit, upto=today)
+    if today.isoformat() in lifted:
+        wk_line = f"Lifted today ({len(lifted)}/{LIFTS_PER_WEEK} this week)"
+    elif len(lifted) >= LIFTS_PER_WEEK:
+        wk_line = f"All {LIFTS_PER_WEEK} lifts done this week (walk; pedal if under 10k)"
     else:
-        wk = LIFT_DAYS.get(today.weekday())
-        wk_line = (f"{WORKOUTS[wk][0]}: " + " · ".join(WORKOUTS[wk][1])) if wk else "Rest day (walk; pedal if under 10k)"
+        wk_line = (f"{'' if today.weekday() in LIFT_DAYS else 'Next up, any day: '}{WORKOUTS[wk][0]}: "
+                   + " · ".join(WORKOUTS[wk][1]) + f" ({len(lifted)}/{LIFTS_PER_WEEK} this week)")
     (_, name), _ = level_of(state["xp"])
-    test = today.isoformat() < MONEY_START
     state["todayLine"] = {
         "date": today.isoformat(),
         "level": f"{name} · {state['xp']:,} XP",
         "yesterday": state["days"][y]["xp"] if y in state["days"] else None,
         "workout": wk_line,
         "money": ("🚨 BUSTED: move $%g to savings · " % owed(state) if busted_now(state) else "")
-                 + ("test week (money starts Nov 30)" if test else f"{usd(balance(state))} balance"),
+                 + f"{usd(balance(state))} balance",
         "boss": f"{BOSSES[state['boss']['key']][1]} {BOSSES[state['boss']['key']][0]} "
                 f"{'%d/%d' % boss_progress(state, monday, state['boss']['key'])}",
     }
@@ -1334,10 +1303,9 @@ def main():
     due = next((b["due"] for b in state.get("busts", []) if not b.get("paid")), "")
     state["board"] = {
         "date": today.isoformat(), "asOf": now.strftime("%a %I:%M %p").replace(" 0", " "),
-        "testWeek": test, "practiceWeek": sum(v for k, v in state.get("practice", {}).items() if k in wk_days),
         "balance": balance(state),
         "week": sum(e["amount"] for k, e in state["ledger"].items() if k.startswith("day:") and e["date"] in wk_days),
-        "yesterday": yl["amount"] if yl else state.get("practice", {}).get(y),
+        "yesterday": yl["amount"] if yl else None,
         "busted": busted_now(state), "owed": owed(state),
         "due": (date.fromisoformat(due).strftime("%a %b ") + str(date.fromisoformat(due).day)) if due else "",
         "level": lname, "xp": state["xp"], "next": nx[1] if nx else None,
@@ -1346,7 +1314,7 @@ def main():
         "boss": state["todayLine"]["boss"], "steps": state.get("fitbit", {}).get("today_steps"),
         "stepsAt": state.get("fitbit", {}).get("checked", "")[11:16],
         "stepTarget": STEP_TARGET, "fitWalk": fit_walk(fit.get(today.isoformat())), "fitLift": fit_lift(fit.get(today.isoformat())), "pedalMin": pedal_minutes(state.get("fitbit", {}).get("today_steps")),
-        "history": [{"d": dd, "amt": (state["ledger"].get("day:" + dd) or {}).get("amount", state.get("practice", {}).get(dd))}
+        "history": [{"d": dd, "amt": (state["ledger"].get("day:" + dd) or {}).get("amount")}
                     for dd in [(today - timedelta(days=i)).isoformat() for i in range(28, 0, -1)]],
         "weights": [{"d": k, "lb": v} for k, v in state.get("weightLog", {}).items() if k >= (today - timedelta(days=60)).isoformat()],
         "lifts": {"days": week_lift_days(monday, stats, fit), "need": LIFTS_PER_WEEK, "pay": LIFT_PAY[0]},  # Dec 1: this week's lift days (any day)
