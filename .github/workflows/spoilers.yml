@@ -75,6 +75,11 @@ jobs:
           if [ -n "$GAME_STATE_KEY" ]; then pip install -q cryptography==43.0.3; fi
           python3 state_crypt.py unlock
 
+      - name: Note a skipped game (state not unlocked)
+        if: ${{ !cancelled() && steps.unlock.outcome != 'success' }}
+        continue-on-error: true
+        run: python3 -c "from heartbeat import beat; beat('game', error='state not unlocked')"   # healthcheck alerts on the first one
+
       - name: Game (XP, scoreboard, meal plan)
         if: ${{ !cancelled() && steps.unlock.outcome == 'success' }}   # never play from an empty state
         continue-on-error: true

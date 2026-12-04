@@ -269,6 +269,22 @@ class QuestLog(unittest.TestCase):
         self.assertIn("pedal about **40 min**", json.dumps(r.posts[-2].json, ensure_ascii=False))
 
 
+class PillsFromDayPage(unittest.TestCase):
+    """The Day page posts DONE {"pills": 4} once all four are ticked; that day then earns the +5 XP."""
+    def test_done_pills_earn_xp(self):
+        sc = scenarios.game()
+        stats = {"2026-12-02": {"cal": 1800, "budget": 1848}}
+        def xp_lines(flags):
+            env = {**sc["env"], "GAME_TEST_NOW": "2026-12-03T09:00:00", "GAME_TEST_STATS": json.dumps(stats),
+                   "GAME_TEST_FLAGS": json.dumps(flags)}
+            r = run_bot(sc["script"], sc["routes"], env, sc["files"])
+            self.assertEqual(r.raised, "")
+            return r.state("game_state.json")["days"]["2026-12-02"]
+        self.assertFalse(xp_lines({})["hits"].get("pills"))
+        day = xp_lines({"2026-12-02": {"pills": 4}})
+        self.assertTrue(day["hits"]["pills"])
+
+
 class TodayWorkout(unittest.TestCase):
     """#today's workout line now that lifts count on any day (no more "Rest day" on Tue/Thu/Sat/Sun)."""
     STATS = {"2026-11-30": {"cal": 1800, "workout": "A"}, "2026-12-01": {"cal": 1800}, "2026-12-02": {"cal": 1800}}

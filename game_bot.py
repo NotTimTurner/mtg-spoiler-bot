@@ -38,9 +38,9 @@ GOALS = {"protein": 140, "sat_fat": 15, "fat": 51, "carbs": 180, "sugar": 60, "f
 
 # ---- workout plan: 3 lifts after work (Mon/Wed/Fri); pedal only to catch up on steps ----
 LIFT_DAYS = {0: "A", 2: "B", 4: "C"}  # weekday -> workout (the planned days; from LIFT_ANYDAY a lift counts on any day)
-LIFT_ANYDAY = "2026-11-30"  # Tim, Dec 1: lifts pay on any day: +$3 each for the first 3 in a Mon-Sun week, -$3 per lift short at week close
+LIFT_ANYDAY = "2026-11-30"  # Lifts pay on any day: +$3 each for the first 3 in a Mon-Sun week, -$3 per lift short at week close
 LIFTS_PER_WEEK = 3
-WORKOUTS = {  # Nov 28: 3-day full-body split (full sets; until FULL_SETS_FROM it's 2 sets of 12, lighter)
+WORKOUTS = {  # 3-day full-body split (full sets; until FULL_SETS_FROM it's 2 sets of 12, lighter)
     "A": ("Full body A", ["DB goblet squat 4×8–10", "Bench press 4×6–8", "One-arm DB row 3×10/side",
                           "DB Romanian deadlift 3×10", "Farmer carry 3×40 steps", "Dead bug 3×10/side"]),
     "B": ("Full body B", ["Barbell Romanian deadlift 4×8", "Incline DB press 3×10", "DB pullover 3×12",
@@ -60,7 +60,7 @@ def pedal_minutes(steps):
         return 0
     m = -(-(STEP_TARGET - steps) // PEDAL_STEPS_PER_MIN)
     return min(60, max(10, -(-m // 5) * 5))
-DONE_KEYS = ("workout", "cook_extra", "activity", "meal_prep", "pedal_min")  # what the Day page can mark
+DONE_KEYS = ("workout", "cook_extra", "activity", "meal_prep", "pedal_min", "pills")  # what the Day page can mark ("pills": 4 once all four are ticked in its tracker)
 GUIDES_CHANNEL = "1573751266402635786"  # #workout-guides (Tim + Daisy)
 
 
@@ -81,7 +81,7 @@ def video(exercise):
 
 # ---- XP table ----
 LEVELS = [(0, "SD"), (300, "HG"), (900, "RG"), (2000, "MG"), (4000, "PG"), (7000, "PG Unleashed")]
-FAT_SWAP = "2026-11-30"  # Tim, Nov 30: total fat < 51 g replaces sat fat as the $1 mission, perfect-day goal and boss; sat fat becomes 10 XP only
+FAT_SWAP = "2026-11-30"  # Total fat < 51 g replaces sat fat as the $1 mission, perfect-day goal and boss; sat fat becomes 10 XP only
 BOSSES = {  # key: (name, emoji, stat checker, hits needed per week)
     "sat_fat": ("Sat Fat Dragon", "🐉", "sat fat under 15 g", 5),
     "fat": ("Grease Golem", "🧈", "fat under 51 g", 5),
@@ -128,7 +128,7 @@ def score(day, s):
     if (s.get("steps") or 0) >= 12500:
         xp += 10; lines.append("+10 12.5k steps bonus")
     if s.get("workout"):
-        full = day.weekday() in LIFT_DAYS or day.isoformat() >= LIFT_ANYDAY  # Dec 1: any day counts in full
+        full = day.weekday() in LIFT_DAYS or day.isoformat() >= LIFT_ANYDAY  # Any day counts in full
         pts = 40 if full else 20
         xp += pts; lines.append(f"+{pts} workout" + ("" if full else " (bonus day)"))
     if all(h[k] for k in ("cal", "protein", "fat" if swap else "sat_fat", "carbs")):
@@ -313,7 +313,7 @@ def read_fitbit(since, today):
         if not token:
             break
     # (The Nov 21 "Nutrition test" that printed food-log values into the public Actions log was removed.)
-    try:  # Nov 28: resting heart rate + HRV for the Day page's recovery line (display only; counts go in the public log, never values)
+    try:  # Resting heart rate + HRV for the Day page's recovery line (display only; counts go in the public log, never values)
         rec = read_recovery(tok, today)
         for k, v in rec.items():
             fit.setdefault(k, {}).update(v)
@@ -322,7 +322,7 @@ def read_fitbit(since, today):
         log(f"Game: recovery read failed: {ex.code} " + " ".join(ex.read().decode("utf-8", "replace").split())[:200])
     except Exception as ex:
         log(f"Game: recovery read failed: {type(ex).__name__}: {str(ex)[:200]}")
-    try:  # Nov 28: sleep for Sleep XP and Vitality; a failure never breaks the run
+    try:  # Sleep for Sleep XP and Vitality; a failure never breaks the run
         for k, v in read_sleep(tok, today).items():
             fit.setdefault(k, {})["sleep"] = v
         log(f"Game: sleep ok, {sum('sleep' in v for v in fit.values())} nights")
@@ -631,7 +631,7 @@ REMINDERS = [
     ((6,), "10:00", "🥡 Meal prep day: Mon/Tue lunches for you and Daisy. +$3 / −$3"),
     ((5, 6), "17:00", ""),  # weekend: just the 5 PM step check
     ((0, 1, 2, 3, 4, 5, 6), "21:00", "📝 Log the rest of today in Lose It before bed (logging is +$1, and no log costs every food mission)."),
-    ((6, 0, 1, 2, 3), "22:45", "😴 45 minutes to lights out: asleep by 11:30 PM is +5 XP, and 7+ hours is +10."),  # Nov 28: work nights (Sun-Thu)
+    ((6, 0, 1, 2, 3), "22:45", "😴 45 minutes to lights out: asleep by 11:30 PM is +5 XP, and 7+ hours is +10."),  # Work nights (Sun-Thu)
 ]
 
 
@@ -717,7 +717,7 @@ def day_missions(day, s, doubled=False, f=None, rank=None):
         else:
             m(label, s is not None if key == "log" else h.get(key) is True, pay, miss)
     wd = day.weekday()
-    if day.isoformat() >= LIFT_ANYDAY:  # Dec 1: any day; +$3 for each of the week's first 3 lifts (shortfall settles at week close)
+    if day.isoformat() >= LIFT_ANYDAY:  # Any day; +$3 for each of the week's first 3 lifts (shortfall settles at week close)
         if lift_done(s, f) and (rank is None or rank <= LIFTS_PER_WEEK):
             wk_key = str((s or {}).get("workout") or fl.get("workout") or "")
             name = WORKOUTS[wk_key][0] if wk_key in WORKOUTS else (wk_key or "workout")
@@ -762,7 +762,7 @@ def settle(state, stats, today, fit=None):
     led = state.setdefault("ledger", {})
     msgs = []
     start = date.fromisoformat(MONEY_START)
-    state.pop("practice", None)  # Dec 3: the test week's practice dollars are gone (the test week ended Nov 22)
+    state.pop("practice", None)  # The test week's practice dollars are gone (the test week ended Nov 22)
     # real days
     d = start
     while d <= today - timedelta(days=1):
@@ -785,7 +785,7 @@ def settle(state, stats, today, fit=None):
             days = [(w + timedelta(days=i)).isoformat() for i in range(7)]
             perfect = all(k in stats and all(ok for _, ok, _ in day_missions(date.fromisoformat(k), stats[k], False, fit.get(k)))
                           for k in days)
-            if wk >= LIFT_ANYDAY:  # Dec 1: lifts settle weekly (3 a week, any day)
+            if wk >= LIFT_ANYDAY:  # Lifts settle weekly (3 a week, any day)
                 n_l = len(week_lift_days(w, stats, fit))
                 if n_l < LIFTS_PER_WEEK:
                     perfect = False
@@ -897,7 +897,7 @@ def board(state, today):
     for _, label, pay, miss in daily_for(today):
         todays.append(f"⬜ {label} `+${pay}/−${miss * mult}`")
     wd = today.weekday()
-    # Dec 1: lifts any day, 3 a week
+    # Lifts any day, 3 a week
     n_l = sum(1 for d, r in state["days"].items() if week_start(date.fromisoformat(d)) == monday and d < today.isoformat() and r["hits"].get("lift"))
     todays.append(f"✅ lifts this week: {n_l}/{LIFTS_PER_WEEK}" if n_l >= LIFTS_PER_WEEK else
                   f"⬜ **lift (any day)**: {n_l}/{LIFTS_PER_WEEK} this week `+${LIFT_PAY[0]} each · −${LIFT_PAY[1] * mult} per lift short on Sunday`")
@@ -943,8 +943,8 @@ def day_money_post(d, items, amt, old):
 TROPHY_XP = {"bronze": 2, "silver": 5, "gold": 10, "platinum": 100}
 GUNPLA_STAGE_XP = {"built": 40, "panel": 10, "decals": 10, "topcoat": 15, "section": 5}
 GUNPLA_STAGE_NAME = {"built": "built", "panel": "panel lines", "decals": "decals", "topcoat": "top coat", "section": "decal section"}
-GUNPLA_GRADE_MULT = {"SD": 0.75, "EG": 0.75, "HG": 1, "RG": 1.5, "MG": 2, "PG": 4}
-# Nov 29: video making (Tim's MTG channel). One VIDEO event per posted video, with its link; same link counts once.
+GUNPLA_GRADE_MULT = {"SD": 0.75, "EG": 0.75, "HG": 1, "MGSD": 1, "RG": 1.5, "MG": 2, "PG": 4}  # MGSD 1x (Tim); same table as GP_MULT on the Day page
+# Video making (Tim's MTG channel). One VIDEO event per posted video, with its link; same link counts once.
 VIDEO_XP = {"pack": 20, "lore": 40}
 VIDEO_NAME = {"pack": "Pack a Day", "lore": "MTG Lore Drop"}
 
@@ -1020,7 +1020,7 @@ def hobby_quests(state, url):
     for key in [k for k in hob["builds"] if k not in builds]:
         state["xp"] -= hob["builds"].pop(key)
         notes.append(f"Removed a Gunpla stage ({key.replace('|', ', ')})")
-    try:  # Nov 29: videos posted (XP only); a failure here never stops trophies or Gunpla
+    try:  # Videos posted (XP only); a failure here never stops trophies or Gunpla
         vids = read_videos(url)
         hob.setdefault("videos", {})
         for key, (kind, title) in vids.items():
@@ -1036,7 +1036,7 @@ def hobby_quests(state, url):
     return notes[:7] + ([f"...and {len(notes) - 7} more"] if len(notes) > 7 else [])
 
 
-# ---------- Philly sports (Nov 24): today's and tomorrow's games for the Day page's schedule ----------
+# ---------- Philly sports: today's and tomorrow's games for the Day page's schedule ----------
 SPORTS = [("Flyers", "hockey/nhl"), ("Sixers", "basketball/nba"), ("Eagles", "football/nfl"), ("Phillies", "baseball/mlb")]
 
 
@@ -1154,7 +1154,7 @@ def main():
     for k in sorted(stats):  # a Fitbit lift fills in a missing workout (after the DONE taps, so the rotation sees them)
         s, f = stats[k], fit.get(k, {})
         if not s.get("workout") and fit_lift(f) and (date.fromisoformat(k).weekday() in LIFT_DAYS or k >= LIFT_ANYDAY):
-            s["workout"] = planned_workout(date.fromisoformat(k), stats, fit)  # Dec 3: rotation letter on any day, not "lift"
+            s["workout"] = planned_workout(date.fromisoformat(k), stats, fit)  # Rotation letter on any day, not "lift"
 
     # weekly boss (XP only)
     monday = week_start(today)
@@ -1179,7 +1179,7 @@ def main():
             continue
         xp, h, lines = score(date.fromisoformat(d), s)
         h["logged"] = True
-        for hk, label in (("logged", "food log"), ("protein", "protein"), ("steps", "steps")):  # Nov 24: +20 XP each time a streak reaches a multiple of 7 days
+        for hk, label in (("logged", "food log"), ("protein", "protein"), ("steps", "steps")):  # +20 XP each time a streak reaches a multiple of 7 days
             if h.get(hk):
                 run = streak(state, hk, date.fromisoformat(d)) + 1
                 if run % 7 == 0:
@@ -1195,7 +1195,7 @@ def main():
             notes += hobby_quests(state, url)
     except Exception as ex:
         log(f"Game: hobby quests failed ({type(ex).__name__}: {str(ex)[:120]})")
-    try:  # Nov 28: Sleep XP (XP only); never allowed to break the game
+    try:  # Sleep XP (XP only); never allowed to break the game
         notes += sleep_quests(state, fit, today)
     except Exception as ex:
         log(f"Game: sleep XP failed ({type(ex).__name__}: {str(ex)[:120]})")
@@ -1275,7 +1275,7 @@ def main():
 
     # summary for hub_bot's #today
     y = (today - timedelta(days=1)).isoformat()
-    # Dec 3: lifts count any day, so no more "Rest day" on Tue/Thu/Sat/Sun
+    # Lifts count any day, so no more "Rest day" on Tue/Thu/Sat/Sun
     wk = planned_workout(today, stats, fit)
     lifted = week_lift_days(monday, stats, fit, upto=today)
     if today.isoformat() in lifted:
@@ -1317,9 +1317,9 @@ def main():
         "history": [{"d": dd, "amt": (state["ledger"].get("day:" + dd) or {}).get("amount")}
                     for dd in [(today - timedelta(days=i)).isoformat() for i in range(28, 0, -1)]],
         "weights": [{"d": k, "lb": v} for k, v in state.get("weightLog", {}).items() if k >= (today - timedelta(days=60)).isoformat()],
-        "lifts": {"days": week_lift_days(monday, stats, fit), "need": LIFTS_PER_WEEK, "pay": LIFT_PAY[0]},  # Dec 1: this week's lift days (any day)
+        "lifts": {"days": week_lift_days(monday, stats, fit), "need": LIFTS_PER_WEEK, "pay": LIFT_PAY[0]},  # This week's lift days (any day)
     }
-    try:  # Nov 24: streaks and Strength/Agility totals for the Day page (display only)
+    try:  # Streaks and Strength/Agility totals for the Day page (display only)
         state["board"]["streaks"] = {k: streak(state, hk, today) for k, hk in (
             ("log", "logged"), ("cal", "cal"), ("protein", "protein"), ("sat_fat", "sat_fat"), ("carbs", "carbs"), ("fiber", "fiber"), ("fat", "fat"), ("steps", "steps"))}
         num = lambda x: x if isinstance(x, (int, float)) and not isinstance(x, bool) else 0
@@ -1340,7 +1340,7 @@ def main():
         state["board"]["stats"] = tot
     except Exception as ex:
         log(f"Game: board extras failed ({type(ex).__name__}: {str(ex)[:120]})")
-    try:  # Nov 28: last night's sleep + Vitality (+1 for 7+ h, +1 asleep on time on a work night, +3 for the 5-of-7 week)
+    try:  # Last night's sleep + Vitality (+1 for 7+ h, +1 asleep on time on a work night, +3 for the 5-of-7 week)
         state["board"]["sleep"] = sleep_board(state, today)
         vit = [0, 0]
         for k, n in state.get("sleep", {}).get("nights", {}).items():
@@ -1359,7 +1359,7 @@ def main():
         state["board"].setdefault("stats", {})["vit"] = vit
     except Exception as ex:
         log(f"Game: sleep board failed ({type(ex).__name__}: {str(ex)[:120]})")
-    try:  # Nov 28: recovery line (display only)
+    try:  # Recovery line (display only)
         state["board"]["recovery"] = recovery_board(state, fit, today)
     except Exception as ex:
         log(f"Game: recovery board failed ({type(ex).__name__}: {str(ex)[:120]})")

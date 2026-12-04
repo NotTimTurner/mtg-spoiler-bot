@@ -7,6 +7,7 @@ write to bot_health.json (see heartbeat.py) and compares them with LIMITS below:
   ok_within    hours since the bot last finished a real check
   post_within  hours since the bot last posted something
   daily_by     "HH:MM" ET: the bot must have done its daily job (post or check) by then
+  error_now    alert on the first run that ends in an error (no waiting for ok_within)
 
 Alerts once per problem: an alert opens one message, and one more when it clears.
 Open alerts are kept in bot_health.json under "alerts". Never fails the workflow.
@@ -39,7 +40,7 @@ LIMITS = {
     "pogo":       ("Pokémon GO events",     {"ok_within": 2, "post_within": 7 * 24}),
     "free_games": ("Free games",            {"ok_within": 2, "post_within": 14 * 24}),
     "rss":        ("News feeds",            {"ok_within": 2, "post_within": 2 * 24}),
-    "game":       ("Quest Log",             {"ok_within": 2}),
+    "game":       ("Quest Log",             {"ok_within": 2, "error_now": True}),   # money and XP: say so on the first failed run
     "today":      ("#today morning post",   {"daily_by": "07:30"}),
     "trophies":   ("PSN trophies",          {"ok_within": 3}),             # checks hourly
     "price":      ("Price alerts",          {"daily_by": "13:00"}),        # daily after 11 AM ET
@@ -90,6 +91,9 @@ def problems(data, now):
             if hours > rule["ok_within"]:
                 what = f"no successful check in {ago(hours)}" if last_ok else f"no successful check since tracking began {ago(hours)} ago"
                 found[f"{bot}:ok"] = f"**{name}**: {what} (expected every {rule['ok_within']} h){ctx}"
+        err_at = parse((rec.get("last_error") or {}).get("at"))
+        if rule.get("error_now") and err_at and (last_ok is None or err_at > last_ok) and f"{bot}:ok" not in found:
+            found[f"{bot}:error"] = f"**{name}**: the last run failed{ctx}"
         if "post_within" in rule:
             ref = last_post or since
             hours = (now - ref).total_seconds() / 3600

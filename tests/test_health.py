@@ -37,6 +37,15 @@ class Rules(unittest.TestCase):
         self.assertIn("last error: URLError", found["spoilers:ok"])
         self.assertNotIn("arena:ok", found)
 
+    def test_game_error_alerts_on_the_first_failed_run(self):
+        data = {"since": "2026-11-01T00:00:00+00:00", "bots": {"game": {
+            "last_ok": "2026-12-01T15:00:00+00:00", "last_error": {"at": "2026-12-01T15:15:00+00:00", "type": "KeyError"}}}}
+        found = HC.problems(data, at("2026-12-01T15:20:00+00:00"))
+        self.assertIn("the last run failed", found["game:error"])
+        self.assertIn("KeyError", found["game:error"])
+        data["bots"]["game"]["last_ok"] = "2026-12-01T15:30:00+00:00"   # the next run worked: the alert clears
+        self.assertNotIn("game:error", HC.problems(data, at("2026-12-01T15:35:00+00:00")))
+
     def test_mtgcompare_allows_half_a_day(self):
         data = {"since": "2026-11-01T00:00:00+00:00", "bots": {"mtgcompare": {"last_ok": "2026-12-01T12:05:00+00:00"}}}
         self.assertNotIn("mtgcompare:ok", HC.problems(data, at("2026-12-01T23:30:00+00:00")))
