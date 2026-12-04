@@ -1,6 +1,6 @@
 {
- "lastCheck": "2026-12-04T00:00:49.215Z",
- "lastAttempt": "2026-12-04T00:00:49.215Z",
+ "lastCheck": "2026-12-04T01:01:06.447Z",
+ "lastAttempt": "2026-12-04T01:01:06.447Z",
  "authWarned": false,
  "lastRecap": "2026-11-29",
  "week": [
@@ -23,14 +23,19 @@
    "game": "Grand Theft Auto VI",
    "type": "bronze",
    "at": "2026-11-30T00:01:36Z"
+  },
+  {
+   "game": "Grand Theft Auto VI",
+   "type": "bronze",
+   "at": "2026-12-04T00:59:53Z"
   }
  ],
  "lastTrophy": {
   "game": "Grand Theft Auto VI",
-  "name": "Personal Best",
+  "name": "Treat Yo Self",
   "type": "bronze",
-  "at": "2026-11-30T00:01:36Z"
+  "at": "2026-12-04T00:59:53Z"
  },
  "nowPlayingId": "1572735736891969698",
- "nowPlayingSig": "NPWR21085_00|8|11|2026-11-30T00:01:36Z"
+ "nowPlayingSig": "NPWR21085_00|9|12|2026-12-04T00:59:53Z"
 }
