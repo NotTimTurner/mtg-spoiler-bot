@@ -783,13 +783,16 @@ def settle(state, stats, today, fit=None):
         if "week:" + wk not in led and (sun.isoformat() in stats or sun <= today - timedelta(days=2)):
             lines, amt = [], 0
             days = [(w + timedelta(days=i)).isoformat() for i in range(7)]
+            # Week penalties double if Tim was busted on that week's Sunday, not "at settle time" (a bust paid on Monday
+            # morning still doubles the week it covered; a bust made by this close starts after it).
+            mult = BUST_MULT if is_busted_on(state, sun.isoformat()) else 1
             perfect = all(k in stats and all(ok for _, ok, _ in day_missions(date.fromisoformat(k), stats[k], False, fit.get(k)))
                           for k in days)
             if wk >= LIFT_ANYDAY:  # Lifts settle weekly (3 a week, any day)
                 n_l = len(week_lift_days(w, stats, fit))
                 if n_l < LIFTS_PER_WEEK:
                     perfect = False
-                    pen = (LIFTS_PER_WEEK - n_l) * LIFT_PAY[1] * (BUST_MULT if busted_now(state) else 1)
+                    pen = (LIFTS_PER_WEEK - n_l) * LIFT_PAY[1] * mult
                     amt -= pen; lines.append(f"🏋️ Lifts: {n_l} of {LIFTS_PER_WEEK} this week {fmt(-pen)}")
                 else:
                     lines.append(f"🏋️ Lifts: {n_l} of {LIFTS_PER_WEEK} this week ✅ (paid as you went)")
@@ -803,7 +806,7 @@ def settle(state, stats, today, fit=None):
                 if a < b:
                     amt += WEIGHT_PAY[0]; lines.append(f"⚖️ Weekly average down {b - a:.1f} lb {fmt(WEIGHT_PAY[0])}")
                 elif a > b:
-                    pen = (WEIGHT_PAY[1] if sun.isoformat() >= PENALTY_START else 0) * (BUST_MULT if busted_now(state) else 1)
+                    pen = (WEIGHT_PAY[1] if sun.isoformat() >= PENALTY_START else 0) * mult
                     amt -= pen; lines.append(f"⚖️ Weekly average up {a - b:.1f} lb {fmt(-pen)}")
             led["week:" + wk] = {"amount": amt, "date": sun.isoformat(), "note": "weekly bonuses"}
             week_total = sum(e["amount"] for k2, e in led.items() if k2.startswith("day:") and e["date"] in days) + amt

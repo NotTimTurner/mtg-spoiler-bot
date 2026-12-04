@@ -285,6 +285,33 @@ class PillsFromDayPage(unittest.TestCase):
         self.assertTrue(day["hits"]["pills"])
 
 
+class WeekCloseBust(unittest.TestCase):
+    """Week penalties double if Tim was busted on that week's Sunday, whatever the bust state when the week settles."""
+    def close(self, bust):
+        from datetime import date
+        from harness import import_bot
+        gb = import_bot("game_bot")
+        state = {"xp": 0, "ledger": {}, "busts": [bust] if bust else []}
+        days = ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29",
+                "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"]
+        for k in days[:7]:   # the week before closes first; settle it so only the Nov 30 week matters
+            state["ledger"]["day:" + k] = {"amount": 0, "date": k}
+        state["ledger"]["week:2026-11-23"] = {"amount": 1000, "date": "2026-11-29"}   # keep the balance positive
+        stats = {k: {"cal": 1800, "budget": 1848} for k in days[7:]}   # no lifts that week
+        gb.settle(state, stats, date(2026, 12, 8))
+        return state["ledger"]["week:2026-11-30"]["amount"]
+
+    def test_bust_paid_monday_still_doubles_its_week(self):
+        single = self.close(None)
+        self.assertLess(single, 0)
+        paid_monday = self.close({"week": "2026-11-16", "owed": 10, "saved": 10, "from": "2026-11-24", "paid": "2026-12-07"})
+        self.assertEqual(paid_monday, 2 * single)
+
+    def test_bust_paid_before_sunday_does_not_double(self):
+        paid_friday = self.close({"week": "2026-11-16", "owed": 10, "saved": 10, "from": "2026-11-24", "paid": "2026-12-04"})
+        self.assertEqual(paid_friday, self.close(None))
+
+
 class TodayWorkout(unittest.TestCase):
     """#today's workout line now that lifts count on any day (no more "Rest day" on Tue/Thu/Sat/Sun)."""
     STATS = {"2026-11-30": {"cal": 1800, "workout": "A"}, "2026-12-01": {"cal": 1800}, "2026-12-02": {"cal": 1800}}
