@@ -1,0 +1,12 @@
+# The workflows pin each GitHub Action to an exact commit (safer for a repo holding many
+# webhook secrets: a moved tag can't change what runs). Dependabot opens a pull request
+# when a newer version is out, so the pins don't go stale. Nothing merges on its own.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "Actions"
