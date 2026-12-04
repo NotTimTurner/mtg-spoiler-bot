@@ -20,7 +20,7 @@ jobs:
   post:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
         with:
           ref: main              # always use the latest repo state, even on re-runs
 
@@ -66,14 +66,16 @@ jobs:
           DEALS_DISCORD_WEBHOOK_URL: ${{ secrets.DEALS_DISCORD_WEBHOOK_URL }}
         run: python3 rss_bot.py
 
+      - name: Install Python packages (once for game, hub and saving)
+        continue-on-error: true      # without them: no unlock (the game is skipped safely) and no iCal sections
+        run: pip install -q cryptography==43.0.3 recurring-ical-events
+
       - name: Unlock game state
         id: unlock
         continue-on-error: true      # if this fails, the game is skipped and its state isn't saved
         env:
           GAME_STATE_KEY: ${{ secrets.GAME_STATE_KEY }}
-        run: |
-          if [ -n "$GAME_STATE_KEY" ]; then pip install -q cryptography==43.0.3; fi
-          python3 state_crypt.py unlock
+        run: python3 state_crypt.py unlock
 
       - name: Note a skipped game (state not unlocked)
         if: ${{ !cancelled() && steps.unlock.outcome != 'success' }}
@@ -91,9 +93,7 @@ jobs:
           HEALTH_CLIENT_ID: ${{ secrets.HEALTH_CLIENT_ID }}
           HEALTH_CLIENT_SECRET: ${{ secrets.HEALTH_CLIENT_SECRET }}
           HEALTH_REFRESH_TOKEN: ${{ secrets.HEALTH_REFRESH_TOKEN }}
-        run: |
-          pip install -q recurring-ical-events || echo "iCal libraries unavailable"
-          python3 game_bot.py
+        run: python3 game_bot.py
 
       - name: Post hub (today + shiny dex)
         continue-on-error: true
@@ -104,9 +104,7 @@ jobs:
           BIRTHDAYS_ICS_URL: ${{ secrets.BIRTHDAYS_ICS_URL }}
           TODAY_COUNTDOWNS: ${{ secrets.TODAY_COUNTDOWNS }}
           SHINY_WEBHOOK_URL: ${{ secrets.SHINY_WEBHOOK_URL }}
-        run: |
-          pip install -q recurring-ical-events || echo "iCal libraries unavailable"
-          python3 hub_bot.py
+        run: python3 hub_bot.py
 
       - name: MTGCompare price drops
         continue-on-error: true
@@ -121,14 +119,19 @@ jobs:
           TROPHIES_WEBHOOK_URL: ${{ secrets.TROPHIES_WEBHOOK_URL }}
           RECAP_WEBHOOK_URL: ${{ secrets.FREE_GAMES_WEBHOOK_URL }}   # weekly recap goes to #gaming
         run: |
-          if [ -n "$PSN_NPSSO" ] && [ -n "$TROPHIES_WEBHOOK_URL" ]; then
+          if [ -z "$PSN_NPSSO" ] || [ -z "$TROPHIES_WEBHOOK_URL" ]; then
+            echo "PSN_NPSSO or TROPHIES_WEBHOOK_URL not set; skipping trophies"; exit 0
+          fi
+          # Same hourly rule as trophies_bot.mjs (last attempt 55+ minutes ago), checked before
+          # installing psn-api, so the other ~4 runs an hour skip the npm install entirely.
+          if node -e 'const fs=require("fs");const s=fs.existsSync("trophies_state.json")?JSON.parse(fs.readFileSync("trophies_state.json","utf8")):null;const l=s&&(s.lastAttempt||s.lastCheck);process.exit(l&&Date.now()-new Date(l).getTime()<55*60*1000?1:0)'; then
             npm install --no-save --no-package-lock --silent psn-api@2 && node trophies_bot.mjs
           else
-            echo "PSN_NPSSO or TROPHIES_WEBHOOK_URL not set; skipping trophies"
+            echo "Trophies: checked within the hour; skipping this run (no install)"
           fi
 
       - name: Restore price history
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684   # v4.2.3
         with:
           path: price_history
           key: prices-${{ github.run_id }}
@@ -142,7 +145,7 @@ jobs:
 
       - name: Save price history
         if: hashFiles('price_history/UPDATED') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684   # v4.2.3
         with:
           path: price_history
           key: prices-${{ github.run_id }}
