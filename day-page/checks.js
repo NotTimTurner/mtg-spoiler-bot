@@ -11,7 +11,9 @@
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const $ = (id) => document.getElementById(id);
-  const rows = () => [...document.querySelectorAll("#missions li")].map((li) => li.innerText.replace(/\s+/g, " ").trim());
+  // A row inside a closed fold (the phone layout) has no innerText, so fall back to its textContent.
+  const text = (el) => (el.innerText || el.textContent).replace(/\s+/g, " ").trim();
+  const rows = () => [...document.querySelectorAll("#missions li")].map(text);
   const writes = () => window.__calls.filter((c) => c[0] !== "list_events");
   const doneToday = () => window.__bot.filter((e) => e.summary === "DONE" && e.start.date === window.__expect.T && /"workout"/.test(e.description));
   const fails = [];
@@ -57,7 +59,7 @@
       if (!fails.length && !errors.length) { sessionStorage.setItem(STAGE, "reload"); location.reload(); return "reloading"; }
     },
     async undo() {
-      const li = [...document.querySelectorAll("#missions li")].find((x) => /^Lift/.test(x.innerText));
+      const li = [...document.querySelectorAll("#missions li")].find((x) => /^Lift/.test(text(x)));
       const b = li && li.querySelector("button");
       expect(b && b.textContent === "Done ✓", "lift row isn't Done before Undo");
       if (!b) return;
