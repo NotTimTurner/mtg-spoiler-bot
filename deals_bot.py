@@ -11,16 +11,25 @@ and posts each deal it hasn't posted before into the "Sealed & Secret Lair Finds
 Remembers what it posted in posted_deals.json. Never fails the workflow: any
 error is printed and the script exits 0, so spoilers keep working.
 
+`python3 deals_bot.py --manual` posts the deals in the DEALS env var (a JSON list,
+same format) into the same thread right away. post-deals.yml uses it, so deals sent
+through the workflow-dispatch API follow the single-thread rule too. It never starts
+a new thread (it can't save the new id); if the thread is gone it fails and says so.
+
 Env vars:
   DEALS_DISCORD_WEBHOOK_URL  webhook in the #deals forum
+  DEALS                      --manual only: the JSON list of deals to post
   DRY_RUN=1                  print instead of posting
 """
 import json
+import os
 import re
+import sys
 import time
+import urllib.error
 
 from botkit import (DISCORD_UA, HERE, beat, chunks, dry_run, env, get_text, load_json, log, post_in_thread,
-                    post_webhook, save_json)
+                    post_webhook, save_json, thread_unusable)
 
 FOLDER_ID = "1azCWzaJgKqTp4Rpv1qm0dGC3Z30_OozB"  # "Discord deal queue" in Tim's Drive
 STATE_FILE = HERE / "posted_deals.json"
@@ -70,7 +79,7 @@ def post_event(d):
         time.sleep(1)
 
 
-def post_deal(d):
+def post_deal(d, may_start_thread=True):
     title = (d.get("title") or "Deal").strip()[:100]
     body = (d.get("body") or title).replace("\\n", "\n").strip()
     tag = TAGS.get((d.get("tag") or "sealed").lower().replace(" ", "_"), TAGS["sealed"])
@@ -79,11 +88,33 @@ def post_deal(d):
         return
     base = {"username": "Sealed Deals", "allowed_mentions": {"parse": []}}
     parts = chunks(f"**{title}**\n{body}")
+    new_thread = {"name": THREAD_NAME, "tags": [TAGS["sealed"], TAGS["secret_lair"]]} if may_start_thread else None
     thread_id, _ = post_in_thread(WEBHOOK, {**base, "content": parts[0]}, THREAD_FILE, DEFAULT_THREAD,
-                                  new_thread={"name": THREAD_NAME, "tags": [TAGS["sealed"], TAGS["secret_lair"]]})
+                                  new_thread=new_thread)
     for part in parts[1:]:
         time.sleep(1)
         post_webhook(WEBHOOK, {**base, "content": part}, f"?wait=true&thread_id={thread_id}")
+
+
+def manual(raw):
+    """--manual: post the deals given to post-deals.yml into the deals thread, right away.
+    Errors raise, so the workflow run fails and shows it (as the old forum-post step did)."""
+    if not WEBHOOK and not DRY_RUN:
+        sys.exit("DEALS_DISCORD_WEBHOOK_URL secret is not set")
+    deals = json.loads(raw)
+    if isinstance(deals, dict):
+        deals = [deals]
+    for d in deals:
+        try:
+            post_deal(d, may_start_thread=False)
+        except urllib.error.HTTPError as e:
+            if thread_unusable(e):
+                log(f"The deals thread can't be posted in ({e.code}). The next scheduled bot run "
+                    "starts a new one; run this workflow again after that.")
+                sys.exit(1)
+            raise
+        log("Posted:", (d.get("title") or "Deal").strip()[:100])
+        time.sleep(2)
 
 
 def main():
@@ -129,6 +160,9 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--manual"]:
+        manual(os.environ.get("DEALS", ""))   # post-deals.yml: errors fail that workflow run
+        sys.exit(0)
     try:
         main()
     except Exception as e:  # never break the spoiler workflow
