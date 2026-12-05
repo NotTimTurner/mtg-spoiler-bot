@@ -79,6 +79,78 @@ class Spoilers(unittest.TestCase):
         self.assertEqual(r.raised, "")
 
 
+class ReleaseReminders(unittest.TestCase):
+    """Prerelease heads-up and release-day posts, from the /sets data the spoiler bot loads."""
+
+    def sets(self, today):
+        from datetime import timedelta
+        d = lambda n: (today + timedelta(days=n)).isoformat()
+        return {"object": "list", "has_more": False, "data": [
+            {"code": "nws", "name": "New Set", "released_at": d(0), "set_type": "expansion",
+             "scryfall_uri": "https://scryfall.test/sets/nws"},
+            {"code": "nwc", "name": "New Set Commander", "released_at": d(0), "set_type": "commander",
+             "parent_set_code": "nws"},
+            {"code": "nwt", "name": "New Set Tokens", "released_at": d(0), "set_type": "token"},
+            {"code": "soon", "name": "Soon Set", "released_at": d(10), "set_type": "expansion"},
+            {"code": "sooc", "name": "Soon Set Commander", "released_at": d(10), "set_type": "commander",
+             "parent_set_code": "soon"},
+            {"code": "far", "name": "Far Set", "released_at": d(40), "set_type": "expansion"},
+            {"code": "alc", "name": "Digital Set", "released_at": d(0), "set_type": "alchemy", "digital": True}]}
+
+    def test_due_reminders(self):
+        from datetime import datetime
+        from harness import import_bot
+        bot = import_bot("spoiler_bot")
+        now = datetime(2026, 12, 4, 9, 0, tzinfo=bot.ET)
+        due = bot.due_reminders(self.sets(now.date())["data"], now, set())
+        keys = [k for k, _ in due]
+        self.assertEqual(keys, ["pre:soon", "rel:2026-12-04"])          # no tokens, digital, far or child sets
+        rel = dict(due)["rel:2026-12-04"]
+        self.assertEqual(rel["title"], "Out today: New Set (+1 more)")
+        self.assertIn("New Set Commander", rel["description"])
+        self.assertIn("<t:", dict(due)["pre:soon"]["description"])        # Discord date tags
+        early = datetime(2026, 12, 4, 6, 0, tzinfo=bot.ET)                  # before 8 AM: no release post yet
+        self.assertEqual([k for k, _ in bot.due_reminders(self.sets(early.date())["data"], early, set())], ["pre:soon"])
+        self.assertEqual(bot.due_reminders(self.sets(now.date())["data"], now, set(keys)), [])   # once each
+
+    def test_posted_once_through_the_spoiler_run(self):
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        sc = scenarios.spoiler()
+        # use yesterday so the post is due whatever the hour (a missed release post goes out the next day)
+        sets = self.sets(datetime.now(ZoneInfo("America/New_York")).date() - timedelta(days=1))
+        routes = [("api.scryfall.com/sets", lambda req: Resp(sets)),
+                  ("q=e%3A", lambda req: Resp({"data": [], "has_more": False}))] + sc["routes"][-1:]
+        r = run_bot(sc["script"], routes, sc["env"], sc["files"])
+        self.assertEqual(r.raised, "")
+        self.assertIn("Out now: New Set (+1 more)", embed_titles(r))
+        done = r.state("release_reminders.json")
+        self.assertTrue(any(k.startswith("rel:") for k in done))
+        self.assertEqual(r.state("bot_health.json")["bots"]["releases"]["last_post_count"], len(done))
+        again = run_bot(sc["script"], routes, sc["env"], {**sc["files"], "release_reminders.json": json.dumps(done)})
+        self.assertEqual(again.posts, [])
+
+    def test_reminder_failure_does_not_stop_spoilers(self):
+        calls = {"n": 0}
+
+        def first_post_fails(req):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise http_error(req.full_url, 400, b'{"message": "bad"}')
+            return Resp(b"", status=204)
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        sc = scenarios.spoiler()
+        sets = self.sets(datetime.now(ZoneInfo("America/New_York")).date() - timedelta(days=1))
+        sets["data"] += json.loads(__import__("harness").fixture("scryfall_sets.json"))["data"]
+        routes = ([("api.scryfall.com/sets", lambda req: Resp(sets))] + sc["routes"][1:-1]
+                  + [("q=e%3A", lambda req: Resp({"data": [], "has_more": False})), ("discord.com", first_post_fails)])
+        r = run_bot(sc["script"], routes, sc["env"], sc["files"])
+        self.assertEqual(r.raised, "")
+        self.assertIn("Fresh Card {1}{U}", embed_titles(r))                  # the spoilers still went out
+        self.assertEqual(r.state("bot_health.json")["bots"]["releases"]["last_error"]["type"], "HTTPError")
+
+
 class Deals(unittest.TestCase):
     def test_posts_queue_into_thread_and_events_to_tournaments(self):
         r = run("deals")
