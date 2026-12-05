@@ -9,12 +9,22 @@ on:
   workflow_dispatch:             # lets you run it manually from the Actions tab
 
 permissions:
-  contents: write                # needed to save seen.json back to the repo
+  contents: write                # needed to save the bot state (bot-state branch)
   actions: read                  # lets the failure alert look at recent runs
 
 concurrency:
   group: spoilers
   cancel-in-progress: false
+
+env:
+  # Every file the bots keep between runs. They live on the bot-state branch (state_branch.sh),
+  # not main, so main only holds real changes. game_state.enc is saved only when it was
+  # unlocked and locked again this run (see "Save seen cards").
+  STATE_FILES: >-
+    seen.json release_reminders.json posted_deals.json deals_thread.txt arena_seen.json arena_thread.txt
+    pogo_seen.json pogo_card.json free_games_seen.json trophies_state.json rss_seen.json
+    slickdeals_thread.txt mtgcompare_seen.json mtgcompare_state.json hub_state.json bot_health.json
+    game_state.enc
 
 jobs:
   post:
@@ -22,7 +32,11 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
         with:
-          ref: main              # always use the latest repo state, even on re-runs
+          ref: main              # always use the latest code, even on re-runs
+
+      - name: Load bot state (bot-state branch)
+        # The first run with this step finds no bot-state branch and keeps the copies on main.
+        run: bash state_branch.sh load $STATE_FILES
 
       - name: Post new spoilers
         id: spoilers
@@ -172,34 +186,22 @@ jobs:
         run: |
           git config user.name "spoiler-bot"
           git config user.email "spoiler-bot@users.noreply.github.com"
-          git add seen.json
-          for f in posted_deals.json deals_thread.txt arena_seen.json arena_thread.txt pogo_seen.json free_games_seen.json trophies_state.json rss_seen.json slickdeals_thread.txt mtgcompare_seen.json mtgcompare_state.json hub_state.json bot_health.json; do
-            if [ -f "$f" ]; then git add "$f"; fi
+          files=""
+          for f in $STATE_FILES; do
+            if [ "$f" != game_state.enc ] && [ -f "$f" ]; then files="$files $f"; fi
           done
-          # Game state: only the encrypted copy is committed once GAME_STATE_KEY exists.
+          # Game state: only the encrypted copy is ever saved (the bot-state branch is public too).
           if [ "$UNLOCKED" != success ]; then
             echo "Game state wasn't unlocked this run; not saving it"
-          elif [ -n "$GAME_STATE_KEY" ]; then
-            if python3 state_crypt.py lock; then
-              if [ -f game_state.enc ]; then git add game_state.enc; fi
-              git rm -q --cached --ignore-unmatch game_state.json
-            else
-              echo "Couldn't lock the game state; not saving it this run"   # the other bots' state still saves
-            fi
-          elif [ -f game_state.json ]; then
-            git add -f game_state.json   # no key yet: saved as before
+          elif [ -z "$GAME_STATE_KEY" ]; then
+            echo "GAME_STATE_KEY isn't set; not saving the game state"
+          elif python3 state_crypt.py lock && [ -f game_state.enc ]; then
+            files="$files game_state.enc"
+          else
+            echo "Couldn't lock the game state; not saving it this run"   # the other bots' state still saves
           fi
-          git diff --cached --quiet && exit 0
-          git commit -m "Update seen cards"
-          # Someone may have pushed during the run (e.g. an edit to missing_shinies.json):
-          # rebase onto it instead of losing this run's state.
-          for i in 1 2 3; do
-            if git pull --rebase --quiet origin main && git push; then exit 0; fi
-            git rebase --abort 2>/dev/null || true
-            sleep 5
-          done
-          echo "Couldn't push state after 3 tries"
-          exit 1
+          # Commits to the bot-state branch only; main is never pushed to by the bots.
+          bash state_branch.sh save $files
 
       - name: Ping the outside heartbeat (alerts if runs stop altogether)
         if: always()
