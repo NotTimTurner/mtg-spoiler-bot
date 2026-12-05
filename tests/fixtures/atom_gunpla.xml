@@ -10,4 +10,11 @@
   <summary>New HG kit.</summary>
   <content type="html">&lt;img src="https://img.test/kits/77.jpg"&gt;&lt;p&gt;Pictures inside.&lt;/p&gt;</content>
  </entry>
+ <entry>
+  <id>tag:kits.test,2026:post-78</id>
+  <title>P-Bandai: HG Test Gundam [Clear Color] - Release Info</title>
+  <link rel="alternate" href="https://kits.test/78"/>
+  <published>{{now-2h}}</published>
+  <content type="html">&lt;p&gt;Pre-orders open soon.&lt;/p&gt;&lt;p&gt;Release Date: May 2027 Price: 3,300 yen&lt;/p&gt;</content>
+ </entry>
 </feed>

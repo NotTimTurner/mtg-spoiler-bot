@@ -187,6 +187,23 @@ class News(unittest.TestCase):
         self.assertNotIn("Kitchen Knife", " ".join(embed_titles(r)))
         self.assertNotIn("Very old story", " ".join(embed_titles(r)))
 
+    def test_playstation_blog_goes_to_gaming_news(self):
+        r = run("rss")
+        ps = [c for c in r.posts if c.json["username"] == "PlayStation Blog"]
+        self.assertEqual(len(ps), 2)
+        self.assertTrue(all("test-gaming-news" in c.url for c in ps))
+
+    def test_pbandai_posts_stand_out(self):
+        r = run("rss")
+        kits = {c.json["embeds"][0]["title"]: c.json["embeds"][0] for c in r.posts
+                if c.json["username"] == "Gundam Kits Collection"}
+        pb = kits["P-Bandai: HG Test Gundam [Clear Color] - Release Info"]
+        self.assertEqual(pb["author"], {"name": "🛒 P-Bandai pre-order"})
+        self.assertTrue(pb["description"].startswith("**Release:** May 2027 · **Price:** 3,300 yen\n"))
+        plain = kits["HG Test Gundam revealed"]
+        self.assertNotIn("author", plain)
+        self.assertEqual(plain["description"], "New HG kit.")
+
     def test_deleted_thread_starts_a_new_one(self):
         r = run("rss", thread_gone=True)
         self.assertEqual(r.files["slickdeals_thread.txt"].strip(), "new-thread-1")

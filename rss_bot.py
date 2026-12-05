@@ -26,6 +26,7 @@ from botkit import HERE, beat, dry_run, env, get_bytes, load_json, log, post_in_
 # name, feed url, webhook env var, embed color
 FEEDS = [
     ("Gematsu", "https://www.gematsu.com/feed", "GAMING_NEWS_WEBHOOK_URL", 0xE53935),
+    ("PlayStation Blog", "https://blog.playstation.com/feed/", "GAMING_NEWS_WEBHOOK_URL", 0x0070D1),
     ("Gundam Kits Collection", "https://www.gundamkitscollection.com/feeds/posts/default?alt=rss",
      "GUNPLA_NEWS_WEBHOOK_URL", 0xF57C00),
     # dormant until the MTG_NEWS_WEBHOOK_URL secret exists (MonitoRSS still posts MTG Rocks until then)
@@ -46,6 +47,15 @@ DEAL_THREAD = {
 for _q in ("secret lair", "collector booster", "commander deck", "mtg"):
     FEEDS.append((f"Slickdeals: {_q}", SLICKDEALS.format(_q.replace(" ", "+")),
                   "DEALS_DISCORD_WEBHOOK_URL", 0x1E88E5, DEAL_THREAD))
+# Feed posts whose title matches get a label and, when the article gives them, its release
+# date and price (Gundam Kits Collection writes "Release Date: January 2027 Price: 26,400 yen").
+# No stable P-Bandai or Gunpla release-calendar feed exists (checked Dec 5, 2026), so
+# P-Bandai pre-orders are picked out of this feed instead.
+HIGHLIGHTS = {
+    "Gundam Kits Collection": (re.compile(r"^\s*(?:P-Bandai|Premium Bandai)\b", re.I), "🛒 P-Bandai pre-order"),
+}
+RELEASE_RE = re.compile(r"Release Date:\s*([A-Z][a-z]+\.?(?: \d{1,2},?)? \d{4}|TBA)", re.I)
+PRICE_RE = re.compile(r"Price:\s*([\d,]+\s*(?:yen|JPY)|[$¥]\s?[\d,]+(?:\.\d\d)?)", re.I)
 STATE_FILE = HERE / "rss_seen.json"
 MAX_PER_FEED = 3          # per run, so a busy feed can't flood the channel
 MAX_AGE = timedelta(days=3)
@@ -105,6 +115,7 @@ def parse_feed(raw):
             "link": text(it, "link"),
             "date": parse_date(text(it, "pubDate")),
             "summary": clean(text(it, "description") or body),
+            "text": clean(body + " " + text(it, "description"), 6000),
             "image": find_image(it, body),
         })
     for it in root.iter("{%s}entry" % NS["atom"]):  # Atom
@@ -118,6 +129,7 @@ def parse_feed(raw):
             "link": link.get("href", "") if link is not None else "",
             "date": parse_date(text(it, "atom:published") or text(it, "atom:updated")),
             "summary": clean(text(it, "atom:summary") or body),
+            "text": clean(body + " " + text(it, "atom:summary"), 6000),
             "image": find_image(it, body),
         })
     return [i for i in items if i["id"] and i["title"]]
@@ -134,14 +146,33 @@ def thread_post(webhook, payload, thread):
         log(f"RSS: started thread {thread['name']!r}")
 
 
+def highlight(name, item):
+    """(label, release line) for a highlighted post (see HIGHLIGHTS), else (None, "")."""
+    rule = HIGHLIGHTS.get(name)
+    if not rule or not rule[0].search(html.unescape(item["title"])):
+        return None, ""
+    body = item.get("text", "")
+    parts = []
+    m = RELEASE_RE.search(body)
+    if m:
+        parts.append(f"**Release:** {m.group(1)}")
+    m = PRICE_RE.search(body)
+    if m:
+        parts.append(f"**Price:** {m.group(1)}")
+    return rule[1], " · ".join(parts)
+
+
 def post(webhook, name, color, item, thread=None):
+    label, release = highlight(name, item)
     embed = {
         "title": html.unescape(item["title"])[:256],
         "url": item["link"] or None,
-        "description": item["summary"],
+        "description": (release + "\n" if release else "") + item["summary"],
         "color": color,
         "footer": {"text": name},
     }
+    if label:
+        embed["author"] = {"name": label}
     if item["date"]:
         embed["timestamp"] = item["date"].astimezone(timezone.utc).isoformat()
     if item["image"]:
