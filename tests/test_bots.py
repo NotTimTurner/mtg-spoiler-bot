@@ -199,6 +199,25 @@ class PriceAlerts(unittest.TestCase):
         self.assertIn("Foil Jump", desc)
         self.assertIn("Spiky Card", desc)
         self.assertNotIn("Flat Card", desc)
+        rec = r.state("bot_health.json")["bots"]["price"]
+        self.assertEqual(rec["last_ok"], rec["last_post"])       # a good check once the post is out
+
+    def test_failed_post_is_not_a_good_check(self):
+        sc = scenarios.price()
+        routes = sc["routes"][:-1] + [("discord.com", lambda req: (_ for _ in ()).throw(ValueError("boom")))]
+        r = run_bot(sc["script"], routes, sc["env"], extra_files=sc["extra_files"])
+        rec = r.state("bot_health.json")["bots"]["price"]
+        self.assertNotIn("last_ok", rec)                         # healthcheck sees the failure
+        self.assertEqual(rec["last_error"]["type"], "ValueError")
+
+    def test_malformed_webhook_skips_with_a_clear_reason(self):
+        sc = scenarios.price()
+        env = {**sc["env"], "PRICE_ALERTS_WEBHOOK_URL": "discord.com/api/webhooks/000/test-price-alerts"}
+        r = run_bot(sc["script"], sc["routes"], env, extra_files=sc["extra_files"])
+        self.assertEqual(r.calls, [])                            # nothing downloaded or posted
+        self.assertIn("should start with https://", r.stdout)
+        self.assertNotIn("test-price-alerts", r.stdout)          # the address itself is never printed
+        self.assertIn("https://", r.state("bot_health.json")["bots"]["price"]["last_skip"]["reason"])
 
 
 class Hub(unittest.TestCase):
