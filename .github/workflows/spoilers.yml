@@ -157,6 +157,13 @@ jobs:
           HEALTH_WEBHOOK_URL: ${{ secrets.HEALTH_WEBHOOK_URL }}
         run: python3 healthcheck.py
 
+      - name: Update the bot status card
+        if: always()
+        continue-on-error: true
+        env:
+          STATUS_WEBHOOK_URL: ${{ secrets.STATUS_WEBHOOK_URL }}   # optional; no card until it's set
+        run: python3 status_card.py
+
       - name: Save seen cards
         if: always()                 # keep heartbeats and alert state even when a step failed
         env:

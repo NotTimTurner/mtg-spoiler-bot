@@ -43,7 +43,7 @@ LIMITS = {
     "game":       ("Quest Log",             {"ok_within": 2, "error_now": True}),   # money and XP: say so on the first failed run
     "today":      ("#today morning post",   {"daily_by": "07:30"}),
     "trophies":   ("PSN trophies",          {"ok_within": 3}),             # checks hourly
-    "price":      ("Price alerts",          {"daily_by": "13:00"}),        # daily after 11 AM ET
+    "price":      ("Price alerts",          {"daily_by": "13:00", "error_now": True}),   # daily after 11 AM ET; one try a day
 }
 
 

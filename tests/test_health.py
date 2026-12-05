@@ -46,6 +46,12 @@ class Rules(unittest.TestCase):
         data["bots"]["game"]["last_ok"] = "2026-12-01T15:30:00+00:00"   # the next run worked: the alert clears
         self.assertNotIn("game:error", HC.problems(data, at("2026-12-01T15:35:00+00:00")))
 
+    def test_price_error_alerts_right_away(self):
+        data = {"since": "2026-11-01T00:00:00+00:00", "bots": {"price": {
+            "last_ok": "2026-12-04T16:01:00+00:00", "last_error": {"at": "2026-12-05T16:01:06+00:00", "type": "ValueError"}}}}
+        found = HC.problems(data, at("2026-12-05T16:15:00+00:00"))   # 11:15 ET, before the 13:00 deadline
+        self.assertIn("ValueError", found["price:error"])
+
     def test_mtgcompare_allows_half_a_day(self):
         data = {"since": "2026-11-01T00:00:00+00:00", "bots": {"mtgcompare": {"last_ok": "2026-12-01T12:05:00+00:00"}}}
         self.assertNotIn("mtgcompare:ok", HC.problems(data, at("2026-12-01T23:30:00+00:00")))

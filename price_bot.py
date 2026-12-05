@@ -31,7 +31,7 @@ MIN_OLD = 0.50         # ignore cards that were basically free
 MIN_JUMP_PCT = 50
 MIN_JUMP_USD = 2.00
 MAX_POSTS = 15
-WEBHOOK = env("PRICE_ALERTS_WEBHOOK_URL")
+WEBHOOK = env("PRICE_ALERTS_WEBHOOK_URL", strip=True)
 DRY_RUN = dry_run()
 FORCE = env("FORCE") == "1"
 UA = "MTGSpoilerDiscordBot/1.0 (github.com/NotTimTurner/mtg-spoiler-bot)"
@@ -78,6 +78,12 @@ def main():
         log("PRICE_ALERTS_WEBHOOK_URL not set; skipping price alerts")
         beat("price", skip="PRICE_ALERTS_WEBHOOK_URL not set")
         return
+    if WEBHOOK and not WEBHOOK.startswith("https://"):
+        # A malformed secret used to crash only at posting time (ValueError), after the snapshot
+        # was saved and marked as a good check, so the health check never noticed.
+        log("PRICE_ALERTS_WEBHOOK_URL doesn't look like a webhook address (should start with https://); skipping")
+        beat("price", skip="PRICE_ALERTS_WEBHOOK_URL isn't an https:// address")
+        return
     HIST.mkdir(exist_ok=True)
     (HIST / "UPDATED").unlink(missing_ok=True)
     now = datetime.now(ET)
@@ -92,7 +98,6 @@ def main():
     with gzip.open(HIST / f"prices-{today}.json.gz", "wt") as f:
         json.dump({k: v[0] for k, v in snap.items()}, f)
     (HIST / "UPDATED").write_text(today)
-    beat("price", ok=True)
 
     target = (now - timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%d")
     older = [f for f in files if f.name < f"prices-{today}.json.gz"]
@@ -102,6 +107,7 @@ def main():
     older = [f for f in older if f.exists()]
     if not older:
         log("Price alerts: first snapshot saved; alerts start tomorrow")
+        beat("price", ok=True)
         return
     base_file = next((f for f in reversed(older) if f.name <= f"prices-{target}.json.gz"), older[0])
     with gzip.open(base_file, "rt") as f:
@@ -125,6 +131,7 @@ def main():
             top.append(s)
     log(f"Price alerts: {len(top)} cards up {MIN_JUMP_PCT}%+ since {base_day}")
     if not top:
+        beat("price", ok=True)
         return
     lines = [f"**[{n}]({u})** ({s} #{c}{', foil' if foil else ''}): ${o:.2f} → **${p:.2f}** (+{pct:.0f}%)"
              for pct, p, o, n, s, c, u, foil in top[:MAX_POSTS]]
@@ -137,9 +144,10 @@ def main():
     }
     if DRY_RUN:
         log(json.dumps(embed, indent=1))
+        beat("price", ok=True)
     else:
         post_webhook(WEBHOOK, {"username": "Price Alerts", "embeds": [embed], "allowed_mentions": {"parse": []}})
-        beat("price", posted=1)
+        beat("price", ok=True, posted=1)   # a good check only once the alerts are out
 
 
 if __name__ == "__main__":
