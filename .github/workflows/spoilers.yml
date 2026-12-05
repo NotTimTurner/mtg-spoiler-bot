@@ -173,7 +173,7 @@ jobs:
           git config user.name "spoiler-bot"
           git config user.email "spoiler-bot@users.noreply.github.com"
           git add seen.json
-          for f in posted_deals.json deals_thread.txt arena_seen.json arena_thread.txt pogo_seen.json free_games_seen.json trophies_state.json rss_seen.json slickdeals_thread.txt mtgcompare_seen.json mtgcompare_state.json hub_state.json bot_health.json; do
+          for f in posted_deals.json deals_thread.txt arena_seen.json arena_thread.txt pogo_seen.json free_games_seen.json trophies_state.json rss_seen.json slickdeals_thread.txt mtgcompare_seen.json mtgcompare_state.json hub_state.json bot_health.json pogo_card.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           # Game state: only the encrypted copy is committed once GAME_STATE_KEY exists.

@@ -1,0 +1,7 @@
+[
+ {"text": "<span>Catch 10 Water-type Pok&eacute;mon</span>", "type": "catch",
+  "rewards": [{"name": "Psyduck", "image": "", "canBeShiny": false, "combatPower": {"min": 439, "max": 474}}]},
+ {"text": "<span>Make 3 Great Throws</span>", "type": "throw",
+  "rewards": [{"name": "Ho-Oh", "image": "", "canBeShiny": true, "combatPower": {"min": 2000, "max": 2100}},
+              {"name": "Test Pidgey", "image": "", "canBeShiny": false, "combatPower": {"min": 100, "max": 120}}]}
+]

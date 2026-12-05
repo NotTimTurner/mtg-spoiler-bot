@@ -1,0 +1,5 @@
+[
+ {"name": "Bulbasaur", "eggType": "2 km", "isAdventureSync": false, "image": "", "canBeShiny": true, "combatPower": {"min": 637, "max": 637}, "isRegional": false, "isGiftExchange": false, "rarity": 4},
+ {"name": "Plain Egg Mon", "eggType": "5 km", "isAdventureSync": false, "image": "", "canBeShiny": false, "combatPower": {"min": 300, "max": 300}, "isRegional": false, "isGiftExchange": false, "rarity": 1},
+ {"name": "Porygon-Z", "eggType": "10 km", "isAdventureSync": true, "image": "", "canBeShiny": true, "combatPower": {"min": 1000, "max": 1000}, "isRegional": false, "isGiftExchange": false, "rarity": 0}
+]
