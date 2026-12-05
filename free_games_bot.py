@@ -13,7 +13,7 @@ Env vars:
 """
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from botkit import DISCORD_UA, HERE, beat, dry_run, env, get_json, load_json, log, post_webhook, save_json
 
@@ -68,8 +68,11 @@ def main():
         lines = [f"**Free on {shop}**" + (f" (normally {g['worth']})" if g.get("worth") not in (None, "", "N/A") else "")]
         if g.get("end_date") and g["end_date"] != "N/A":
             try:  # an odd date format used to crash every run and block all later giveaways
-                end = datetime.strptime(g["end_date"], "%Y-%m-%d %H:%M:%S")
-                lines.append(f"Ends {end:%a %b} {end.day}")
+                end = datetime.strptime(g["end_date"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+                # Discord date tag + live countdown. GamerPower gives no time zone; UTC is assumed,
+                # so the date is shown (not the hour), and the countdown is right to within hours.
+                ts = int(end.timestamp())
+                lines.append(f"Ends <t:{ts}:D> (<t:{ts}:R>)")
             except (TypeError, ValueError):
                 log(f"Free games: couldn't read end date {g['end_date']!r} for {title!r}; posting without it")
         if g.get("description"):

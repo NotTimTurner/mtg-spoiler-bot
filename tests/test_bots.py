@@ -161,8 +161,23 @@ class PokemonGo(unittest.TestCase):
         self.assertEqual(embed_titles(r), ["Test Raid Battles", "Test Community Day", "Test Spotlight Hour"])
         self.assertIn("Kommo-O", r.posts[0].json["embeds"][0]["description"])   # missing-shiny callout
 
+    def test_time_tags(self):
+        import re
+        r = run("pogo")
+        raids, cd = (c.json["embeds"][0]["description"] for c in r.posts[:2])
+        first = raids.splitlines()[0]
+        self.assertRegex(first, r"<t:\d+:f>–<t:\d+:f> · ends <t:\d+:R>")    # exact (UTC) times: Discord tags
+        self.assertNotIn(" ET", first)
+        line = cd.splitlines()[0]
+        self.assertIn("local time · starts <t:", line)                       # local-time event: plain clock time
+        self.assertFalse(re.search(r"<t:\d+:[ft]>", line))
+
 
 class FreeGames(unittest.TestCase):
+    def test_end_date_time_tag(self):
+        r = run("free_games")
+        self.assertRegex(r.posts[0].json["embeds"][0]["description"], r"Ends <t:\d+:D> \(<t:\d+:R>\)")
+
     def test_odd_end_date_no_longer_blocks_everything(self):
         sc = scenarios.free_games()
         games = json.loads(__import__("harness").fixture("gamerpower.json"))
@@ -234,6 +249,20 @@ class Hub(unittest.TestCase):
         self.assertIn("12 new spoilers", overnight)
         self.assertIn("3 deals / price drops and 1 Arena deal post", overnight)
         self.assertEqual(r.state("hub_state.json")["postCounts"]["spoilers"], 112)
+
+    def test_pogo_times(self):
+        from datetime import date, datetime, timezone
+        from harness import import_bot
+        hub = import_bot("hub_bot")
+        d = date(2026, 12, 5)
+        utc = {"start": "2026-12-05T15:00:00.000Z", "end": "2026-12-08T01:00:00.000Z"}
+        ts = lambda s: int(datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp())
+        self.assertEqual(hub.pogo_when(d, date(2026, 12, 8), utc, d), f"starts <t:{ts(utc['start'])}:t>")
+        self.assertEqual(hub.pogo_when(date(2026, 12, 4), date(2026, 12, 8), utc, d), f"until <t:{ts(utc['end'])}:D>")
+        local = {"start": "2026-12-05T14:00:00.000", "end": "2026-12-05T17:00:00.000"}
+        self.assertEqual(hub.pogo_when(d, d, local, d), "today 2:00 PM local–5:00 PM local")
+        last = {"start": "2026-12-01T10:00:00.000", "end": "2026-12-05T20:00:00.000"}
+        self.assertEqual(hub.pogo_when(date(2026, 12, 1), d, last, d), "last day, ends 8:00 PM local")
 
 
 def failing_on(call_number, then=None):
