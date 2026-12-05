@@ -1039,6 +1039,258 @@ def hobby_quests(state, url):
     return notes[:7] + ([f"...and {len(notes) - 7} more"] if len(notes) > 7 else [])
 
 
+# ---------- The System: surprise quests (real money) + achievements (loot boxes) ----------
+# Surprise quests (Tim, Dec 5): the "Surprise quest roll" scheduled task (daily 6:52 AM ET) writes an all-day QUEST
+# event with {"surprise": true, "title", "note", "reward": 5-10, "penalty": 2, "xp", "reveal": "HH:MM", "due": "YYYY-MM-DDTHH:MM"}.
+# Once the reveal time passes the bot posts "[SYSTEM] A quest has arrived." The Day page's Mark done writes
+# DONE {"quest_<event id>": true}. Done before due -> +reward (capped at $30 of surprise wins per Mon-Sun week) and XP;
+# no DONE by due -> -penalty (doubled when busted). Undoing the DONE before the due time takes the win back.
+# Achievements: one-time unlocks paying a loot box (Bronze XP only, Silver +$1, Gold +$3, Legendary +$5, plus XP).
+# Auto ones are checked from data the bot already has; manual ones come from ACH events {"id": "<achievement id>"}.
+SYSTEM_START = "2026-12-05"   # surprise quests count from here
+ACH_FROM = "2026-11-30"       # achievement checks look at days from this game week on (Dec 4 = first perfect food day)
+SQ_WEEK_CAP = 30              # most surprise-quest winnings per Mon-Sun week (penalties aren't capped)
+SQ_DEFAULT_XP = {5: 20, 6: 30, 7: 30, 8: 40, 9: 50, 10: 60}
+BOX = {"bronze": ("Bronze Box", 0, 25), "silver": ("Silver Box", 1, 25), "gold": ("Gold Box", 3, 50),
+       "legendary": ("Legendary Box", 5, 100)}  # tier: (name, dollars, XP)
+FOOD_GOALS = ("cal", "protein", "fat", "sat_fat", "carbs", "fiber")
+ACHIEVEMENTS = {  # id: (name, tier, text when unlocked, hint shown while locked, hidden, manual)
+    "clean_plate": ("Clean Plate", "bronze", "Every food goal in one day. The System checked twice. It's real.",
+                    "Hit every food goal in one day", False, False),
+    "fiber_optic": ("Fiber Optic", "bronze", "Three days of 30 g+ fiber. Your gut sent a thank-you card.",
+                    "30 g+ fiber 3 days running", False, False),
+    "hydro_homie": ("Hydro Homie", "bronze", "No caffeine after 2 PM for three days. Your pillow noticed.",
+                    "No caffeine after 2 PM for 3 days (Claude awards it)", False, True),
+    "field_trip": ("Field Trip", "bronze", "Ate out and still hit protein. The menu never stood a chance.",
+                   "Log a restaurant meal and still hit protein (Claude awards it)", False, True),
+    "first_blood": ("First Blood", "bronze", "First surprise quest cleared. The System is watching you now.",
+                    "Clear your first surprise quest", False, False),
+    "walk_it_off": ("Walk It Off", "silver", "Lifted on legs that were filing a formal complaint.",
+                    "Lift within 2 days of sore legs (Claude awards it)", False, True),
+    "thaw_master": ("Thaw Master", "silver", "Meat in the fridge on time, three prep days in a row. Frost fears you.",
+                    "Move meat to the fridge on time 3 prep days in a row (Claude awards it)", False, True),
+    "party_up": ("Party Up", "silver", "Five workouts with Daisy. Co-op mode unlocked.",
+                 "5 workouts with Daisy (Claude awards it)", False, True),
+    "hat_trick": ("Hat Trick", "silver", "Three lifts in one week. The bench remembers your name.",
+                  "3 lifts in one Mon-Sun week", False, False),
+    "new_phone": ("New Phone Who Dis", "silver", "Tried a food you'd never had. Your taste buds leveled up.",
+                  "Try a food you've never had (Claude awards it)", False, True),
+    "fifty_one": ("Fifty-One Club", "gold", "Fat under 51 g seven days running. The Grease Golem filed for unemployment.",
+                  "Fat under 51 g 7 days running", False, False),
+    "iron_habit": ("Iron Habit", "gold", "Three lifts a week, four weeks straight. That's not a phase, that's a build.",
+                   "3 lifts a week for 4 weeks in a row", False, False),
+    "quest_hoarder": ("Quest Hoarder", "gold", "Ten surprise quests cleared. The System is running out of ideas.",
+                      "Clear 10 surprise quests", False, False),
+    "perfect_week": ("Perfect Week", "gold", "Every food goal, seven days running. Frame this one.",
+                     "Every food goal 7 days running", False, False),
+    "system_fears": ("The System Fears You", "legendary", "Every surprise quest in a month cleared. The System is updating its threat model.",
+                     "???", True, False),
+    "comeback_kid": ("Comeback Kid", "legendary", "A perfect food day right after a 400+ over day. Redemption arc complete.",
+                     "???", True, False),
+    "burger_diplomacy": ("Burger Diplomacy", "bronze", "Went over on fat for date night and owned it. Diplomacy has a price.",
+                         "???", True, True),
+    "frozen_assets": ("Frozen Assets", "bronze", "The planned dinner was still frozen. Bold strategy.",
+                      "???", True, True),
+}
+
+
+def _ev_json(ev):
+    body = str(ev.get("DESCRIPTION", "") or "")
+    try:
+        j = json.loads(body[body.index("{"): body.rindex("}") + 1])
+        return j if isinstance(j, dict) else None
+    except (ValueError, TypeError):
+        return None
+
+
+def read_system_events(url):
+    """Surprise QUEST events, DONE quest taps and manual ACH events from the mailbox calendar."""
+    if os.environ.get("GAME_TEST_SYSTEM"):  # local testing only
+        t = json.loads(os.environ["GAME_TEST_SYSTEM"])
+        return t.get("quests", {}), set(t.get("done", [])), t.get("ach", {})
+    import icalendar
+    import recurring_ical_events
+    cal = icalendar.Calendar.from_ical(get(url))
+    start = datetime.combine(date.fromisoformat(ACH_FROM), datetime.min.time(), ET)
+    quests, done, ach = {}, set(), {}
+    for ev in recurring_ical_events.of(cal).between(start, datetime.now(ET) + timedelta(days=4)):
+        title = str(ev.get("SUMMARY", "")).strip().upper()
+        d = ev.get("DTSTART").dt
+        d = d.astimezone(ET).date() if isinstance(d, datetime) else d
+        j = _ev_json(ev)
+        if j is None:
+            continue
+        uid = str(ev.get("UID", "")).split("@")[0]
+        if title.startswith("QUEST") and j.get("surprise") and uid and d.isoformat() >= SYSTEM_START:
+            try:
+                reward = max(1, min(10, int(j.get("reward", 5))))
+                quests[uid] = {"date": d.isoformat(), "title": str(j.get("title", "Surprise quest"))[:80],
+                               "note": str(j.get("note", ""))[:300], "reward": reward,
+                               "penalty": max(0, min(5, int(j.get("penalty", 2)))),
+                               "xp": max(0, min(100, int(j.get("xp", SQ_DEFAULT_XP.get(reward, 30))))),
+                               "reveal": str(j.get("reveal", "08:00"))[:5],
+                               "due": str(j.get("due") or f"{d.isoformat()}T23:59")[:16]}
+            except (ValueError, TypeError):
+                log(f"Game: surprise quest on {d} isn't valid")
+        elif title.startswith("DONE"):
+            done.update(k[6:] for k, v in j.items() if str(k).startswith("quest_") and v)
+        elif title.startswith("ACH"):
+            aid = str(j.get("id", "")).strip().lower()
+            if aid in ACHIEVEMENTS and ACHIEVEMENTS[aid][5]:
+                ach.setdefault(aid, {"d": d.isoformat(), "note": str(j.get("note", ""))[:120]})
+    return quests, done, ach
+
+
+def _sq_time(day_iso, hhmm):
+    try:
+        hh, mm = map(int, hhmm.split(":"))
+        return datetime.combine(date.fromisoformat(day_iso), datetime.min.time(), ET).replace(hour=hh, minute=mm)
+    except (ValueError, TypeError):
+        return datetime.combine(date.fromisoformat(day_iso), datetime.min.time(), ET).replace(hour=8)
+
+
+def _sq_due(q):
+    try:
+        return datetime.fromisoformat(q["due"]).replace(tzinfo=ET)
+    except (ValueError, TypeError):
+        return _sq_time(q["date"], "23:59")
+
+
+def _due_text(dt):
+    return f"{dt:%a %b} {dt.day}, {dt.strftime('%I:%M %p').lstrip('0')}"
+
+
+def system_quests(state, quests, done, now):
+    """Reveal posts and payouts for surprise quests. Returns (embeds to post, wallet notes)."""
+    sysst = state.setdefault("system", {})
+    rec, revealed = sysst.setdefault("quests", {}), sysst.setdefault("revealed", [])
+    led = state.setdefault("ledger", {})
+    posts, notes = [], []
+    for qid, q in sorted(quests.items(), key=lambda kv: (kv[1]["date"], kv[1]["reveal"])):
+        due = _sq_due(q)
+        if qid not in revealed and now >= _sq_time(q["date"], q["reveal"]) and now < due:
+            revealed.append(qid)
+            posts.append({"title": "[SYSTEM] A quest has arrived.",
+                          "description": f"**{q['title']}**\n{q['note']}\n\n⏳ Deadline: {_due_text(due)}\n"
+                                         f"🎁 Reward: +${q['reward']} · +{q['xp']} XP\n☠️ Penalty for failure: −${q['penalty']}",
+                          "color": 0x2979FF})
+        r = rec.get(qid)
+        is_done = qid in done
+        if r and r["result"] == "won" and not is_done and now < due:  # DONE undone before the deadline: take it back
+            led.pop("sq:" + qid, None); state["xp"] -= r.get("xp", 0); rec.pop(qid)
+            notes.append(f"↩️ Surprise quest un-cleared: {q['title']}")
+            r = None
+        if r:
+            continue
+        if is_done:  # a DONE seen before the bot records a failure counts (it runs every ~15 min)
+            monday = week_start(date.fromisoformat(q["date"]))
+            won = sum(e["amount"] for k, e in led.items() if k.startswith("sq:") and e["amount"] > 0
+                      and week_start(date.fromisoformat(e["date"])) == monday)
+            pay = max(0, min(q["reward"], SQ_WEEK_CAP - won))
+            if pay:
+                led["sq:" + qid] = {"amount": pay, "date": q["date"], "note": "surprise quest: " + q["title"]}
+            state["xp"] += q["xp"]
+            rec[qid] = {"result": "won", "amount": pay, "xp": q["xp"], "date": q["date"], "title": q["title"]}
+            notes.append(f"⚔️ [SYSTEM] Quest cleared: **{q['title']}** {fmt(pay)} · +{q['xp']} XP"
+                         + ("" if pay == q["reward"] else f" (weekly ${SQ_WEEK_CAP} cap)"))
+        elif now >= due + timedelta(minutes=30):
+            pen = q["penalty"] * (BUST_MULT if is_busted_on(state, due.date().isoformat()) else 1)
+            if pen:
+                led["sq:" + qid] = {"amount": -pen, "date": q["date"], "note": "surprise quest failed: " + q["title"]}
+            rec[qid] = {"result": "failed", "amount": -pen, "xp": 0, "date": q["date"], "title": q["title"]}
+            notes.append(f"☠️ [SYSTEM] Quest failed: **{q['title']}** {fmt(-pen)}")
+    for qid in [k for k in rec if k not in quests]:  # quest event deleted: undo its result
+        r = rec.pop(qid)
+        led.pop("sq:" + qid, None); state["xp"] -= r.get("xp", 0)
+        notes.append(f"Removed a surprise quest ({r.get('title', '')})")
+    sysst["revealed"] = revealed[-200:]
+    return posts, notes
+
+
+def _days_hit(state, days, keys):
+    return all(state["days"].get(d) and all(state["days"][d]["hits"].get(k) for k in keys) for d in days)
+
+
+def achievements_check(state, stats, fit, today, manual):
+    """Unlock new achievements (one-time). Returns embeds to post."""
+    sysst = state.setdefault("system", {})
+    got = sysst.setdefault("ach", {})
+    led = state.setdefault("ledger", {})
+    days = sorted(d for d in state["days"] if ACH_FROM <= d < today.isoformat())
+    run = lambda end, n: [(date.fromisoformat(end) - timedelta(days=i)).isoformat() for i in range(n)]
+    found = {}
+    for d in days:
+        if _days_hit(state, [d], FOOD_GOALS):
+            found.setdefault("clean_plate", d)
+            prev = stats.get((date.fromisoformat(d) - timedelta(days=1)).isoformat()) or {}
+            if isinstance(prev.get("cal"), (int, float)) and isinstance(prev.get("budget"), (int, float)) \
+                    and prev["cal"] - prev["budget"] >= 400:
+                found.setdefault("comeback_kid", d)
+        if _days_hit(state, run(d, 3), ("fiber",)):
+            found.setdefault("fiber_optic", d)
+        if _days_hit(state, run(d, 7), ("fat",)):
+            found.setdefault("fifty_one", d)
+        if _days_hit(state, run(d, 7), FOOD_GOALS):
+            found.setdefault("perfect_week", d)
+    mon, full_weeks = week_start(date.fromisoformat(ACH_FROM)), []
+    while mon <= today:
+        n = len(week_lift_days(mon, stats, fit, upto=today))
+        if n >= LIFTS_PER_WEEK:
+            found.setdefault("hat_trick", min(today, mon + timedelta(days=6)).isoformat())
+            full_weeks.append(mon)
+            if len(full_weeks) >= 4 and all(full_weeks[-1] - full_weeks[-1 - i] == timedelta(days=7 * i) for i in range(4)):
+                found.setdefault("iron_habit", min(today, mon + timedelta(days=6)).isoformat())
+        mon += timedelta(days=7)
+    wins = sorted(r["date"] for r in sysst.get("quests", {}).values() if r["result"] == "won")
+    if wins:
+        found.setdefault("first_blood", wins[0])
+    if len(wins) >= 10:
+        found.setdefault("quest_hoarder", wins[9])
+    months = {}
+    for r in sysst.get("quests", {}).values():
+        months.setdefault(r["date"][:7], []).append(r["result"])
+    for m, res in sorted(months.items()):
+        if m < today.isoformat()[:7] and len(res) >= 4 and all(x == "won" for x in res):
+            found.setdefault("system_fears", m + "-28")
+    for aid, info in manual.items():
+        found.setdefault(aid, info["d"])
+    posts = []
+    for aid, d in found.items():
+        if aid in got:
+            continue
+        name, tier, text, _, _, _ = ACHIEVEMENTS[aid]
+        box, usd_, xp = BOX[tier]
+        got[aid] = {"d": d, "tier": tier}
+        state["xp"] += xp
+        if usd_:
+            led["ach:" + aid] = {"amount": usd_, "date": today.isoformat(), "note": "achievement: " + name}
+        posts.append({"title": "[SYSTEM] New achievement!",
+                      "description": f"**{name}.** {text}\nReward: **{box}** ("
+                                     + (f"+${usd_}, " if usd_ else "") + f"+{xp} XP)",
+                      "color": {"bronze": 0xCD7F32, "silver": 0xB0BEC5, "gold": 0xFFD54F, "legendary": 0xAB47BC}[tier]})
+    return posts
+
+
+def system_board(state, today, quests, fit_streaks=None):
+    """Compact System summary for the Day page: this week's surprise winnings, quest results, achievements."""
+    sysst = state.get("system", {})
+    monday = week_start(today)
+    rec = sysst.get("quests", {})
+    won = sum(r["amount"] for r in rec.values() if r["result"] == "won" and week_start(date.fromisoformat(r["date"])) == monday)
+    ach = []
+    for aid, (name, tier, text, hint, hidden, manual) in ACHIEVEMENTS.items():
+        g = sysst.get("ach", {}).get(aid)
+        if g:
+            ach.append({"id": aid, "name": name, "tier": tier, "text": text, "d": g["d"]})
+        elif hidden:
+            ach.append({"id": aid, "tier": tier, "hidden": True})
+        else:
+            ach.append({"id": aid, "name": name, "tier": tier, "hint": hint})
+    return {"cap": SQ_WEEK_CAP, "weekWon": won, "cleared": sum(1 for r in rec.values() if r["result"] == "won"),
+            "results": {k: r["result"] for k, r in rec.items() if r["date"] >= (today - timedelta(days=14)).isoformat()},
+            "ach": ach}
+
+
 # ---------- Philly sports: today's and tomorrow's games for the Day page's schedule ----------
 SPORTS = [("Flyers", "hockey/nhl"), ("Sixers", "basketball/nba"), ("Eagles", "football/nfl"), ("Phillies", "baseball/mlb")]
 
@@ -1202,6 +1454,14 @@ def main():
         notes += sleep_quests(state, fit, today)
     except Exception as ex:
         log(f"Game: sleep XP failed ({type(ex).__name__}: {str(ex)[:120]})")
+    sys_posts, sq = [], {}
+    try:  # The System: surprise quests + achievements; never allowed to break the game
+        sq, sq_done, ach_manual = read_system_events(url)
+        sys_posts, sq_notes = system_quests(state, sq, sq_done, now)
+        notes += sq_notes
+        sys_posts += achievements_check(state, stats, fit, today, ach_manual)
+    except Exception as ex:
+        log(f"Game: System failed ({type(ex).__name__}: {str(ex)[:120]})")
     log(f"Game: {len(stats)} STATS days, {len(changed)} new/changed, {state['xp']} XP, "
           f"balance {usd(balance(state))}, owed ${owed(state):g}, {len(msgs)} money events")
 
@@ -1212,6 +1472,8 @@ def main():
             post({"embeds": [day_post(date.fromisoformat(d), s, xp, h, lines)]})
             state["posted"].append(d)
         state["posted"] = state["posted"][-60:]
+        for p in sys_posts:  # [SYSTEM] quest reveals and achievement unlocks
+            post({"embeds": [p]})
         for kind, p in msgs:
             if kind == "day":
                 post({"embeds": [day_money_post(*p)]})
@@ -1253,7 +1515,7 @@ def main():
                     save_json(STATE_FILE, state)
         # mission board: edit in place; refresh when anything changed or once an hour
         hour_key = now.strftime("%Y-%m-%d %H")
-        if changed or msgs or notes or state.get("boardHour") != hour_key:
+        if changed or msgs or notes or sys_posts or state.get("boardHour") != hour_key:
             payload = {"username": "Quest Log", "embeds": [board(state, today)], "allowed_mentions": {"parse": []}}
             try:
                 state["boardId"] = send(game_hook, payload, edit_id=state.get("boardId"))
@@ -1362,6 +1624,10 @@ def main():
         state["board"].setdefault("stats", {})["vit"] = vit
     except Exception as ex:
         log(f"Game: sleep board failed ({type(ex).__name__}: {str(ex)[:120]})")
+    try:  # The System for the Day page (surprise-quest results, achievements)
+        state["board"]["system"] = system_board(state, today, sq)
+    except Exception as ex:
+        log(f"Game: system board failed ({type(ex).__name__}: {str(ex)[:120]})")
     try:  # Recovery line (display only)
         state["board"]["recovery"] = recovery_board(state, fit, today)
     except Exception as ex:
