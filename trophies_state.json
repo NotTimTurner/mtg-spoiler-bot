@@ -1,6 +1,6 @@
 {
- "lastCheck": "2026-12-04T23:00:58.756Z",
- "lastAttempt": "2026-12-04T23:00:58.756Z",
+ "lastCheck": "2026-12-05T00:00:52.746Z",
+ "lastAttempt": "2026-12-05T00:00:52.746Z",
  "authWarned": false,
  "lastRecap": "2026-11-29",
  "week": [
@@ -18,14 +18,19 @@
    "game": "Grand Theft Auto VI",
    "type": "bronze",
    "at": "2026-12-04T00:59:53Z"
+  },
+  {
+   "game": "Grand Theft Auto VI",
+   "type": "bronze",
+   "at": "2026-12-04T23:58:28Z"
   }
  ],
  "lastTrophy": {
   "game": "Grand Theft Auto VI",
-  "name": "Treat Yo Self",
+  "name": "The Truth Is Out There",
   "type": "bronze",
-  "at": "2026-12-04T00:59:53Z"
+  "at": "2026-12-04T23:58:28Z"
  },
  "nowPlayingId": "1572735736891969698",
- "nowPlayingSig": "NPWR21085_00|9|12|2026-12-04T00:59:53Z"
+ "nowPlayingSig": "NPWR21085_00|10|14|2026-12-04T23:58:28Z"
 }
