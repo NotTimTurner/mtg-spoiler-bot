@@ -216,6 +216,36 @@ def todays_pogo(today):
     return live
 
 
+def pogo_moment(ts):
+    """(time, is_local) as in pogo_bot.parse: ScrapedDuck times without "Z" are local clock
+    times (the same clock time in every time zone), so they get no Discord tag."""
+    if not ts:
+        return None, False
+    try:
+        if ts.endswith("Z"):
+            return datetime.fromisoformat(ts.replace("Z", "+00:00")), False
+        return datetime.fromisoformat(ts).replace(tzinfo=ET), True
+    except ValueError:
+        return None, False
+
+
+def pogo_when(s_, t_, e, today):
+    """"starts 6:00 PM", "last day, ends 8:00 PM", "until Dec 8": exact times are Discord tags
+    (each reader's own time zone); local-time events keep their plain clock time."""
+    start, s_local = pogo_moment(e.get("start"))
+    end, e_local = pogo_moment(e.get("end"))
+    clock = lambda dt, local: (dt.strftime("%I:%M %p").lstrip("0") + " local") if local else f"<t:{int(dt.timestamp())}:t>"
+    if s_ == today:
+        if s_ == t_ and start and end:
+            return f"today {clock(start, s_local)}–{clock(end, e_local)}"
+        return f"starts {clock(start, s_local)}" if start else ("today" if s_ == t_ else "starts today")
+    if t_ == today:
+        return f"last day, ends {clock(end, e_local)}" if end else "last day"
+    if end and not e_local:
+        return f"until <t:{int(end.timestamp())}:D>"
+    return f"until {t_:%b} {t_.day}"
+
+
 def post_totals():
     """Running post counts per bot from bot_health.json (heartbeat.py keeps them).
     The recap used to count entries in the seen lists, but those lists are capped,
@@ -328,9 +358,7 @@ def post_today(state, now):
     def pogo_text():
         out = []
         for s_, t_, e in pogo[:8]:
-            tag = ("today" if s_ == t_ else "starts today") if s_ == today else (
-                "last day" if t_ == today else f"until {t_:%b} {t_.day}")
-            out.append(f"{e.get('name', 'Event')} ({tag})")
+            out.append(f"{e.get('name', 'Event')} ({pogo_when(s_, t_, e, today)})")
         return out or ["No events today"]
     add("Pokémon GO", pogo_text)
     add("Shiny targets", lambda: shiny_target_lines(today, [e for _, _, e in pogo]))

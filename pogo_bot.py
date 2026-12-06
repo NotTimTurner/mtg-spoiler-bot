@@ -56,18 +56,37 @@ def fmt_time(dt):
     return dt.strftime("%I:%M %p").lstrip("0")
 
 
-def when(e):
+def tag(dt, style):
+    """Discord time tag: shown in each reader's own time zone; "R" counts down live."""
+    return f"<t:{int(dt.timestamp())}:{style}>"
+
+
+def when(e, now=None):
     start, local = parse(e.get("start"))
     end, _ = parse(e.get("end"))
-    suffix = " local time" if local else " ET"
     if not start:
         return "Date TBA"
-    if end and start.date() == end.date():
-        return f"{start:%a %b} {start.day} · {fmt_time(start)}–{fmt_time(end)}{suffix}"
-    s = f"{start:%a %b} {start.day}, {fmt_time(start)}"
-    if end:
-        s += f" → {end:%a %b} {end.day}, {fmt_time(end)}"
-    return s + suffix
+    if local:
+        # "Local time" events start at that clock time in every time zone, so a Discord tag
+        # (one moment worldwide) would be wrong: keep the plain text.
+        if end and start.date() == end.date():
+            s = f"{start:%a %b} {start.day} · {fmt_time(start)}–{fmt_time(end)} local time"
+        else:
+            s = f"{start:%a %b} {start.day}, {fmt_time(start)}"
+            if end:
+                s += f" → {end:%a %b} {end.day}, {fmt_time(end)}"
+            s += " local time"
+    else:
+        s = tag(start, "f")
+        if end:
+            s += "–" + (tag(end, "t") if start.date() == end.date() else tag(end, "f"))
+    # Live countdown (for local-time events it's counted from Eastern time)
+    now = now or datetime.now(ET)
+    if start > now:
+        s += f" · starts {tag(start, 'R')}"
+    elif end and end > now:
+        s += f" · ends {tag(end, 'R')}"
+    return s
 
 
 def details(e):
