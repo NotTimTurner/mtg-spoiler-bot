@@ -1,0 +1,7 @@
+[
+ {"name": "Test Legend", "tier": "5-Star Raids", "canBeShiny": true, "types": [{"name": "dragon", "image": "https://img.test/dragon.png"}],
+  "combatPower": {"normal": {"min": 1614, "max": 1699}, "boosted": {"min": 2017, "max": 2124}}, "boostedWeather": [], "image": "https://img.test/legend.png"},
+ {"name": "Shadow Jangmo-o", "tier": "1-Star Raids", "canBeShiny": true, "types": [], "combatPower": {"normal": {"min": 495, "max": 574}}, "boostedWeather": [], "image": ""},
+ {"name": "Test Common", "tier": "1-Star Raids", "canBeShiny": false, "types": [], "combatPower": {"normal": {"min": 400, "max": 450}}, "boostedWeather": [], "image": ""},
+ {"name": "Mega Test", "tier": "Mega Raids", "canBeShiny": true, "types": [], "combatPower": {"normal": {"min": 1500, "max": 1600}}, "boostedWeather": [], "image": ""}
+]

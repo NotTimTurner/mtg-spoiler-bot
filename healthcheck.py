@@ -39,6 +39,7 @@ LIMITS = {
     "arena":      ("Arena daily deals",     {"ok_within": 2, "post_within": 30}),
     "mtgcompare": ("MTGCompare price drops", {"ok_within": 14}),       # runs at 12 and 23 UTC
     "pogo":       ("Pokémon GO events",     {"ok_within": 2, "post_within": 7 * 24}),
+    "pogo_card":  ("Pokémon GO weekly card", {"ok_within": 2}),
     "free_games": ("Free games",            {"ok_within": 2, "post_within": 14 * 24}),
     "rss":        ("News feeds",            {"ok_within": 2, "post_within": 2 * 24}),
     "game":       ("Quest Log",             {"ok_within": 2, "error_now": True}),   # money and XP: say so on the first failed run

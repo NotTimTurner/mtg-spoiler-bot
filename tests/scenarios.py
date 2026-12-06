@@ -64,7 +64,9 @@ def pogo(**discord_opts):
         env={"POKEMON_GO_WEBHOOK_URL": hook("pogo")},
         files={"pogo_seen.json": "[]",
                "missing_shinies.json": json.dumps({"missing": ["kommo-o", "porygon-z", "jangmo-o", "ho-oh"]})},
-        routes=[("ScrapedDuck", serve("scrapedduck_events.json")), ("discord.com", discord(**discord_opts))])
+        routes=[("raids.min.json", serve("scrapedduck_raids.json")), ("eggs.min.json", serve("scrapedduck_eggs.json")),
+                ("research.min.json", serve("scrapedduck_research.json")),
+                ("ScrapedDuck", serve("scrapedduck_events.json")), ("discord.com", discord(**discord_opts))])
 
 
 def free_games(**discord_opts):

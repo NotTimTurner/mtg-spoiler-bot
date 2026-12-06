@@ -263,7 +263,7 @@ class MTGCompare(unittest.TestCase):
 class PokemonGo(unittest.TestCase):
     def test_upcoming_events_only(self):
         r = run("pogo")
-        self.assertEqual(embed_titles(r), ["Test Raid Battles", "Test Community Day", "Test Spotlight Hour"])
+        self.assertEqual(embed_titles(r)[:3], ["Test Raid Battles", "Test Community Day", "Test Spotlight Hour"])
         self.assertIn("Kommo-O", r.posts[0].json["embeds"][0]["description"])   # missing-shiny callout
 
     def test_time_tags(self):
@@ -276,6 +276,60 @@ class PokemonGo(unittest.TestCase):
         line = cd.splitlines()[0]
         self.assertIn("local time · starts <t:", line)                       # local-time event: plain clock time
         self.assertFalse(re.search(r"<t:\d+:[ft]>", line))
+
+
+class PokemonGoWeeklyCard(unittest.TestCase):
+    def card(self, r):
+        return [c for c in r.posts if (c.json or {}).get("embeds", [{}])[0].get("title", "").startswith("Pokémon GO this week")]
+
+    def test_card_posted_then_edited_only_on_change(self):
+        r = run("pogo")
+        cards = self.card(r)
+        self.assertEqual(len(cards), 1)
+        self.assertTrue(cards[0].url.endswith("?wait=true"))
+        fields = {f["name"]: f["value"] for f in cards[0].json["embeds"][0]["fields"]}
+        self.assertIn("**5★:** Test Legend ✨", fields["Raid bosses now"])
+        self.assertIn("**Mega:** Mega Test ✨", fields["Raid bosses now"])
+        self.assertIn("**10 km (Adventure Sync):** Porygon-Z", fields["Eggs that can hatch shiny"])
+        self.assertNotIn("Plain Egg Mon", fields["Eggs that can hatch shiny"])
+        self.assertEqual(fields["Field research with shiny rewards"], "• Make 3 Great Throws → Ho-Oh ✨")
+        missing = fields["🎯 Shiny missing from Tim's dex, available now"]
+        for want in ("Jangmo-O: 1★ raids", "Porygon-Z: 10 km eggs", "Ho-Oh: field research"):
+            self.assertIn(want, missing)
+        self.assertNotIn("GO Battle League", fields["This week's events"])
+        self.assertNotIn("Finished Event", fields["This week's events"])        # already over
+        state = r.state("pogo_card.json")
+        self.assertTrue(state["id"].startswith("msg-"))
+
+        same = run("pogo", files={"pogo_card.json": json.dumps(state), "pogo_seen.json": r.files["pogo_seen.json"]})
+        self.assertEqual(same.posts, [])                                   # nothing changed: no edit
+        changed = run("pogo", files={"pogo_card.json": json.dumps({**state, "hash": "old"}),
+                                     "pogo_seen.json": r.files["pogo_seen.json"]})
+        self.assertEqual([c.method for c in changed.posts], ["PATCH"])
+        self.assertTrue(changed.posts[0].url.endswith(f"/messages/{state['id']}"))
+
+    def test_new_week_gets_a_new_card(self):
+        r = run("pogo", files={"pogo_card.json": json.dumps({"week": "2000-01-03", "id": "old-card", "hash": "x"})})
+        self.assertTrue(self.card(r)[0].url.endswith("?wait=true"))
+        self.assertNotEqual(r.state("pogo_card.json")["id"], "old-card")
+
+    def test_card_problem_keeps_event_posts(self):
+        sc = scenarios.pogo()
+        routes = [rt for rt in sc["routes"] if "min.json" not in rt[0] or "events" in rt[0]]
+        routes = [("raids.min.json", lambda req: (_ for _ in ()).throw(ValueError("down")))] + routes
+        r = run_bot(sc["script"], routes, sc["env"], sc["files"])
+        self.assertEqual(r.raised, "")
+        self.assertEqual(len(r.posts), 3)                                  # the event posts still went out
+        beats = r.state("bot_health.json")["bots"]
+        self.assertEqual(beats["pogo_card"]["last_error"]["type"], "ValueError")
+        self.assertIn("last_ok", beats["pogo"])
+
+    def test_fit_keeps_fields_under_the_limit(self):
+        from harness import import_bot
+        bot = import_bot("pogo_bot")
+        value = bot.fit([f"• line {i} " + "x" * 50 for i in range(100)])
+        self.assertLessEqual(len(value), 1024)
+        self.assertTrue(value.endswith("more"))
 
 
 class FreeGames(unittest.TestCase):
