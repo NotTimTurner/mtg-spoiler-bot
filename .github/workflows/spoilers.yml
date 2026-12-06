@@ -35,7 +35,9 @@ jobs:
           ref: main              # always use the latest code, even on re-runs
 
       - name: Load bot state (bot-state branch)
-        # The first run with this step finds no bot-state branch and keeps the copies on main.
+        id: load
+        # Main holds no state files. If bot-state exists but can't be read, this fails the run,
+        # and the steps below that write state are skipped, so nothing is saved over it.
         run: bash state_branch.sh load $STATE_FILES
 
       - name: Post new spoilers
@@ -165,21 +167,23 @@ jobs:
           key: prices-${{ github.run_id }}
 
       - name: Check bot health (alerts on quiet skips)
-        if: always()                 # also runs when spoilers failed, so stale bots still alert
+        if: always() && steps.load.outcome == 'success'   # also when spoilers failed, so stale bots still alert
         continue-on-error: true
         env:
           HEALTH_WEBHOOK_URL: ${{ secrets.HEALTH_WEBHOOK_URL }}
         run: python3 healthcheck.py
 
       - name: Update the bot status card
-        if: always()
+        if: always() && steps.load.outcome == 'success'
         continue-on-error: true
         env:
           STATUS_WEBHOOK_URL: ${{ secrets.STATUS_WEBHOOK_URL }}   # optional; no card until it's set
         run: python3 status_card.py
 
       - name: Save seen cards
-        if: always()                 # keep heartbeats and alert state even when a step failed
+        # Keep heartbeats and alert state even when a step failed, but never save over
+        # bot-state when it wasn't loaded.
+        if: always() && steps.load.outcome == 'success'
         env:
           GAME_STATE_KEY: ${{ secrets.GAME_STATE_KEY }}
           UNLOCKED: ${{ steps.unlock.outcome }}

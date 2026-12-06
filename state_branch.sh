@@ -2,7 +2,8 @@
 # Bot state lives on the bot-state branch, so main only holds real changes (Tim's #11).
 #
 #   bash state_branch.sh load FILE...   copy FILEs from the bot-state branch into this checkout
-#                                       (no branch yet: keep this checkout's copies)
+#                                       (no branch yet: start fresh; branch there but
+#                                       unreadable: fail, so a run never starts from empty state)
 #   bash state_branch.sh save FILE...   commit FILEs to the bot-state branch and push it
 #
 # The branch holds only the state files (plus a README); it starts as an orphan branch
@@ -19,10 +20,23 @@ fetch() {
 }
 
 load() {
-  if ! fetch; then
-    echo "No $BRANCH branch yet; using the state files in this checkout"
+  local rc=0 try
+  git ls-remote --exit-code --heads "$REMOTE" "refs/heads/$BRANCH" >/dev/null 2>&1 || rc=$?
+  if [ "$rc" -eq 2 ]; then
+    echo "No $BRANCH branch yet; starting with the state files in this checkout (if any)"
     return 0
+  elif [ "$rc" -ne 0 ]; then
+    echo "Couldn't reach $REMOTE to look for the $BRANCH branch; stopping so no bot starts from empty state" >&2
+    return 1
   fi
+  for try in 1 2 3; do
+    if fetch; then break; fi
+    if [ "$try" -eq 3 ]; then
+      echo "The $BRANCH branch exists but couldn't be fetched; stopping so no bot starts from empty state" >&2
+      return 1
+    fi
+    sleep 5
+  done
   local n=0 f
   for f in "$@"; do
     if git cat-file -e "FETCH_HEAD:$f" 2>/dev/null; then
