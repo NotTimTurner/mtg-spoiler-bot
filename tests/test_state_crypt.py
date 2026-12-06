@@ -98,12 +98,22 @@ class StateCrypt(unittest.TestCase):
 
 
 class Workflow(unittest.TestCase):
-    def test_plain_game_state_never_added_once_the_key_exists(self):
+    def test_plain_game_state_never_saved(self):
         wf = (REPO / ".github" / "workflows" / "spoilers.yml").read_text(encoding="utf-8")
-        loop = next(l for l in wf.splitlines() if l.strip().startswith("for f in posted_deals.json"))
-        self.assertNotIn("game_state.json", loop)
-        self.assertIn("git rm -q --cached --ignore-unmatch game_state.json", wf)
+        state_files = wf.split("STATE_FILES: >-")[1].split("\n\n")[0]
+        self.assertIn("game_state.enc", state_files.split())
+        self.assertNotIn("game_state.json", wf.split("- name: Save seen cards")[1].split("- name:")[0])
         self.assertIn("steps.unlock.outcome == 'success'", wf)
+
+    def test_bots_never_push_to_main(self):
+        wf = (REPO / ".github" / "workflows" / "spoilers.yml").read_text(encoding="utf-8")
+        self.assertNotIn("git push", wf)                  # only state_branch.sh pushes, and only bot-state
+        self.assertNotIn("origin main", wf)
+        sh = (REPO / "state_branch.sh").read_text(encoding="utf-8")
+        self.assertIn('BRANCH="${STATE_BRANCH:-bot-state}"', sh)
+        self.assertIn('"HEAD:refs/heads/$BRANCH"', sh)
+        self.assertNotIn("refs/heads/main", sh)
+        self.assertNotIn("origin main", sh)
 
 
 if __name__ == "__main__":
