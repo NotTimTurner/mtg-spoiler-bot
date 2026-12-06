@@ -17,6 +17,7 @@ try:
 except ImportError:  # pragma: no cover
     Fernet = None
 
+BLANK = "\n\n"   # ends the STATE_FILES block in spoilers.yml
 STATE = {"xp": 1234, "weightLog": {"2026-11-30": 200.0}, "recovery": {"2026-11-30": {"rhr": 60}},
          "ledger": {"day:2026-11-30": {"amount": 3}}}
 
@@ -104,6 +105,21 @@ class Workflow(unittest.TestCase):
         self.assertIn("game_state.enc", state_files.split())
         self.assertNotIn("game_state.json", wf.split("- name: Save seen cards")[1].split("- name:")[0])
         self.assertIn("steps.unlock.outcome == 'success'", wf)
+
+    def test_state_is_only_saved_after_a_good_load(self):
+        wf = (REPO / ".github" / "workflows" / "spoilers.yml").read_text(encoding="utf-8")
+        self.assertIn("id: load", wf.split("- name: Load bot state")[1].split("- name:")[0])
+        for step in ("Check bot health", "Update the bot status card", "Save seen cards"):
+            block = wf.split(f"- name: {step}")[1].split("- name:")[0]
+            self.assertIn("steps.load.outcome == 'success'", block, step)
+
+    def test_no_state_files_on_main(self):
+        wf = (REPO / ".github" / "workflows" / "spoilers.yml").read_text(encoding="utf-8")
+        names = wf.split("STATE_FILES: >-")[1].split(BLANK)[0].split()
+        tracked = subprocess.run(["git", "ls-files", *names], cwd=REPO, capture_output=True, text=True)
+        if tracked.returncode != 0:
+            self.skipTest("not a git checkout")
+        self.assertEqual(tracked.stdout.split(), [])
 
     def test_bots_never_push_to_main(self):
         wf = (REPO / ".github" / "workflows" / "spoilers.yml").read_text(encoding="utf-8")
