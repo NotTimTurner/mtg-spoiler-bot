@@ -105,6 +105,39 @@ class Deals(unittest.TestCase):
         self.assertEqual(r.files["deals_thread.txt"].strip(), "new-thread-1")
 
 
+class ManualDeals(unittest.TestCase):
+    """post-deals.yml runs `deals_bot.py --manual`: the same single thread, never a new one."""
+    DEALS = [{"title": "Test Box: $99", "body": "Details\\nhttps://shop.test/box", "tag": "secret lair"},
+             {"title": "Test Bundle: $40", "body": "x" * 2500}]
+
+    def manual(self, **discord_opts):
+        import sys
+        from harness import discord
+        saved = sys.argv
+        sys.argv = ["deals_bot.py", "--manual"]
+        try:
+            return run_bot("deals_bot.py", [("discord.com", discord(**discord_opts))],
+                           {"DEALS_DISCORD_WEBHOOK_URL": scenarios.hook("deals"), "DEALS": json.dumps(self.DEALS)},
+                           delete=["deals_thread.txt"])
+        finally:
+            sys.argv = saved
+
+    def test_posts_into_the_deals_thread(self):
+        r = self.manual()
+        self.assertEqual(r.raised, "SystemExit")                       # sys.exit(0) after posting
+        self.assertTrue(all("thread_id=1572958267640913930" in c.url for c in r.posts))
+        self.assertEqual(len(r.posts), 4)                               # the long one is split in three
+        self.assertFalse(any("thread_name" in (c.json or {}) for c in r.posts))
+        self.assertTrue(r.posts[0].json["content"].startswith("**Test Box: $99**\nDetails\nhttps://shop.test/box"))
+        self.assertEqual(r.files, {})                                   # no state saved (and no heartbeat)
+
+    def test_gone_thread_fails_without_starting_one(self):
+        r = self.manual(thread_gone=True)
+        self.assertEqual(len(r.posts), 1)
+        self.assertIn("next scheduled bot run starts a new one", r.stdout)
+        self.assertNotIn("deals_thread.txt", r.files)
+
+
 class Arena(unittest.TestCase):
     def test_daily_post_with_image_and_role_ping(self):
         r = run("arena")

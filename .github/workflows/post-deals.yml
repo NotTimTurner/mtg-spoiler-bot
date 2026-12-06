@@ -3,11 +3,13 @@ name: Post Sealed Deals
 # Triggered by Tim's daily sealed-deal check (a Claude scheduled task) through the
 # workflow-dispatch API. It can also be run by hand from the Actions tab.
 #
-# Posts each deal as its own post in the #deals forum on the NotTimTurner server.
+# Posts each deal into the single "Sealed & Secret Lair Finds" thread in the #deals
+# forum, the same thread deals_bot.py uses (deals_bot.py --manual). It used to start a
+# new forum post per deal.
 # Input "deals" is a JSON list, for example:
 #   [{"title": "Hobbit Play Booster Box: $99 at Amazon (21% under TCG low)",
 #     "body": "Details...\nhttps://link", "tag": "sealed"}]
-# tag: sealed | secret_lair | singles | arena  (optional; defaults to sealed)
+# tag: sealed | secret_lair | singles | arena  (optional; the thread keeps its own tags)
 on:
   workflow_dispatch:
     inputs:
@@ -23,62 +25,20 @@ jobs:
   post:
     runs-on: ubuntu-latest
     steps:
-      - name: Post to the deals forum
-        env:
-          WEBHOOK: ${{ secrets.DEALS_DISCORD_WEBHOOK_URL }}
-          DEALS: ${{ inputs.deals }}
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2
+
+      - name: Use the bot's current deals thread
+        # If the scheduled bot ever had to start a new thread, its id is in the bot state
+        # (the bot-state branch, once that exists); otherwise deals_bot.py's default is used.
         run: |
-          python3 - <<'EOF'
-          import json, os, time, urllib.request
+          if git fetch --quiet --depth=1 origin refs/heads/bot-state 2>/dev/null \
+             && git cat-file -e FETCH_HEAD:deals_thread.txt 2>/dev/null; then
+            git show FETCH_HEAD:deals_thread.txt > deals_thread.txt
+            echo "Using the thread id from the bot state"
+          fi
 
-          # Forum tag IDs in the #deals forum
-          TAGS = {
-              "sealed": "1572361864002666497",
-              "singles": "1572361892813475982",
-              "secret_lair": "1572361916251377806",
-              "arena": "1572361945103990885",
-          }
-          webhook = os.environ["WEBHOOK"]
-          if not webhook:
-              raise SystemExit("DEALS_DISCORD_WEBHOOK_URL secret is not set")
-          deals = json.loads(os.environ["DEALS"])
-          if isinstance(deals, dict):
-              deals = [deals]
-
-          def post(payload, query=""):
-              req = urllib.request.Request(
-                  webhook + "?wait=true" + query,
-                  data=json.dumps(payload).encode(),
-                  headers={
-                      "Content-Type": "application/json",
-                      "User-Agent": "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)",
-                  })
-              with urllib.request.urlopen(req, timeout=30) as r:
-                  return json.load(r)
-
-          def chunks(text):
-              out, cur = [], ""
-              for line in text.split("\n"):
-                  while len(line) > 1900:
-                      out.append(line[:1900]); line = line[1900:]
-                  if len(cur) + len(line) + 1 > 1900:
-                      out.append(cur); cur = ""
-                  cur += line + "\n"
-              if cur.strip():
-                  out.append(cur)
-              return out or ["(no details)"]
-
-          for d in deals:
-              title = (d.get("title") or "Deal").strip()[:100]
-              body = (d.get("body") or title).replace("\\n", "\n").strip()
-              tag = TAGS.get((d.get("tag") or "sealed").lower().replace(" ", "_"), TAGS["sealed"])
-              parts = chunks(body)
-              base = {"username": "Sealed Deals", "allowed_mentions": {"parse": []}}
-              msg = post({**base, "content": parts[0], "thread_name": title,
-                          "applied_tags": [tag]})
-              for part in parts[1:]:
-                  time.sleep(1)
-                  post({**base, "content": part}, f"&thread_id={msg['channel_id']}")
-              print("Posted:", title)
-              time.sleep(2)
-          EOF
+      - name: Post to the deals thread
+        env:
+          DEALS_DISCORD_WEBHOOK_URL: ${{ secrets.DEALS_DISCORD_WEBHOOK_URL }}
+          DEALS: ${{ inputs.deals }}
+        run: python3 deals_bot.py --manual
