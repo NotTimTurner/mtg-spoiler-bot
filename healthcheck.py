@@ -34,6 +34,7 @@ UA = "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)"
 # name, rule. A bot that posting nothing for a while is normal for has no post_within.
 LIMITS = {
     "spoilers":   ("MTG spoilers",          {"ok_within": 2}),
+    "releases":   ("MTG release reminders", {"ok_within": 2}),           # runs inside the spoiler bot
     "deals":      ("Sealed deals queue",    {"ok_within": 2, "post_within": 4 * 24}),
     "arena":      ("Arena daily deals",     {"ok_within": 2, "post_within": 30}),
     "mtgcompare": ("MTGCompare price drops", {"ok_within": 14}),       # runs at 12 and 23 UTC

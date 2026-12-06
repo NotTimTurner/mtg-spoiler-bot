@@ -7,6 +7,9 @@ MTG Spoiler Bot: posts newly spoiled cards from Scryfall to a Discord webhook.
 - Remembers what it already posted in seen.json, so each card is posted once.
 - First run (no seen.json yet) just records the existing cards without posting,
   so the channel doesn't get flooded with hundreds of cards.
+- Release reminders (release_reminders(), from the same /sets data): a heads-up
+  a few days before a set's prerelease weekend, and an "out today" post on
+  release day. Remembered in release_reminders.json, so each is posted once.
 
 Env vars:
   DISCORD_WEBHOOK_URL  required (unless DRY_RUN=1)
@@ -16,13 +19,22 @@ Env vars:
 import sys
 import time
 import urllib.parse
-from datetime import date, timedelta
+from datetime import date, datetime, time as dtime, timedelta
+from zoneinfo import ZoneInfo
 
 from botkit import HERE, Pacer, beat, dry_run, env, get_json_retry, load_json, log, post_webhook, save_json
 
 SCRYFALL = "https://api.scryfall.com"
 HEADERS = {"User-Agent": "MTGSpoilerDiscordBot/1.0", "Accept": "application/json"}
 STATE_FILE = HERE / "seen.json"
+REMINDER_FILE = HERE / "release_reminders.json"
+ET = ZoneInfo("America/New_York")
+# Release reminders: which sets count, and when to post.
+RELEASE_TYPES = {"expansion", "core", "masters", "draft_innovation", "commander", "funny"}
+PRERELEASE_TYPES = {"expansion", "core", "draft_innovation"}   # the sets that get prerelease events
+PRERELEASE_LEAD = 7        # prerelease weekend starts this many days before release (Wizards' usual schedule)
+PRERELEASE_NOTICE = 4      # post the prerelease heads-up this many days before it starts
+RELEASE_POST_HOUR = 8      # release-day post at/after 8 AM ET (a missed one still posts the next day)
 GRACE_DAYS = 7
 SKIP_SET_TYPES = {"token", "memorabilia", "minigame"}
 SKIP_REPRINTS_IN = {"commander"}  # in these set types, only post brand-new cards
@@ -62,9 +74,8 @@ def scryfall(url):
                           label="Scryfall")
 
 
-def watched_sets():
+def watched_sets(sets):
     cutoff = (date.today() - timedelta(days=GRACE_DAYS)).isoformat()
-    sets = scryfall(f"{SCRYFALL}/sets")["data"]
     return [
         s for s in sets
         if s["code"] in ALWAYS_WATCH or (
@@ -178,6 +189,93 @@ def to_embed(card, set_name):
     return embed
 
 
+def day_tag(d, style="D"):
+    """Discord date tag for a calendar day (noon ET, so no reader sees the day before)."""
+    ts = int(datetime.combine(d, dtime(12), ET).timestamp())
+    return f"<t:{ts}:{style}>"
+
+
+def due_reminders(sets, now, done):
+    """[(key, embed)] for reminders that are due at `now` (ET) and not in `done` (already posted)."""
+    today = now.date()
+    paper = []
+    for s in sets:
+        try:
+            released = date.fromisoformat(s.get("released_at", ""))
+        except ValueError:
+            continue
+        if s.get("digital") or s.get("set_type") not in RELEASE_TYPES:
+            continue
+        paper.append((released, s))
+    out = []
+
+    # Prerelease heads-up: main sets only (not their Commander decks or other subsets).
+    for released, s in paper:
+        if s.get("set_type") not in PRERELEASE_TYPES or s.get("parent_set_code"):
+            continue
+        pre = released - timedelta(days=PRERELEASE_LEAD)
+        key = f"pre:{s['code']}"
+        # from PRERELEASE_NOTICE days before the weekend through its Saturday
+        if key in done or not (pre - timedelta(days=PRERELEASE_NOTICE) <= today <= pre + timedelta(days=1)):
+            continue
+        out.append((key, {
+            "title": f"{s['name']} prerelease weekend",
+            "url": s.get("scryfall_uri"),
+            "description": (f"Prerelease events start {day_tag(pre)} ({day_tag(pre, 'R')}), the week before "
+                            f"the {day_tag(released)} release.\nPrerelease dates follow Wizards' usual schedule; "
+                            "check your local store for times and sign-ups."),
+            "color": 0x8E24AA,
+            "footer": {"text": f"{s['code'].upper()} · from Scryfall's set list"},
+        }))
+
+    # Release day: one post per date, listing every set out that day.
+    by_day = {}
+    for released, s in paper:
+        by_day.setdefault(released, []).append(s)
+    post_from = datetime.combine(today, dtime(RELEASE_POST_HOUR), ET)
+    for released, group in sorted(by_day.items(), key=lambda kv: kv[0]):
+        key = f"rel:{released.isoformat()}"
+        late = released == today - timedelta(days=1)    # a missed post still goes out the next day
+        if key in done or not ((released == today and now >= post_from) or late):
+            continue
+        group.sort(key=lambda s: (bool(s.get("parent_set_code")), s["name"]))
+        main = group[0]
+        lines = [f"• [{s['name']}]({s['scryfall_uri']})" if s.get("scryfall_uri") else f"• {s['name']}"
+                 for s in group]
+        out.append((key, {
+            "title": f"Out {'now' if late else 'today'}: {main['name']}"
+                     + (f" (+{len(group) - 1} more)" if len(group) > 1 else ""),
+            "url": main.get("scryfall_uri"),
+            "description": f"Released {day_tag(released)}\n" + "\n".join(lines[:10]),
+            "color": 0x2E7D32,
+            "footer": {"text": "From Scryfall's set list"},
+        }))
+    return out
+
+
+def release_reminders(sets):
+    """Post due release reminders. Never raises: spoilers still run if this fails."""
+    try:
+        done = load_json(REMINDER_FILE, [])
+        due = due_reminders(sets, datetime.now(ET), set(done))
+        for key, embed in due:
+            if DRY_RUN:
+                log(" - reminder:", embed["title"])
+                continue
+            post_webhook(WEBHOOK, {"username": "MTG Releases", "embeds": [embed],
+                                   "allowed_mentions": {"parse": []}},
+                         ua=HEADERS["User-Agent"], rate_limit_retries=5)
+            done.append(key)
+            save_json(REMINDER_FILE, done[-200:])     # save as we go: never posted twice
+            time.sleep(2)
+        if due:
+            log(f"Release reminders: {len(due)} {'would be ' if DRY_RUN else ''}posted")
+        beat("releases", ok=True, posted=0 if DRY_RUN else len(due))
+    except Exception as ex:
+        log(f"Release reminders error: {ex}")
+        beat("releases", error=ex)
+
+
 def post_embeds(embeds):
     # up to 5 tries, waiting out Discord's retry_after when rate limited
     post_webhook(WEBHOOK, {"username": "MTG Spoilers", "embeds": embeds}, ua=HEADERS["User-Agent"],
@@ -192,7 +290,9 @@ def main():
     first_run = not STATE_FILE.exists()
     seen = load_json(STATE_FILE, {})
 
-    sets = watched_sets()
+    all_sets = scryfall(f"{SCRYFALL}/sets")["data"]
+    release_reminders(all_sets)   # before the card checks, so a Scryfall search problem can't block it
+    sets = watched_sets(all_sets)
     log(f"Watching {len(sets)} sets: {', '.join(s['code'].upper() for s in sets)}")
 
     new = []  # (set_code, card, set_name)
