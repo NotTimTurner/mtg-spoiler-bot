@@ -18,6 +18,7 @@ weekly payday, reminders), MEALPLAN_WEBHOOK_URL, GUIDES_WEBHOOK_URL.
 State: game_state.json (hub_bot.py reads todayLine). Never fails the workflow. DRY_RUN=1 prints only.
 """
 import json
+import random
 import os
 import time
 import urllib.error
@@ -1092,6 +1093,27 @@ ACHIEVEMENTS = {  # id: (name, tier, text when unlocked, hint shown while locked
     "frozen_assets": ("Frozen Assets", "bronze", "The planned dinner was still frozen. Bold strategy.",
                       "???", True, True),
 }
+# Catalog (Dec 5, Tim: "I want like 1000"): achievements.json next to this file holds every achievement
+# (id, name, tier, text, hint, hidden, manual, rule). The built-in dict above is the fallback if it's missing.
+# Tier "participation" pays nothing, except a ~5% chance to drop a Bronze Box (25 XP).
+ACH_TIERS = {"participation": ("Nothing. Absolutely nothing.", 0, 0), **BOX}
+ACH_COLOR = {"participation": 0x78909C, "bronze": 0xCD7F32, "silver": 0xB0BEC5, "gold": 0xFFD54F, "legendary": 0xAB47BC}
+PART_DROP = 0.05
+
+
+def load_catalog():
+    cat = {aid: {"id": aid, "name": n, "tier": t, "text": tx, "hint": h, "hidden": hd, "manual": m, "rule": {"k": "code"}}
+           for aid, (n, t, tx, h, hd, m) in ACHIEVEMENTS.items()}
+    try:
+        for e in json.loads((HERE / "achievements.json").read_text()).get("ach", []):
+            if isinstance(e, dict) and e.get("id") and e.get("tier") in ACH_TIERS:
+                cat[str(e["id"])] = e
+    except Exception as ex:
+        log(f"Game: achievements.json not loaded ({type(ex).__name__})")
+    return cat
+
+
+ACH = load_catalog()
 
 
 def _ev_json(ev):
@@ -1136,7 +1158,7 @@ def read_system_events(url):
             done.update(k[6:] for k, v in j.items() if str(k).startswith("quest_") and v)
         elif title.startswith("ACH"):
             aid = str(j.get("id", "")).strip().lower()
-            if aid in ACHIEVEMENTS and ACHIEVEMENTS[aid][5]:
+            if aid in ACH and ACH[aid].get("manual"):
                 ach.setdefault(aid, {"d": d.isoformat(), "note": str(j.get("note", ""))[:120]})
     return quests, done, ach
 
@@ -1254,21 +1276,129 @@ def achievements_check(state, stats, fit, today, manual):
             found.setdefault("system_fears", m + "-28")
     for aid, info in manual.items():
         found.setdefault(aid, info["d"])
+    try:  # catalog rules (day / streak / count / total / state)
+        for aid, d in ach_rules(state, stats, fit, today, len(set(got) | set(found))).items():
+            found.setdefault(aid, d)
+    except Exception as ex:
+        log(f"Game: achievement rules failed ({type(ex).__name__}: {str(ex)[:120]})")
     posts = []
-    for aid, d in found.items():
-        if aid in got:
+    for aid, d in sorted(found.items(), key=lambda kv: kv[1]):
+        if aid in got or aid not in ACH:
             continue
-        name, tier, text, _, _, _ = ACHIEVEMENTS[aid]
-        box, usd_, xp = BOX[tier]
-        got[aid] = {"d": d, "tier": tier}
+        e = ACH[aid]
+        tier = e["tier"]
+        box, usd_, xp = ACH_TIERS[tier]
+        drop = tier == "participation" and random.random() < PART_DROP
+        if drop:
+            box, usd_, xp = BOX["bronze"]
+        got[aid] = {"d": d, "tier": tier, **({"drop": True} if drop else {})}
         state["xp"] += xp
         if usd_:
-            led["ach:" + aid] = {"amount": usd_, "date": today.isoformat(), "note": "achievement: " + name}
-        posts.append({"title": "[SYSTEM] New achievement!",
-                      "description": f"**{name}.** {text}\nReward: **{box}** ("
-                                     + (f"+${usd_}, " if usd_ else "") + f"+{xp} XP)",
-                      "color": {"bronze": 0xCD7F32, "silver": 0xB0BEC5, "gold": 0xFFD54F, "legendary": 0xAB47BC}[tier]})
+            led["ach:" + aid] = {"amount": usd_, "date": today.isoformat(), "note": "achievement: " + e["name"]}
+        if tier == "participation" and not drop:
+            reward = "Reward: nothing. Absolutely nothing."
+        else:
+            reward = f"Reward: **{box}** (" + (f"+${usd_}, " if usd_ else "") + f"+{xp} XP)" + (" 🎲 lucky drop!" if drop else "")
+        posts.append({"title": "[SYSTEM] New achievement!" if tier != "participation" else "[SYSTEM] Achievement unlocked.",
+                      "description": f"**{e['name']}.** {e['text']}\n{reward}", "color": ACH_COLOR[tier]})
     return posts
+
+
+def ach_facts(state, stats, fit, today):
+    """Per-day numbers the catalog rules read, GAME_START through yesterday (oldest first)."""
+    num = lambda x: x if isinstance(x, (int, float)) and not isinstance(x, bool) else None
+    steplog = state.setdefault("stepLog", {})
+    for k, v in fit.items():
+        if num(v.get("steps")) is not None and k < today.isoformat():
+            steplog[k] = v["steps"]
+    state["stepLog"] = dict(sorted(steplog.items())[-400:])
+    nights = state.get("sleep", {}).get("nights", {})
+    out, d = [], date.fromisoformat(GAME_START)
+    while d < today:
+        k = d.isoformat()
+        s, f, rec = stats.get(k, {}), fit.get(k, {}), state["days"].get(k)
+        h = rec["hits"] if rec else {}
+        x = {key: num(s.get(key)) for key in ("cal", "budget", "protein", "fat", "sat_fat", "carbs", "fiber", "chol", "sugar", "pills")}
+        x["over"] = x["cal"] - x["budget"] if x["cal"] is not None and x["budget"] is not None else None
+        x["steps"] = num(f.get("steps")) if num(f.get("steps")) is not None else num(steplog.get(k, s.get("steps")))
+        x["weight"] = num(state.get("weightLog", {}).get(k)) or num(f.get("weight")) or num(s.get("weight"))
+        n = nights.get(k) or f.get("sleep")
+        x["sleep"] = num(n.get("min")) if isinstance(n, dict) else None
+        try:
+            hh, mm = map(int, str(n.get("asleep"))[:5].split(":"))
+            x["asleep_h"] = hh + mm / 60 + (24 if hh < 15 else 0)
+        except (AttributeError, ValueError, TypeError):
+            x["asleep_h"] = None
+        for key in ("rhr", "hrv", "active_min"):
+            x[key] = num(f.get(key))
+        x["lift"] = int(bool(h.get("lift") or s.get("workout") or f.get("flags", {}).get("workout") or fit_lift(f)))
+        x["pedal"] = num(s.get("pedal_min")) or num(f.get("flags", {}).get("pedal_min"))
+        x["dow"] = d.weekday()
+        x["xp"] = rec["xp"] if rec else None
+        x["logged"] = int(bool(rec and h.get("logged")))
+        x["food_hits"] = sum(1 for g in FOOD_GOALS if h.get(g)) if rec else None
+        out.append((k, x))
+        d += timedelta(days=1)
+    return out
+
+
+ACH_OPS = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b,
+           "<": lambda a, b: a < b, "==": lambda a, b: a == b, "!=": lambda a, b: a != b}
+
+
+def _ach_ok(x, conds):
+    for f, op, v in conds:
+        a = x.get(f)
+        if a is None or op not in ACH_OPS or not ACH_OPS[op](a, v):
+            return False
+    return True
+
+
+def ach_rules(state, stats, fit, today, n_got):
+    """First date each catalog rule was met: {id: "YYYY-MM-DD"}."""
+    facts = ach_facts(state, stats, fit, today)
+    sysst = state.get("system", {})
+    hob = state.get("hobby", {})
+    qs = sysst.get("quests", {}).values()
+    nums = {"xp": state["xp"], "balance": balance(state), "level_idx": LEVELS.index(level_of(state["xp"])[0]),
+            "bosses_won": sum(1 for b in state.get("bossLog", []) if b.get("won")),
+            "quests_won": sum(1 for r in qs if r["result"] == "won"), "quests_failed": sum(1 for r in qs if r["result"] == "failed"),
+            "builds": len(hob.get("builds", {})), "videos": len(hob.get("videos", {})), "trophies": len(hob.get("trophies", {}))}
+    found, later = {}, []
+    for aid, e in ACH.items():
+        r = e.get("rule") or {}
+        k, w, n = r.get("k"), r.get("w", []), r.get("n", 1)
+        if k == "day":
+            hit = next((d for d, x in facts if _ach_ok(x, w)), None)
+        elif k in ("streak", "count"):
+            hit, run = None, 0
+            for d, x in facts:
+                run = run + 1 if _ach_ok(x, w) else (run if k == "count" else 0)
+                if run >= n:
+                    hit = d
+                    break
+        elif k == "total":
+            hit, tot = None, 0
+            for d, x in facts:
+                tot += x.get(r.get("f")) or 0
+                if tot >= n:
+                    hit = d
+                    break
+        elif k == "state":
+            if r.get("s") == "ach_count":
+                later.append((aid, r))
+                continue
+            v = nums.get(r.get("s"))
+            hit = today.isoformat() if v is not None and ACH_OPS.get(r.get("op", ">="), ACH_OPS[">="])(v, n) else None
+        else:
+            continue
+        if hit:
+            found[aid] = hit
+    total = n_got + len([a for a in found if a not in sysst.get("ach", {})])
+    for aid, r in later:
+        if ACH_OPS.get(r.get("op", ">="), ACH_OPS[">="])(total, r.get("n", 1)):
+            found[aid] = today.isoformat()
+    return found
 
 
 def system_board(state, today, quests, fit_streaks=None):
@@ -1277,15 +1407,9 @@ def system_board(state, today, quests, fit_streaks=None):
     monday = week_start(today)
     rec = sysst.get("quests", {})
     won = sum(r["amount"] for r in rec.values() if r["result"] == "won" and week_start(date.fromisoformat(r["date"])) == monday)
-    ach = []
-    for aid, (name, tier, text, hint, hidden, manual) in ACHIEVEMENTS.items():
-        g = sysst.get("ach", {}).get(aid)
-        if g:
-            ach.append({"id": aid, "name": name, "tier": tier, "text": text, "d": g["d"]})
-        elif hidden:
-            ach.append({"id": aid, "tier": tier, "hidden": True})
-        else:
-            ach.append({"id": aid, "name": name, "tier": tier, "hint": hint})
+    # Slim (Dec 5): the page reads names/text/hints from its own copy of achievements.json; the board carries only unlocks.
+    got = {aid: [g["d"], g.get("tier", "")] + ([1] if g.get("drop") else []) for aid, g in sysst.get("ach", {}).items()}
+    ach = {"got": got, "n": len(got), "total": len(ACH)}
     return {"cap": SQ_WEEK_CAP, "weekWon": won, "cleared": sum(1 for r in rec.values() if r["result"] == "won"),
             "results": {k: r["result"] for k, r in rec.items() if r["date"] >= (today - timedelta(days=14)).isoformat()},
             "ach": ach}
@@ -1472,8 +1596,8 @@ def main():
             post({"embeds": [day_post(date.fromisoformat(d), s, xp, h, lines)]})
             state["posted"].append(d)
         state["posted"] = state["posted"][-60:]
-        for p in sys_posts:  # [SYSTEM] quest reveals and achievement unlocks
-            post({"embeds": [p]})
+        for i in range(0, len(sys_posts), 10):  # [SYSTEM] quest reveals and achievement unlocks (10 embeds a message)
+            post({"embeds": sys_posts[i:i + 10]})
         for kind, p in msgs:
             if kind == "day":
                 post({"embeds": [day_money_post(*p)]})
