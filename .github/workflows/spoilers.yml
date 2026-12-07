@@ -181,6 +181,7 @@ jobs:
         run: python3 status_card.py
 
       - name: Save seen cards
+        id: save
         # Keep heartbeats and alert state even when a step failed, but never save over
         # bot-state when it wasn't loaded.
         if: always() && steps.load.outcome == 'success'
@@ -206,6 +207,14 @@ jobs:
           fi
           # Commits to the bot-state branch only; main is never pushed to by the bots.
           bash state_branch.sh save $files
+
+      - name: Trim old bot state (once a day)
+        # Each save adds a commit to bot-state (about 96 a day). Once a day, in the 09:00 UTC hour
+        # (4-5 AM New York), keep only the newest ~3 days. The newest state is never changed.
+        if: steps.save.outcome == 'success'
+        continue-on-error: true
+        run: |
+          if [ "$(date -u +%H)" = "09" ]; then bash state_branch.sh trim; else echo "Not the trim hour"; fi
 
       - name: Ping the outside heartbeat (alerts if runs stop altogether)
         if: always()
