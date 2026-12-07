@@ -5,6 +5,13 @@
 #                                       (no branch yet: start fresh; branch there but
 #                                       unreadable: fail, so a run never starts from empty state)
 #   bash state_branch.sh save FILE...   commit FILEs to the bot-state branch and push it
+#   bash state_branch.sh trim            keep only the newest STATE_KEEP snapshots (default 300, about
+#                                       3 days at one save per 15 minutes) so the branch doesn't grow
+#                                       by ~35,000 commits a year. Rebuilds those commits on a new root
+#                                       (same files, dates and messages) and force-pushes bot-state,
+#                                       but only if nobody saved in between. Does nothing until the
+#                                       branch is STATE_SLACK (default 50) commits over. Never fails
+#                                       the run: a trim that can't finish is tried again next time.
 #
 # The branch holds only the state files (plus a README); it starts as an orphan branch
 # the first time it's saved, seeded with whatever this checkout has. Each run saves a
@@ -90,10 +97,43 @@ save() {
   return 1
 }
 
+trim() {
+  local keep="${STATE_KEEP:-300}" slack="${STATE_SLACK:-50}" tip n c new parent=""
+  case "$keep$slack" in *[!0-9]*|"") echo "STATE_KEEP and STATE_SLACK must be whole numbers; not trimming"; return 0 ;; esac
+  [ "$keep" -ge 1 ] || { echo "STATE_KEEP must be at least 1; not trimming"; return 0; }
+  if ! git fetch --quiet --depth=$((keep + slack + 1)) "$REMOTE" "refs/heads/$BRANCH" 2>/dev/null; then
+    echo "Couldn't fetch $BRANCH; not trimming this run"
+    return 0
+  fi
+  tip="$(git rev-parse FETCH_HEAD)"
+  n="$(git rev-list --count --first-parent "$tip")"
+  if [ "$n" -le $((keep + slack)) ]; then
+    echo "$BRANCH has $n snapshot(s) here (trims above $((keep + slack))); nothing to trim"
+    return 0
+  fi
+  for c in $(git rev-list --reverse --first-parent -n "$keep" "$tip"); do
+    new="$(GIT_AUTHOR_NAME="$(git log -1 --format=%an "$c")" GIT_AUTHOR_EMAIL="$(git log -1 --format=%ae "$c")"            GIT_AUTHOR_DATE="$(git log -1 --format=%aI "$c")"            GIT_COMMITTER_NAME="$(git log -1 --format=%cn "$c")" GIT_COMMITTER_EMAIL="$(git log -1 --format=%ce "$c")"            GIT_COMMITTER_DATE="$(git log -1 --format=%cI "$c")"            git commit-tree "$c^{tree}" ${parent:+-p "$parent"} -m "$(git log -1 --format=%B "$c")")" || {
+      echo "Couldn't rebuild $BRANCH; not trimming this run"; return 0; }
+    parent="$new"
+  done
+  if [ "$(git rev-parse "$parent^{tree}")" != "$(git rev-parse "$tip^{tree}")" ]; then
+    echo "Rebuilt $BRANCH doesn't match the newest state; not trimming"
+    return 0
+  fi
+  # The lease makes the push fail, changing nothing, if anyone saved after the fetch above.
+  if git push --quiet "--force-with-lease=refs/heads/$BRANCH:$tip" "$REMOTE" "$parent:refs/heads/$BRANCH"; then
+    echo "Trimmed $BRANCH to its newest $keep snapshot(s)"
+  else
+    echo "Couldn't push the trimmed $BRANCH (it changed, or force-push isn't allowed); it stays as it was"
+  fi
+  return 0
+}
+
 cmd="${1:-}"
 shift || true
 case "$cmd" in
   load) load "$@" ;;
   save) save "$@" ;;
-  *) echo "usage: bash state_branch.sh load|save FILE..." >&2; exit 2 ;;
+  trim) trim ;;
+  *) echo "usage: bash state_branch.sh load|save FILE... | trim" >&2; exit 2 ;;
 esac
