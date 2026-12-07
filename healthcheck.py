@@ -35,7 +35,7 @@ UA = "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)"
 LIMITS = {
     "spoilers":   ("MTG spoilers",          {"ok_within": 2}),
     "releases":   ("MTG release reminders", {"ok_within": 2}),           # runs inside the spoiler bot
-    "deals":      ("Sealed deals queue",    {"ok_within": 2, "post_within": 4 * 24}),
+    "deals":      ("Sealed deals queue",    {"ok_within": 2}),            # posts only when the Drive queue gets a file (2 files in Nov 18-Dec 7)
     "arena":      ("Arena daily deals",     {"ok_within": 2, "post_within": 30}),
     "mtgcompare": ("MTGCompare price drops", {"ok_within": 14}),       # runs at 12 and 23 UTC
     "pogo":       ("Pokémon GO events",     {"ok_within": 2, "post_within": 7 * 24}),
