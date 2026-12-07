@@ -52,6 +52,14 @@ class Rules(unittest.TestCase):
         found = HC.problems(data, at("2026-12-05T16:15:00+00:00"))   # 11:15 ET, before the 13:00 deadline
         self.assertIn("ValueError", found["price:error"])
 
+    def test_deals_quiet_queue_is_not_a_problem(self):
+        # the Drive queue only gets a file when there's a deal: weeks without a post are normal
+        data = {"since": "2026-11-01T00:00:00+00:00", "bots": {"deals": {
+            "last_ok": "2026-12-07T13:45:27+00:00", "last_post": "2026-11-18T23:45:00+00:00"}}}
+        self.assertEqual({k for k in HC.problems(data, at("2026-12-07T14:00:00+00:00")) if k.startswith("deals")}, set())
+        # but it still alerts when the bot itself stops checking
+        self.assertIn("deals:ok", HC.problems(data, at("2026-12-07T16:00:00+00:00")))
+
     def test_mtgcompare_allows_half_a_day(self):
         data = {"since": "2026-11-01T00:00:00+00:00", "bots": {"mtgcompare": {"last_ok": "2026-12-01T12:05:00+00:00"}}}
         self.assertNotIn("mtgcompare:ok", HC.problems(data, at("2026-12-01T23:30:00+00:00")))
