@@ -44,13 +44,13 @@ LIFTS_PER_WEEK = 3
 WORKOUTS = {  # 3-day full-body split (full sets; until FULL_SETS_FROM it's 2 sets of 12, lighter)
     "A": ("Full body A", ["DB goblet squat 4×8–10", "Bench press 4×6–8", "One-arm DB row 3×10/side",
                           "DB Romanian deadlift 3×10", "Farmer carry 3×40 steps", "Dead bug 3×10/side"]),
-    "B": ("Full body B", ["Barbell Romanian deadlift 4×8", "Incline DB press 3×10", "DB pullover 3×12",
+    "B": ("Full body B", ["Barbell Romanian deadlift 4×8", "Flat DB press 3×10", "DB pullover 3×12",
                           "DB reverse lunge 3×10/leg", "DB lateral raise 3×12", "Side plank 3×30 s/side"]),
     "C": ("Full body C", ["Barbell deadlift 3×5", "DB split squat 3×8/leg", "Barbell bent-over row 4×8",
                           "Push-ups 3×as many as good form allows", "Suitcase carry 3×30 steps/side", "Plank 3×30–45 s"]),
 }
 FULL_SETS_FROM = "2026-12-28"  # first month: 2 sets of 12 with lighter weight (carries 2×40 / 2×30 steps, planks 2×30 s)
-PEDAL_GOAL = 10  # minutes for the pedal XP bonus
+PEDAL_GOAL = 10  # minutes for the pedal XP bonus (Concept2 rower minutes count as pedal_min too, Tim Dec 10)
 STEP_TARGET = 10000  # Tim's daily step target; short of it at 5 PM -> pedal to catch up
 PEDAL_STEPS_PER_MIN = 100  # rough steps Fitbit credits per pedal minute (tune if it reads differently)
 
@@ -118,7 +118,7 @@ def score(day, s):
              ("fat", 20, "fat < 51 g") if swap else ("sat_fat", 20, "sat fat < 15 g"),
              ("carbs", 10, "carbs < 180 g"), ("fiber", 10, "fiber 30 g+"),
              ("sat_fat", 10, "sat fat < 15 g") if swap else ("fat", 10, "fat < 51 g"),
-             ("steps", 15, "10k steps"), ("pedal", 10, "pedal session"), ("pills", 5, "all 4 pills")]
+             ("steps", 15, "10k steps"), ("pedal", 10, "pedal/row session"), ("pills", 5, "all 4 pills")]
     for k, pts, label in table:
         if h[k]:
             xp += pts; lines.append(f"+{pts} {label}")
@@ -555,7 +555,7 @@ def day_post(day, s, xp, h, lines):
              mark("sat_fat", "sat fat", s.get("sat_fat"), " g"),
              mark("steps", "steps", f"{s.get('steps'):,}" if s.get("steps") is not None else None),
              ("✅ workout " + WORKOUTS.get(s["workout"], (s["workout"],))[0]) if s.get("workout") else None,
-             mark("pedal", "pedal", s.get("pedal_min"), " min")]
+             mark("pedal", "pedal/row", s.get("pedal_min"), " min")]
     return {"title": f"📊 {day:%a %b} {day.day}: +{xp} XP",
             "description": "\n".join(p for p in parts if p) + "\n\n" + " · ".join(lines),
             "color": 0x43A047 if xp >= 120 else (0xFBC02D if xp >= 70 else 0xE53935)}
@@ -638,12 +638,12 @@ REMINDERS = [
 
 def pedal_line(steps):
     if steps is None:
-        return f"🚲 Couldn't read your Fitbit steps. If you're under {STEP_TARGET:,}, pedal to catch up (about {PEDAL_STEPS_PER_MIN} steps a minute)."
+        return f"🚲 Couldn't read your Fitbit steps. If you're under {STEP_TARGET:,}, pedal or row to catch up (about {PEDAL_STEPS_PER_MIN} steps a minute)."
     m = pedal_minutes(steps)
     if not m:
-        return f"✅ {steps:,} steps: {STEP_TARGET // 1000}k done, no pedal needed today."
+        return f"✅ {steps:,} steps: {STEP_TARGET // 1000}k done, no pedal or row needed today."
     return (f"🚲 {steps:,} steps so far ({STEP_TARGET - steps:,} short of {STEP_TARGET // 1000}k): "
-            f"pedal about **{m} min** tonight, or walk it off.")
+            f"pedal or row about **{m} min** tonight, or walk it off.")
 
 
 def is_busted_on(state, d):
@@ -1474,7 +1474,9 @@ def main():
     # to post is queued and saved first, then sent one by one, saving after each. If Discord
     # fails partway, the rest go out next run: nothing is posted twice and nothing is lost.
     outbox = state.setdefault("outbox", [])
-    post = lambda payload: outbox.append(dict(payload, username="Quest Log", allowed_mentions={"parse": []}))
+    post = lambda payload: outbox.append(dict({"allowed_mentions": {"parse": []}}, **payload, username="Quest Log"))
+    tim_id = os.environ.get("TIM_DISCORD_ID", "").strip()  # optional: @mention Tim on surprise quest reveals (phone push)
+    tim_id = tim_id if tim_id.isdigit() else ""
     if guide_hook or DRY_RUN:  # workout guide card, re-posted only when the plan changes
         gp = guide_payload()
         sig = json.dumps(gp, sort_keys=True)
@@ -1596,6 +1598,10 @@ def main():
             post({"embeds": [day_post(date.fromisoformat(d), s, xp, h, lines)]})
             state["posted"].append(d)
         state["posted"] = state["posted"][-60:]
+        reveals = [e for e in sys_posts if e.get("title") == "[SYSTEM] A quest has arrived."]
+        if reveals and tim_id:  # quest reveals ping Tim's phone (#workouts set to "Only @mentions")
+            post({"content": f"<@{tim_id}>", "embeds": reveals[:10], "allowed_mentions": {"users": [tim_id]}})
+            sys_posts = [e for e in sys_posts if e not in reveals]
         for i in range(0, len(sys_posts), 10):  # [SYSTEM] quest reveals and achievement unlocks (10 embeds a message)
             post({"embeds": sys_posts[i:i + 10]})
         for kind, p in msgs:

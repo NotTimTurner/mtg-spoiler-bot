@@ -1,2485 +1,6603 @@
 {
-"version": 1,
-"updated": "2026-12-05",
-"tiers": {
-"participation": {
-"name": "Participation",
-"usd": 0,
-"xp": 0,
-"drop": 0.05
-},
-"bronze": {
-"name": "Bronze Box",
-"usd": 0,
-"xp": 25
-},
-"silver": {
-"name": "Silver Box",
-"usd": 1,
-"xp": 25
-},
-"gold": {
-"name": "Gold Box",
-"usd": 3,
-"xp": 50
-},
-"legendary": {
-"name": "Legendary Box",
-"usd": 5,
-"xp": 100
-}
-},
-"ach": [
-{
-"id": "clean_plate",
-"name": "Clean Plate",
-"tier": "bronze",
-"text": "Every food goal in one day. The System checked twice. It's real.",
-"hint": "Hit every food goal in one day",
-"rule": {
-"k": "code"
-}
-},
-{
-"id": "fiber_optic",
-"name": "Fiber Optic",
-"tier": "bronze",
-"text": "Three days of 30 g+ fiber. Your gut sent a thank-you card.",
-"hint": "30 g+ fiber 3 days running",
-"rule": {
-"k": "code"
-}
-},
-{
-"id": "hydro_homie",
-"name": "Hydro Homie",
-"tier": "bronze",
-"text": "No caffeine after 2 PM for three days. Your pillow noticed.",
-"hint": "No caffeine after 2 PM for 3 days (Claude awards it)",
-"manual": true
-},
-{
-"id": "field_trip",
-"name": "Field Trip",
-"tier": "bronze",
-"text": "Ate out and still hit protein. The menu never stood a chance.",
-"hint": "Log a restaurant meal and still hit protein (Claude awards it)",
-"manual": true
-},
-{
-"id": "first_blood",
-"name": "First Blood",
-"tier": "bronze",
-"text": "First surprise quest cleared. The System is watching you now.",
-"hint": "Clear your first surprise quest",
-"rule": {
-"k": "code"
-}
-},
-{
-"id": "walk_it_off",
-"name": "Walk It Off",
-"tier": "silver",
-"text": "Lifted on legs that were filing a formal complaint.",
-"hint": "Lift within 2 days of sore legs (Claude awards it)",
-"manual": true
-},
-{
-"id": "thaw_master",
-"name": "Thaw Master",
-"tier": "silver",
-"text": "Meat in the fridge on time, three prep days in a row. Frost fears you.",
-"hint": "Move meat to the fridge on time 3 prep days in a row (Claude awards it)",
-"manual": true
-},
-{
-"id": "party_up",
-"name": "Party Up",
-"tier": "silver",
-"text": "Five workouts with Daisy. Co-op mode unlocked.",
-"hint": "5 workouts with Daisy (Claude awards it)",
-"manual": true
-},
-{
-"id": "hat_trick",
-"name": "Hat Trick",
-"tier": "silver",
-"text": "Three lifts in one week. The bench remembers your name.",
-"hint": "3 lifts in one Mon-Sun week",
-"rule": {
-"k": "code"
-}
-},
-{
-"id": "new_phone",
-"name": "New Phone Who Dis",
-"tier": "silver",
-"text": "Tried a food you'd never had. Your taste buds leveled up.",
-"hint": "Try a food you've never had (Claude awards it)",
-"manual": true
-},
-{
-"id": "fifty_one",
-"name": "Fifty-One Club",
-"tier": "gold",
-"text": "Fat under 51 g seven days running. The Grease Golem filed for unemployment.",
-"hint": "Fat under 51 g 7 days running",
-"rule": {
-"k": "code"
-}
-},
-{
-"id": "iron_habit",
-"name": "Iron Habit",
-"tier": "gold",
-"text": "Three lifts a week, four weeks straight. That's not a phase, that's a build.",
-"hint": "3 lifts a week for 4 weeks in a row",
-"rule": {
-"k": "code"
-}
-},
-{
-"id": "quest_hoarder",
-"name": "Quest Hoarder",
-"tier": "gold",
-"text": "Ten surprise quests cleared. The System is running out of ideas.",
-"hint": "Clear 10 surprise quests",
-"rule": {
-"k": "code"
-}
-},
-{
-"id": "perfect_week",
-"name": "Perfect Week",
-"tier": "gold",
-"text": "Every food goal, seven days running. Frame this one.",
-"hint": "Every food goal 7 days running",
-"rule": {
-"k": "code"
-}
-},
-{
-"id": "system_fears",
-"name": "The System Fears You",
-"tier": "legendary",
-"text": "Every surprise quest in a month cleared. The System is updating its threat model.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "code"
-}
-},
-{
-"id": "comeback_kid",
-"name": "Comeback Kid",
-"tier": "legendary",
-"text": "A perfect food day right after a 400+ over day. Redemption arc complete.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "code"
-}
-},
-{
-"id": "burger_diplomacy",
-"name": "Burger Diplomacy",
-"tier": "bronze",
-"text": "Went over on fat for date night and owned it. Diplomacy has a price.",
-"hint": "",
-"hidden": true,
-"manual": true
-},
-{
-"id": "frozen_assets",
-"name": "Frozen Assets",
-"tier": "bronze",
-"text": "The planned dinner was still frozen. Bold strategy.",
-"hint": "",
-"hidden": true,
-"manual": true
-},
-{
-"id": "protein_180",
-"name": "Protein Shake Shake",
-"tier": "participation",
-"text": "180 g of protein in one day. Your kidneys would like a word.",
-"hint": "180 g+ protein in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"protein",
-">=",
-180
-]
-]
-}
-},
-{
-"id": "protein_200",
-"name": "Two Hundred Club",
-"tier": "bronze",
-"text": "200 g of protein. You are 40% chicken now.",
-"hint": "200 g+ protein in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"protein",
-">=",
-200
-]
-]
-}
-},
-{
-"id": "protein_streak_3",
-"name": "Gains Goblin",
-"tier": "participation",
-"text": "Protein goal three days running. The goblin approves.",
-"hint": "Protein 140 g+ 3 days running",
-"rule": {
-"k": "streak",
-"n": 3,
-"w": [
-[
-"protein",
-">=",
-140
-]
-]
-}
-},
-{
-"id": "protein_streak_7",
-"name": "Gains Goblin King",
-"tier": "bronze",
-"text": "Protein goal seven days running. Crown is in the mail.",
-"hint": "Protein 140 g+ 7 days running",
-"rule": {
-"k": "streak",
-"n": 7,
-"w": [
-[
-"protein",
-">=",
-140
-]
-]
-}
-},
-{
-"id": "protein_streak_14",
-"name": "Protein Pilgrim",
-"tier": "silver",
-"text": "Two weeks of 140 g+ protein. That's a lifestyle, not a stunt.",
-"hint": "Protein 140 g+ 14 days running",
-"rule": {
-"k": "streak",
-"n": 14,
-"w": [
-[
-"protein",
-">=",
-140
-]
-]
-}
-},
-{
-"id": "protein_30_days",
-"name": "The Whey Forward",
-"tier": "silver",
-"text": "Thirty days of 140 g+ protein. Total. You've eaten a cow, roughly.",
-"hint": "Protein 140 g+ on 30 days",
-"rule": {
-"k": "count",
-"n": 30,
-"w": [
-[
-"protein",
-">=",
-140
-]
-]
-}
-},
-{
-"id": "fiber_40",
-"name": "Fiber Hydra Slayer",
-"tier": "participation",
-"text": "40 g of fiber in a day. The Hydra grew a new head out of fear.",
-"hint": "40 g+ fiber in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"fiber",
-">=",
-40
-]
-]
-}
-},
-{
-"id": "fiber_50",
-"name": "Roughage Royalty",
-"tier": "bronze",
-"text": "50 g of fiber in one day. Brave. Possibly foolish.",
-"hint": "50 g+ fiber in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"fiber",
-">=",
-50
-]
-]
-}
-},
-{
-"id": "fiber_streak_7",
-"name": "Regular Guy",
-"tier": "silver",
-"text": "30 g+ fiber seven days running. You are, as they say, regular.",
-"hint": "30 g+ fiber 7 days running",
-"rule": {
-"k": "streak",
-"n": 7,
-"w": [
-[
-"fiber",
-">=",
-30
-]
-]
-}
-},
-{
-"id": "fiber_fail",
-"name": "Beige Diet",
-"tier": "participation",
-"text": "Under 10 g of fiber in a logged day. Everything you ate was beige.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"fiber",
-"<",
-10
-],
-[
-"logged",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "cal_exact",
-"name": "Bullseye",
-"tier": "bronze",
-"text": "Within 10 calories of budget. Surgical.",
-"hint": "Finish within 10 calories of budget",
-"rule": {
-"k": "day",
-"w": [
-[
-"over",
-">=",
--10
-],
-[
-"over",
-"<=",
-10
-]
-]
-}
-},
-{
-"id": "cal_close_25",
-"name": "Close Enough",
-"tier": "participation",
-"text": "Within 25 calories of budget. The System is impressed and a little suspicious.",
-"hint": "Finish within 25 calories of budget",
-"rule": {
-"k": "day",
-"w": [
-[
-"over",
-">=",
--25
-],
-[
-"over",
-"<=",
-25
-]
-]
-}
-},
-{
-"id": "cal_under_300",
-"name": "Hungry Hungry Tim",
-"tier": "participation",
-"text": "300+ under budget. Eat something. The System worries.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"over",
-"<=",
--300
-],
-[
-"logged",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "cal_over_500",
-"name": "Feast Mode",
-"tier": "participation",
-"text": "500+ over budget. A feast was had. No regrets were logged.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"over",
-">=",
-500
-]
-]
-}
-},
-{
-"id": "cal_over_1000",
-"name": "Thanksgiving Energy",
-"tier": "participation",
-"text": "1,000+ over budget. Was it a holiday? It should have been.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"over",
-">=",
-1000
-]
-]
-}
-},
-{
-"id": "cal_streak_3",
-"name": "Budget Hawk",
-"tier": "participation",
-"text": "At or under budget three days running.",
-"hint": "Calories at or under budget 3 days running",
-"rule": {
-"k": "streak",
-"n": 3,
-"w": [
-[
-"over",
-"<=",
-0
-]
-]
-}
-},
-{
-"id": "cal_streak_7",
-"name": "Budget Hawk, Apex",
-"tier": "bronze",
-"text": "At or under budget seven days running. Accountants weep.",
-"hint": "Calories at or under budget 7 days running",
-"rule": {
-"k": "streak",
-"n": 7,
-"w": [
-[
-"over",
-"<=",
-0
-]
-]
-}
-},
-{
-"id": "cal_streak_14",
-"name": "Fiscal Responsibility",
-"tier": "silver",
-"text": "Two weeks at or under budget. The Fed called. They want tips.",
-"hint": "Calories at or under budget 14 days running",
-"rule": {
-"k": "streak",
-"n": 14,
-"w": [
-[
-"over",
-"<=",
-0
-]
-]
-}
-},
-{
-"id": "fat_under_30",
-"name": "Lean Machine",
-"tier": "participation",
-"text": "Under 30 g of fat in a day. Did you eat air?",
-"hint": "Under 30 g fat in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"fat",
-"<",
-30
-],
-[
-"logged",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "fat_over_100",
-"name": "Grease Golem's Favorite",
-"tier": "participation",
-"text": "100+ g of fat. The Grease Golem sends its regards.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"fat",
-">=",
-100
-]
-]
-}
-},
-{
-"id": "fat_streak_3",
-"name": "Fat Chance",
-"tier": "participation",
-"text": "Fat under 51 g three days running. Turns out there was a chance.",
-"hint": "Fat under 51 g 3 days running",
-"rule": {
-"k": "streak",
-"n": 3,
-"w": [
-[
-"fat",
-"<",
-51
-]
-]
-}
-},
-{
-"id": "satfat_streak_3",
-"name": "Saturated Solution",
-"tier": "participation",
-"text": "Sat fat under 15 g three days running.",
-"hint": "Sat fat under 15 g 3 days running",
-"rule": {
-"k": "streak",
-"n": 3,
-"w": [
-[
-"sat_fat",
-"<",
-15
-]
-]
-}
-},
-{
-"id": "satfat_under_8",
-"name": "Heart Throb",
-"tier": "bronze",
-"text": "Under 8 g of sat fat in a day. Your arteries wrote a song.",
-"hint": "Under 8 g sat fat in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"sat_fat",
-"<",
-8
-],
-[
-"logged",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "satfat_over_40",
-"name": "Butter Believer",
-"tier": "participation",
-"text": "40+ g of sat fat. Paula Deen nodded somewhere.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"sat_fat",
-">=",
-40
-]
-]
-}
-},
-{
-"id": "carb_under_100",
-"name": "Carb Dodger",
-"tier": "participation",
-"text": "Under 100 g of carbs. Bread files a missing persons report.",
-"hint": "Under 100 g carbs in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"carbs",
-"<",
-100
-],
-[
-"logged",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "carb_over_300",
-"name": "Carb Loader",
-"tier": "participation",
-"text": "300+ g of carbs. Marathon tomorrow? No? Okay.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"carbs",
-">=",
-300
-]
-]
-}
-},
-{
-"id": "carbs_streak_7",
-"name": "Carb Control",
-"tier": "bronze",
-"text": "Carbs under 180 g seven days running.",
-"hint": "Carbs under 180 g 7 days running",
-"rule": {
-"k": "streak",
-"n": 7,
-"w": [
-[
-"carbs",
-"<",
-180
-]
-]
-}
-},
-{
-"id": "goals_5_of_6",
-"name": "So Close",
-"tier": "participation",
-"text": "Five of six food goals. One got away. It always does.",
-"hint": "Hit 5 of the 6 food goals in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"food_hits",
-"==",
-5
-]
-]
-}
-},
-{
-"id": "goals_zero",
-"name": "Rest Day (Nutrition)",
-"tier": "participation",
-"text": "Logged a day and hit zero food goals. Honesty is its own reward. It's the only reward.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"food_hits",
-"==",
-0
-],
-[
-"logged",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "clean_plate_3",
-"name": "Clean Plate Club",
-"tier": "bronze",
-"text": "Every food goal on three different days.",
-"hint": "Hit every food goal on 3 days",
-"rule": {
-"k": "count",
-"n": 3,
-"w": [
-[
-"food_hits",
-"==",
-6
-]
-]
-}
-},
-{
-"id": "clean_plate_10",
-"name": "Clean Plate Society",
-"tier": "silver",
-"text": "Every food goal on ten days. The plates are spotless.",
-"hint": "Hit every food goal on 10 days",
-"rule": {
-"k": "count",
-"n": 10,
-"w": [
-[
-"food_hits",
-"==",
-6
-]
-]
-}
-},
-{
-"id": "clean_plate_streak_3",
-"name": "Hat Trick (Food Edition)",
-"tier": "silver",
-"text": "Every food goal three days running.",
-"hint": "Hit every food goal 3 days running",
-"rule": {
-"k": "streak",
-"n": 3,
-"w": [
-[
-"food_hits",
-"==",
-6
-]
-]
-}
-},
-{
-"id": "log_14",
-"name": "Dear Diary",
-"tier": "participation",
-"text": "Fourteen days logged. The food log knows you better than your mother.",
-"hint": "Log food 14 days",
-"rule": {
-"k": "count",
-"n": 14,
-"w": [
-[
-"logged",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "log_30",
-"name": "Food Historian",
-"tier": "bronze",
-"text": "Thirty days logged.",
-"hint": "Log food 30 days",
-"rule": {
-"k": "count",
-"n": 30,
-"w": [
-[
-"logged",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "log_60",
-"name": "Food Archivist",
-"tier": "silver",
-"text": "Sixty days logged. Future archaeologists will study you.",
-"hint": "Log food 60 days",
-"rule": {
-"k": "count",
-"n": 60,
-"w": [
-[
-"logged",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "log_100",
-"name": "Centurion of Snacks",
-"tier": "gold",
-"text": "One hundred days logged. Every crumb accounted for.",
-"hint": "Log food 100 days",
-"rule": {
-"k": "count",
-"n": 100,
-"w": [
-[
-"logged",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "log_365",
-"name": "Year of the Spreadsheet",
-"tier": "legendary",
-"text": "365 days logged. You are the dataset.",
-"hint": "Log food 365 days",
-"rule": {
-"k": "count",
-"n": 365,
-"w": [
-[
-"logged",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "weekend_hit",
-"name": "Weekend Warrior (Kitchen)",
-"tier": "participation",
-"text": "Hit calories and protein on a Saturday. Weekends are a myth.",
-"hint": "Hit calories and protein on a Saturday",
-"rule": {
-"k": "day",
-"w": [
-[
-"dow",
-"==",
-5
-],
-[
-"over",
-"<=",
-0
-],
-[
-"protein",
-">=",
-140
-]
-]
-}
-},
-{
-"id": "sunday_hit",
-"name": "Sunday Service",
-"tier": "participation",
-"text": "Hit calories and protein on a Sunday.",
-"hint": "Hit calories and protein on a Sunday",
-"rule": {
-"k": "day",
-"w": [
-[
-"dow",
-"==",
-6
-],
-[
-"over",
-"<=",
-0
-],
-[
-"protein",
-">=",
-140
-]
-]
-}
-},
-{
-"id": "monday_fail",
-"name": "Case of the Mondays",
-"tier": "participation",
-"text": "Went over budget on a Monday. It happens to everyone. It happened to you.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"dow",
-"==",
-0
-],
-[
-"over",
-">",
-0
-]
-]
-}
-},
-{
-"id": "pills_4",
-"name": "Pill Popper",
-"tier": "participation",
-"text": "All four pills in a day. Pharmacist-approved behavior.",
-"hint": "Take all 4 pills in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"pills",
-">=",
-4
-]
-]
-}
-},
-{
-"id": "pills_streak_7",
-"name": "Apothecary",
-"tier": "bronze",
-"text": "All four pills seven days running.",
-"hint": "All 4 pills 7 days running",
-"rule": {
-"k": "streak",
-"n": 7,
-"w": [
-[
-"pills",
-">=",
-4
-]
-]
-}
-},
-{
-"id": "pills_zero",
-"name": "Forgetful Wizard",
-"tier": "participation",
-"text": "Zero pills logged in a day. The bottles are right there.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"pills",
-"==",
-0
-],
-[
-"logged",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "steps_5k_fail",
-"name": "Couch Cartographer",
-"tier": "participation",
-"text": "Under 3,000 steps. You mapped every cushion.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"steps",
-"<",
-3000
-],
-[
-"steps",
-">",
-0
-]
-]
-}
-},
-{
-"id": "steps_12500",
-"name": "Bonus Round",
-"tier": "participation",
-"text": "12,500 steps. The extra 2,500 were for fun.",
-"hint": "12,500+ steps in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"steps",
-">=",
-12500
-]
-]
-}
-},
-{
-"id": "steps_15k",
-"name": "Fifteen K Club",
-"tier": "bronze",
-"text": "15,000 steps. Your shoes are tired.",
-"hint": "15,000+ steps in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"steps",
-">=",
-15000
-]
-]
-}
-},
-{
-"id": "steps_20k",
-"name": "Hobbit Mode",
-"tier": "silver",
-"text": "20,000 steps. Mordor is closer than you think.",
-"hint": "20,000+ steps in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"steps",
-">=",
-20000
-]
-]
-}
-},
-{
-"id": "steps_25k",
-"name": "Wandering Monster",
-"tier": "gold",
-"text": "25,000 steps in a day. Were you lost?",
-"hint": "25,000+ steps in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"steps",
-">=",
-25000
-]
-]
-}
-},
-{
-"id": "steps_streak_3",
-"name": "Leg Day Every Day",
-"tier": "participation",
-"text": "10k steps three days running.",
-"hint": "10k steps 3 days running",
-"rule": {
-"k": "streak",
-"n": 3,
-"w": [
-[
-"steps",
-">=",
-10000
-]
-]
-}
-},
-{
-"id": "steps_streak_7",
-"name": "Seven League Boots",
-"tier": "bronze",
-"text": "10k steps seven days running.",
-"hint": "10k steps 7 days running",
-"rule": {
-"k": "streak",
-"n": 7,
-"w": [
-[
-"steps",
-">=",
-10000
-]
-]
-}
-},
-{
-"id": "steps_streak_14",
-"name": "Perpetual Motion",
-"tier": "silver",
-"text": "10k steps fourteen days running.",
-"hint": "10k steps 14 days running",
-"rule": {
-"k": "streak",
-"n": 14,
-"w": [
-[
-"steps",
-">=",
-10000
-]
-]
-}
-},
-{
-"id": "steps_streak_30",
-"name": "The Walking Dad",
-"tier": "gold",
-"text": "10k steps thirty days running. You are unstoppable and slightly sweaty.",
-"hint": "10k steps 30 days running",
-"rule": {
-"k": "streak",
-"n": 30,
-"w": [
-[
-"steps",
-">=",
-10000
-]
-]
-}
-},
-{
-"id": "steps_total_100k",
-"name": "Hundred K Stroll",
-"tier": "participation",
-"text": "100,000 steps counted since the game began.",
-"hint": "100,000 total steps",
-"rule": {
-"k": "total",
-"f": "steps",
-"n": 100000
-}
-},
-{
-"id": "steps_total_500k",
-"name": "Half a Million Footsteps",
-"tier": "bronze",
-"text": "500,000 steps. That's about 250 miles. Philly to DC and back-ish.",
-"hint": "500,000 total steps",
-"rule": {
-"k": "total",
-"f": "steps",
-"n": 500000
-}
-},
-{
-"id": "steps_total_1m",
-"name": "Millionaire (Steps)",
-"tier": "silver",
-"text": "One million steps. The only million that doesn't get taxed.",
-"hint": "1,000,000 total steps",
-"rule": {
-"k": "total",
-"f": "steps",
-"n": 1000000
-}
-},
-{
-"id": "steps_total_2m",
-"name": "Fellowship of the Feet",
-"tier": "gold",
-"text": "Two million steps. Frodo would have taken the eagles.",
-"hint": "2,000,000 total steps",
-"rule": {
-"k": "total",
-"f": "steps",
-"n": 2000000
-}
-},
-{
-"id": "steps_9999",
-"name": "Almost",
-"tier": "participation",
-"text": "Between 9,900 and 9,999 steps. You were RIGHT THERE.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"steps",
-">=",
-9900
-],
-[
-"steps",
-"<",
-10000
-]
-]
-}
-},
-{
-"id": "steps_10000_exact",
-"name": "Exactly Ten Thousand",
-"tier": "bronze",
-"text": "Exactly 10,000 steps. The System suspects witchcraft.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"steps",
-"==",
-10000
-]
-]
-}
-},
-{
-"id": "active_60",
-"name": "Get Moving",
-"tier": "participation",
-"text": "60 active minutes in a day.",
-"hint": "60+ active minutes in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"active_min",
-">=",
-60
-]
-]
-}
-},
-{
-"id": "active_120",
-"name": "Hyperactive",
-"tier": "bronze",
-"text": "120 active minutes in a day.",
-"hint": "120+ active minutes in a day",
-"rule": {
-"k": "day",
-"w": [
-[
-"active_min",
-">=",
-120
-]
-]
-}
-},
-{
-"id": "pedal_1",
-"name": "Under-Desk Cyclist",
-"tier": "participation",
-"text": "First pedal session. The pedals squeaked in celebration.",
-"hint": "Log a pedal session",
-"rule": {
-"k": "day",
-"w": [
-[
-"pedal",
-">=",
-10
-]
-]
-}
-},
-{
-"id": "pedal_10",
-"name": "Tour de Desk",
-"tier": "bronze",
-"text": "Ten pedal sessions. Yellow jersey, in spirit.",
-"hint": "10 pedal sessions",
-"rule": {
-"k": "count",
-"n": 10,
-"w": [
-[
-"pedal",
-">=",
-10
-]
-]
-}
-},
-{
-"id": "lift_1",
-"name": "Iron Initiate",
-"tier": "participation",
-"text": "First logged lift. The barbell has noticed you.",
-"hint": "Log a lift",
-"rule": {
-"k": "count",
-"n": 1,
-"w": [
-[
-"lift",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "lift_10",
-"name": "Ten Reps of Destiny",
-"tier": "bronze",
-"text": "Ten lifts logged.",
-"hint": "10 lifts",
-"rule": {
-"k": "count",
-"n": 10,
-"w": [
-[
-"lift",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "lift_25",
-"name": "Quarter Century of Iron",
-"tier": "silver",
-"text": "Twenty-five lifts logged.",
-"hint": "25 lifts",
-"rule": {
-"k": "count",
-"n": 25,
-"w": [
-[
-"lift",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "lift_50",
-"name": "Gym Rat (Basement Variant)",
-"tier": "gold",
-"text": "Fifty lifts. The basement smells like victory and a little like the cat box.",
-"hint": "50 lifts",
-"rule": {
-"k": "count",
-"n": 50,
-"w": [
-[
-"lift",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "lift_100",
-"name": "Centurion of the Basement",
-"tier": "legendary",
-"text": "One hundred lifts. Statues will be built. Small ones. In the basement.",
-"hint": "100 lifts",
-"rule": {
-"k": "count",
-"n": 100,
-"w": [
-[
-"lift",
-"==",
-1
-]
-]
-}
-},
-{
-"id": "lift_weekend",
-"name": "No Days Off (Mostly)",
-"tier": "participation",
-"text": "Lifted on a weekend.",
-"hint": "Lift on a Saturday or Sunday",
-"rule": {
-"k": "day",
-"w": [
-[
-"lift",
-"==",
-1
-],
-[
-"dow",
-">=",
-5
-]
-]
-}
-},
-{
-"id": "lift_and_steps",
-"name": "Double Dip",
-"tier": "participation",
-"text": "Lift and 10k steps on the same day.",
-"hint": "Lift and 10k steps on one day",
-"rule": {
-"k": "day",
-"w": [
-[
-"lift",
-"==",
-1
-],
-[
-"steps",
-">=",
-10000
-]
-]
-}
-},
-{
-"id": "lift_and_protein",
-"name": "Feed the Machine",
-"tier": "participation",
-"text": "Lifted and hit protein the same day. Textbook.",
-"hint": "Lift and hit 140 g protein on one day",
-"rule": {
-"k": "day",
-"w": [
-[
-"lift",
-"==",
-1
-],
-[
-"protein",
-">=",
-140
-]
-]
-}
-},
-{
-"id": "lift_perfect",
-"name": "Main Character Day",
-"tier": "silver",
-"text": "Lifted, hit every food goal and 10k steps. Cue the montage.",
-"hint": "Lift + every food goal + 10k steps on one day",
-"rule": {
-"k": "day",
-"w": [
-[
-"lift",
-"==",
-1
-],
-[
-"food_hits",
-"==",
-6
-],
-[
-"steps",
-">=",
-10000
-]
-]
-}
-},
-{
-"id": "sleep_8",
-"name": "Eight Hours, Allegedly",
-"tier": "participation",
-"text": "Eight hours asleep. Fitbit swears it's true.",
-"hint": "8+ hours asleep",
-"rule": {
-"k": "day",
-"w": [
-[
-"sleep",
-">=",
-480
-]
-]
-}
-},
-{
-"id": "sleep_9",
-"name": "Hibernation Protocol",
-"tier": "bronze",
-"text": "Nine hours asleep. Bears asked for tips.",
-"hint": "9+ hours asleep",
-"rule": {
-"k": "day",
-"w": [
-[
-"sleep",
-">=",
-540
-]
-]
-}
-},
-{
-"id": "sleep_5",
-"name": "Zombie Mode",
-"tier": "participation",
-"text": "Under five hours asleep. Braaains. Coffeeee.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"sleep",
-"<",
-300
-],
-[
-"sleep",
-">",
-0
-]
-]
-}
-},
-{
-"id": "sleep_streak_3",
-"name": "Well Rested",
-"tier": "participation",
-"text": "Seven hours, three nights running.",
-"hint": "7+ hours 3 nights running",
-"rule": {
-"k": "streak",
-"n": 3,
-"w": [
-[
-"sleep",
-">=",
-420
-]
-]
-}
-},
-{
-"id": "sleep_streak_7",
-"name": "Sleep Sage",
-"tier": "silver",
-"text": "Seven hours, seven nights running. Your pillow is your sensei.",
-"hint": "7+ hours 7 nights running",
-"rule": {
-"k": "streak",
-"n": 7,
-"w": [
-[
-"sleep",
-">=",
-420
-]
-]
-}
-},
-{
-"id": "early_bird",
-"name": "Early to Bed",
-"tier": "participation",
-"text": "Asleep before 10 PM. Grandpa energy, in the best way.",
-"hint": "Fall asleep before 10 PM",
-"rule": {
-"k": "day",
-"w": [
-[
-"asleep_h",
-"<",
-22
-],
-[
-"asleep_h",
-">",
-15
-]
-]
-}
-},
-{
-"id": "night_owl",
-"name": "Night Owl",
-"tier": "participation",
-"text": "Fell asleep after 1 AM. The owls welcome you.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"asleep_h",
-">=",
-25
-]
-]
-}
-},
-{
-"id": "vampire",
-"name": "Vampire Hours",
-"tier": "participation",
-"text": "Fell asleep after 2 AM. Sunlight now burns.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "day",
-"w": [
-[
-"asleep_h",
-">=",
-26
-]
-]
-}
-},
-{
-"id": "bed_streak_5",
-"name": "Lights Out",
-"tier": "bronze",
-"text": "Asleep by 11:30 PM five nights running.",
-"hint": "Asleep by 11:30 PM 5 nights running",
-"rule": {
-"k": "streak",
-"n": 5,
-"w": [
-[
-"asleep_h",
-"<=",
-23.5
-],
-[
-"asleep_h",
-">",
-15
-]
-]
-}
-},
-{
-"id": "hrv_70",
-"name": "Zen Heart",
-"tier": "participation",
-"text": "HRV 70 or higher. Your nervous system is on vacation.",
-"hint": "HRV 70+",
-"rule": {
-"k": "day",
-"w": [
-[
-"hrv",
-">=",
-70
-]
-]
-}
-},
-{
-"id": "rhr_65",
-"name": "Resting Easy",
-"tier": "bronze",
-"text": "Resting heart rate 65 or lower.",
-"hint": "Resting heart rate 65 or lower",
-"rule": {
-"k": "day",
-"w": [
-[
-"rhr",
-"<=",
-65
-],
-[
-"rhr",
-">",
-30
-]
-]
-}
-},
-{
-"id": "rhr_60",
-"name": "Athlete's Heart",
-"tier": "silver",
-"text": "Resting heart rate 60 or lower. Your heart is coasting.",
-"hint": "Resting heart rate 60 or lower",
-"rule": {
-"k": "day",
-"w": [
-[
-"rhr",
-"<=",
-60
-],
-[
-"rhr",
-">",
-30
-]
-]
-}
-},
-{
-"id": "weighin_10",
-"name": "Scale Regular",
-"tier": "participation",
-"text": "Ten weigh-ins. The scale knows your footsteps.",
-"hint": "10 weigh-ins",
-"rule": {
-"k": "count",
-"n": 10,
-"w": [
-[
-"weight",
-">",
-0
-]
-]
-}
-},
-{
-"id": "weighin_30",
-"name": "Scale Whisperer",
-"tier": "bronze",
-"text": "Thirty weigh-ins.",
-"hint": "30 weigh-ins",
-"rule": {
-"k": "count",
-"n": 30,
-"w": [
-[
-"weight",
-">",
-0
-]
-]
-}
-},
-{
-"id": "weight_under_210",
-"name": "Two-Oh-Nine",
-"tier": "bronze",
-"text": "Weighed in under 210 lb.",
-"hint": "Weigh in under 210 lb",
-"rule": {
-"k": "day",
-"w": [
-[
-"weight",
-"<",
-210
-],
-[
-"weight",
-">",
-0
-]
-]
-}
-},
-{
-"id": "weight_under_205",
-"name": "Two-Oh-Four",
-"tier": "silver",
-"text": "Weighed in under 205 lb.",
-"hint": "Weigh in under 205 lb",
-"rule": {
-"k": "day",
-"w": [
-[
-"weight",
-"<",
-205
-],
-[
-"weight",
-">",
-0
-]
-]
-}
-},
-{
-"id": "weight_under_200",
-"name": "One-Derland",
-"tier": "gold",
-"text": "Under 200 lb. Welcome to Onederland. Population: you.",
-"hint": "Weigh in under 200 lb",
-"rule": {
-"k": "day",
-"w": [
-[
-"weight",
-"<",
-200
-],
-[
-"weight",
-">",
-0
-]
-]
-}
-},
-{
-"id": "weight_under_190",
-"name": "Onederland Resident",
-"tier": "gold",
-"text": "Under 190 lb.",
-"hint": "Weigh in under 190 lb",
-"rule": {
-"k": "day",
-"w": [
-[
-"weight",
-"<",
-190
-],
-[
-"weight",
-">",
-0
-]
-]
-}
-},
-{
-"id": "weight_under_180",
-"name": "Final Form?",
-"tier": "legendary",
-"text": "Under 180 lb. This isn't even your final form.",
-"hint": "Weigh in under 180 lb",
-"rule": {
-"k": "day",
-"w": [
-[
-"weight",
-"<",
-180
-],
-[
-"weight",
-">",
-0
-]
-]
-}
-},
-{
-"id": "level_mg",
-"name": "Master Grade",
-"tier": "participation",
-"text": "Reached MG. Inner frame fully assembled.",
-"hint": "Reach MG level",
-"rule": {
-"k": "state",
-"s": "level_idx",
-"op": ">=",
-"n": 3
-}
-},
-{
-"id": "level_pg",
-"name": "Perfect Grade",
-"tier": "bronze",
-"text": "Reached PG. Every gimmick, every LED. Show-off.",
-"hint": "Reach PG level",
-"rule": {
-"k": "state",
-"s": "level_idx",
-"op": ">=",
-"n": 4
-}
-},
-{
-"id": "xp_2000",
-"name": "XP Hoarder",
-"tier": "participation",
-"text": "2,000 XP. Numbers go up. Brain go happy.",
-"hint": "2,000 XP",
-"rule": {
-"k": "state",
-"s": "xp",
-"op": ">=",
-"n": 2000
-}
-},
-{
-"id": "xp_5000",
-"name": "XP Dragon",
-"tier": "bronze",
-"text": "5,000 XP. You sleep on a pile of it.",
-"hint": "5,000 XP",
-"rule": {
-"k": "state",
-"s": "xp",
-"op": ">=",
-"n": 5000
-}
-},
-{
-"id": "xp_10000",
-"name": "XP Leviathan",
-"tier": "silver",
-"text": "10,000 XP.",
-"hint": "10,000 XP",
-"rule": {
-"k": "state",
-"s": "xp",
-"op": ">=",
-"n": 10000
-}
-},
-{
-"id": "balance_50",
-"name": "Fifty Bucks Richer",
-"tier": "participation",
-"text": "Game balance hit $50. Don't spend it all on Gunpla. (Spend it on Gunpla.)",
-"hint": "Balance $50+",
-"rule": {
-"k": "state",
-"s": "balance",
-"op": ">=",
-"n": 50
-}
-},
-{
-"id": "balance_100",
-"name": "Benjamin",
-"tier": "bronze",
-"text": "Game balance hit $100.",
-"hint": "Balance $100+",
-"rule": {
-"k": "state",
-"s": "balance",
-"op": ">=",
-"n": 100
-}
-},
-{
-"id": "balance_200",
-"name": "Two Benjamins",
-"tier": "silver",
-"text": "Game balance hit $200.",
-"hint": "Balance $200+",
-"rule": {
-"k": "state",
-"s": "balance",
-"op": ">=",
-"n": 200
-}
-},
-{
-"id": "boss_1",
-"name": "Boss Slayer",
-"tier": "participation",
-"text": "First weekly boss beaten.",
-"hint": "Beat a weekly boss",
-"rule": {
-"k": "state",
-"s": "bosses_won",
-"op": ">=",
-"n": 1
-}
-},
-{
-"id": "boss_5",
-"name": "Boss Rush",
-"tier": "bronze",
-"text": "Five weekly bosses beaten.",
-"hint": "Beat 5 weekly bosses",
-"rule": {
-"k": "state",
-"s": "bosses_won",
-"op": ">=",
-"n": 5
-}
-},
-{
-"id": "boss_10",
-"name": "Raid Leader",
-"tier": "silver",
-"text": "Ten weekly bosses beaten.",
-"hint": "Beat 10 weekly bosses",
-"rule": {
-"k": "state",
-"s": "bosses_won",
-"op": ">=",
-"n": 10
-}
-},
-{
-"id": "quest_fail_1",
-"name": "Quest Abandoned",
-"tier": "participation",
-"text": "Failed a surprise quest. The System is disappointed but not surprised.",
-"hint": "",
-"hidden": true,
-"rule": {
-"k": "state",
-"s": "quests_failed",
-"op": ">=",
-"n": 1
-}
-},
-{
-"id": "quest_3",
-"name": "Errand Boy",
-"tier": "participation",
-"text": "Three surprise quests cleared.",
-"hint": "Clear 3 surprise quests",
-"rule": {
-"k": "state",
-"s": "quests_won",
-"op": ">=",
-"n": 3
-}
-},
-{
-"id": "quest_25",
-"name": "Questaholic",
-"tier": "legendary",
-"text": "Twenty-five surprise quests cleared. The System has started to like you.",
-"hint": "Clear 25 surprise quests",
-"rule": {
-"k": "state",
-"s": "quests_won",
-"op": ">=",
-"n": 25
-}
-},
-{
-"id": "ach_10",
-"name": "Achievement Hunter",
-"tier": "participation",
-"text": "Ten achievements. This one is about having achievements. Very meta.",
-"hint": "Unlock 10 achievements",
-"rule": {
-"k": "state",
-"s": "ach_count",
-"op": ">=",
-"n": 10
-}
-},
-{
-"id": "ach_25",
-"name": "Trophy Case",
-"tier": "participation",
-"text": "Twenty-five achievements.",
-"hint": "Unlock 25 achievements",
-"rule": {
-"k": "state",
-"s": "ach_count",
-"op": ">=",
-"n": 25
-}
-},
-{
-"id": "ach_50",
-"name": "Completionist (Aspiring)",
-"tier": "bronze",
-"text": "Fifty achievements.",
-"hint": "Unlock 50 achievements",
-"rule": {
-"k": "state",
-"s": "ach_count",
-"op": ">=",
-"n": 50
-}
-},
-{
-"id": "ach_100",
-"name": "Completionist (Concerning)",
-"tier": "silver",
-"text": "One hundred achievements. The System is starting to worry about you.",
-"hint": "Unlock 100 achievements",
-"rule": {
-"k": "state",
-"s": "ach_count",
-"op": ">=",
-"n": 100
-}
-},
-{
-"id": "gunpla_stage_1",
-"name": "Nipper Novice",
-"tier": "participation",
-"text": "First Gunpla stage logged. Sprue dust everywhere.",
-"hint": "Log a Gunpla stage",
-"rule": {
-"k": "state",
-"s": "builds",
-"op": ">=",
-"n": 1
-}
-},
-{
-"id": "gunpla_stage_10",
-"name": "Panel Liner",
-"tier": "bronze",
-"text": "Ten Gunpla stages logged.",
-"hint": "10 Gunpla stages",
-"rule": {
-"k": "state",
-"s": "builds",
-"op": ">=",
-"n": 10
-}
-},
-{
-"id": "gunpla_stage_25",
-"name": "Ace Pilot",
-"tier": "silver",
-"text": "Twenty-five Gunpla stages. Amuro would be proud.",
-"hint": "25 Gunpla stages",
-"rule": {
-"k": "state",
-"s": "builds",
-"op": ">=",
-"n": 25
-}
-},
-{
-"id": "video_1",
-"name": "Content Creator",
-"tier": "participation",
-"text": "First video logged. Smash that like button.",
-"hint": "Log a video",
-"rule": {
-"k": "state",
-"s": "videos",
-"op": ">=",
-"n": 1
-}
-},
-{
-"id": "video_10",
-"name": "Algorithm Bait",
-"tier": "bronze",
-"text": "Ten videos logged.",
-"hint": "10 videos",
-"rule": {
-"k": "state",
-"s": "videos",
-"op": ">=",
-"n": 10
-}
-},
-{
-"id": "video_25",
-"name": "Lore Keeper",
-"tier": "silver",
-"text": "Twenty-five videos. The Multiverse thanks you.",
-"hint": "25 videos",
-"rule": {
-"k": "state",
-"s": "videos",
-"op": ">=",
-"n": 25
-}
-},
-{
-"id": "trophy_10",
-"name": "Trophy Room",
-"tier": "participation",
-"text": "Ten PlayStation trophies earned during the game.",
-"hint": "10 PlayStation trophies",
-"rule": {
-"k": "state",
-"s": "trophies",
-"op": ">=",
-"n": 10
-}
-},
-{
-"id": "trophy_50",
-"name": "Platinum Mindset",
-"tier": "bronze",
-"text": "Fifty PlayStation trophies during the game.",
-"hint": "50 PlayStation trophies",
-"rule": {
-"k": "state",
-"s": "trophies",
-"op": ">=",
-"n": 50
-}
-},
-{
-"id": "salmon_survivor",
-"name": "Salmon Survivor",
-"tier": "participation",
-"text": "Ate salmon for Daisy. Love is a fish you don't like.",
-"hint": "Eat a salmon dinner (Claude awards it)",
-"manual": true
-},
-{
-"id": "sauce_on_side",
-"name": "Sauce Boss",
-"tier": "participation",
-"text": "Got the dressing on the side. Restraint, thy name is Tim.",
-"hint": "Order dressing or sauce on the side (Claude awards it)",
-"manual": true
-},
-{
-"id": "weighed_it",
-"name": "Scale Model",
-"tier": "participation",
-"text": "Weighed a portion instead of guessing. Accuracy +1.",
-"hint": "Weigh a portion before logging (Claude awards it)",
-"manual": true
-},
-{
-"id": "receipt_scan",
-"name": "Paper Trail",
-"tier": "participation",
-"text": "Fed a receipt to the pantry. The pantry hungers.",
-"hint": "Share a grocery receipt (Claude awards it)",
-"manual": true
-},
-{
-"id": "costco_run",
-"name": "Bulk Buyer",
-"tier": "participation",
-"text": "Costco run logged. You now own 48 of something.",
-"hint": "Do a Costco run (Claude awards it)",
-"manual": true
-},
-{
-"id": "meal_prep_sunday",
-"name": "Sunday Prepper",
-"tier": "bronze",
-"text": "Sunday prep done. Future Tim owes you lunch.",
-"hint": "Do Sunday meal prep (Claude awards it)",
-"manual": true
-},
-{
-"id": "leftover_legend",
-"name": "Leftover Legend",
-"tier": "participation",
-"text": "Ate leftovers instead of ordering out. Your wallet sighs in relief.",
-"hint": "Eat leftovers instead of takeout (Claude awards it)",
-"manual": true
-},
-{
-"id": "new_recipe",
-"name": "Recipe Roulette",
-"tier": "participation",
-"text": "Cooked a recipe Daisy sent you. The algorithm wins again.",
-"hint": "Cook a recipe Daisy sent (Claude awards it)",
-"manual": true
-},
-{
-"id": "fast_food_wise",
-"name": "Drive-Thru Diplomat",
-"tier": "participation",
-"text": "Ordered smart at a fast food place. The fries were not invited.",
-"hint": "Pick the lean option at a fast food place (Claude awards it)",
-"manual": true
-},
-{
-"id": "sugar_free_swap",
-"name": "Sugar-Free Sorcerer",
-"tier": "participation",
-"text": "Swapped a sugary drink for sugar-free. Your pancreas high-fived you.",
-"hint": "Pick a sugar-free drink over the regular one (Claude awards it)",
-"manual": true
-},
-{
-"id": "label_detective",
-"name": "Label Detective",
-"tier": "participation",
-"text": "Caught a nutrition label that didn't add up. Big Bagel trembles.",
-"hint": "Check if a label's math adds up (Claude awards it)",
-"manual": true
-},
-{
-"id": "half_portion",
-"name": "Split Decision",
-"tier": "participation",
-"text": "Split a meal or drink with Daisy. Sharing is caring and also fewer calories.",
-"hint": "Split food or a drink with Daisy (Claude awards it)",
-"manual": true
-},
-{
-"id": "veggie_side",
-"name": "Green Machine",
-"tier": "participation",
-"text": "Picked the veggie side. The broccoli feels seen.",
-"hint": "Choose veggies instead of fries (Claude awards it)",
-"manual": true
-},
-{
-"id": "cat_interference",
-"name": "Feline Interference",
-"tier": "participation",
-"text": "A cat ruined a workout or a meal. They do it on purpose.",
-"hint": "",
-"hidden": true,
-"manual": true
-},
-{
-"id": "midnight_snack",
-"name": "Midnight Raider",
-"tier": "participation",
-"text": "Logged a snack after 11 PM. The fridge light saw everything.",
-"hint": "",
-"hidden": true,
-"manual": true
-},
-{
-"id": "forgot_to_log",
-"name": "Amnesia",
-"tier": "participation",
-"text": "Forgot to log a meal until much later. We reconstructed it from vibes.",
-"hint": "",
-"hidden": true,
-"manual": true
-},
-{
-"id": "double_stats",
-"name": "Clone Wars",
-"tier": "participation",
-"text": "Two STATS entries on the same day. The System got confused. It's fine. It's fine.",
-"hint": "",
-"hidden": true,
-"manual": true
-},
-{
-"id": "photo_dinner",
-"name": "Food Photographer",
-"tier": "participation",
-"text": "Sent a photo of dinner for logging. Michelin-star plating.",
-"hint": "Send a meal photo (Claude awards it)",
-"manual": true
-},
-{
-"id": "pantry_hero",
-"name": "Use It or Lose It",
-"tier": "participation",
-"text": "Used up produce before it went bad. The squash didn't die in vain.",
-"hint": "Cook with produce before it spoils (Claude awards it)",
-"manual": true
-},
-{
-"id": "daisy_lunch",
-"name": "Lunch Lady",
-"tier": "participation",
-"text": "Packed Daisy's lunches for the week.",
-"hint": "Prep Daisy's work lunches (Claude awards it)",
-"manual": true
-},
-{
-"id": "seed_cycle",
-"name": "Seed Keeper",
-"tier": "participation",
-"text": "Daisy's seeds made it into the week's plan.",
-"hint": "Work Daisy's seed cycling into the plan (Claude awards it)",
-"manual": true
-},
-{
-"id": "restaurant_research",
-"name": "Menu Scout",
-"tier": "participation",
-"text": "Looked up a menu before going out. Strategy over impulse.",
-"hint": "Check a menu before eating out (Claude awards it)",
-"manual": true
-},
-{
-"id": "sore_but_walked",
-"name": "Stiff Upper Leg",
-"tier": "participation",
-"text": "Sore, but still got 10k steps.",
-"hint": "Hit 10k steps while sore (Claude awards it)",
-"manual": true
-},
-{
-"id": "eagles_win_hit",
-"name": "Bird Gang Diet",
-"tier": "participation",
-"text": "Hit your food goals on an Eagles game day. Wings were resisted. Mostly.",
-"hint": "Hit calories and protein on an Eagles game day (Claude awards it)",
-"manual": true
-},
-{
-"id": "holiday_survivor",
-"name": "Holiday Survivor",
-"tier": "bronze",
-"text": "Logged a holiday feast honestly. The pie was weighed.",
-"hint": "Log a holiday meal (Claude awards it)",
-"manual": true
-},
-{
-"id": "tracker_tapper",
-"name": "Button Masher",
-"tier": "participation",
-"text": "Tapped every pill on the tracker in one day.",
-"hint": "Tap all 4 pills on the tracker (Claude awards it)",
-"manual": true
-},
-{
-"id": "board_bug",
-"name": "Bug Report",
-"tier": "participation",
-"text": "Found a bug on the board. The System thanks you for your service.",
-"hint": "Spot something wrong on the board (Claude awards it)",
-"manual": true
-},
-{
-"id": "ask_claude_store",
-"name": "Shopping Strategist",
-"tier": "participation",
-"text": "Asked what to get at a store or restaurant before ordering.",
-"hint": "Ask what to order before ordering (Claude awards it)",
-"manual": true
-}
-]
+  "version": 1,
+  "updated": "2026-12-07",
+  "tiers": {
+    "participation": {
+      "name": "Participation",
+      "usd": 0,
+      "xp": 0,
+      "drop": 0.05
+    },
+    "bronze": {
+      "name": "Bronze Box",
+      "usd": 0,
+      "xp": 25
+    },
+    "silver": {
+      "name": "Silver Box",
+      "usd": 1,
+      "xp": 25
+    },
+    "gold": {
+      "name": "Gold Box",
+      "usd": 3,
+      "xp": 50
+    },
+    "legendary": {
+      "name": "Legendary Box",
+      "usd": 5,
+      "xp": 100
+    }
+  },
+  "ach": [
+    {
+      "id": "clean_plate",
+      "name": "Clean Plate",
+      "tier": "bronze",
+      "text": "Every food goal in one day. The System checked twice. It's real.",
+      "hint": "Hit every food goal in one day",
+      "rule": {
+        "k": "code"
+      }
+    },
+    {
+      "id": "fiber_optic",
+      "name": "Fiber Optic",
+      "tier": "bronze",
+      "text": "Three days of 30 g+ fiber. Your gut sent a thank-you card.",
+      "hint": "30 g+ fiber 3 days running",
+      "rule": {
+        "k": "code"
+      }
+    },
+    {
+      "id": "hydro_homie",
+      "name": "Hydro Homie",
+      "tier": "bronze",
+      "text": "No caffeine after 2 PM for three days. Your pillow noticed.",
+      "hint": "No caffeine after 2 PM for 3 days (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "field_trip",
+      "name": "Field Trip",
+      "tier": "bronze",
+      "text": "Ate out and still hit protein. The menu never stood a chance.",
+      "hint": "Log a restaurant meal and still hit protein (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "first_blood",
+      "name": "First Blood",
+      "tier": "bronze",
+      "text": "First surprise quest cleared. The System is watching you now.",
+      "hint": "Clear your first surprise quest",
+      "rule": {
+        "k": "code"
+      }
+    },
+    {
+      "id": "walk_it_off",
+      "name": "Walk It Off",
+      "tier": "silver",
+      "text": "Lifted on legs that were filing a formal complaint.",
+      "hint": "Lift within 2 days of sore legs (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "thaw_master",
+      "name": "Thaw Master",
+      "tier": "silver",
+      "text": "Meat in the fridge on time, three prep days in a row. Frost fears you.",
+      "hint": "Move meat to the fridge on time 3 prep days in a row (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "party_up",
+      "name": "Party Up",
+      "tier": "silver",
+      "text": "Five workouts with Daisy. Co-op mode unlocked.",
+      "hint": "5 workouts with Daisy (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "hat_trick",
+      "name": "Hat Trick",
+      "tier": "silver",
+      "text": "Three lifts in one week. The bench remembers your name.",
+      "hint": "3 lifts in one Mon-Sun week",
+      "rule": {
+        "k": "code"
+      }
+    },
+    {
+      "id": "new_phone",
+      "name": "New Phone Who Dis",
+      "tier": "silver",
+      "text": "Tried a food you'd never had. Your taste buds leveled up.",
+      "hint": "Try a food you've never had (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "fifty_one",
+      "name": "Fifty-One Club",
+      "tier": "gold",
+      "text": "Fat under 51 g seven days running. The Grease Golem filed for unemployment.",
+      "hint": "Fat under 51 g 7 days running",
+      "rule": {
+        "k": "code"
+      }
+    },
+    {
+      "id": "iron_habit",
+      "name": "Iron Habit",
+      "tier": "gold",
+      "text": "Three lifts a week, four weeks straight. That's not a phase, that's a build.",
+      "hint": "3 lifts a week for 4 weeks in a row",
+      "rule": {
+        "k": "code"
+      }
+    },
+    {
+      "id": "quest_hoarder",
+      "name": "Quest Hoarder",
+      "tier": "gold",
+      "text": "Ten surprise quests cleared. The System is running out of ideas.",
+      "hint": "Clear 10 surprise quests",
+      "rule": {
+        "k": "code"
+      }
+    },
+    {
+      "id": "perfect_week",
+      "name": "Perfect Week",
+      "tier": "gold",
+      "text": "Every food goal, seven days running. Frame this one.",
+      "hint": "Every food goal 7 days running",
+      "rule": {
+        "k": "code"
+      }
+    },
+    {
+      "id": "system_fears",
+      "name": "The System Fears You",
+      "tier": "legendary",
+      "text": "Every surprise quest in a month cleared. The System is updating its threat model.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "code"
+      }
+    },
+    {
+      "id": "comeback_kid",
+      "name": "Comeback Kid",
+      "tier": "legendary",
+      "text": "A perfect food day right after a 400+ over day. Redemption arc complete.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "code"
+      }
+    },
+    {
+      "id": "burger_diplomacy",
+      "name": "Burger Diplomacy",
+      "tier": "bronze",
+      "text": "Went over on fat for date night and owned it. Diplomacy has a price.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "frozen_assets",
+      "name": "Frozen Assets",
+      "tier": "bronze",
+      "text": "The planned dinner was still frozen. Bold strategy.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "protein_180",
+      "name": "Protein Shake Shake",
+      "tier": "participation",
+      "text": "180 g of protein in one day. Your kidneys would like a word.",
+      "hint": "180 g+ protein in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "protein",
+            ">=",
+            180
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_200",
+      "name": "Two Hundred Club",
+      "tier": "bronze",
+      "text": "200 g of protein. You are 40% chicken now.",
+      "hint": "200 g+ protein in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "protein",
+            ">=",
+            200
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_streak_3",
+      "name": "Gains Goblin",
+      "tier": "participation",
+      "text": "Protein goal three days running. The goblin approves.",
+      "hint": "Protein 140 g+ 3 days running",
+      "rule": {
+        "k": "streak",
+        "n": 3,
+        "w": [
+          [
+            "protein",
+            ">=",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_streak_7",
+      "name": "Gains Goblin King",
+      "tier": "bronze",
+      "text": "Protein goal seven days running. Crown is in the mail.",
+      "hint": "Protein 140 g+ 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "protein",
+            ">=",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_streak_14",
+      "name": "Protein Pilgrim",
+      "tier": "silver",
+      "text": "Two weeks of 140 g+ protein. That's a lifestyle, not a stunt.",
+      "hint": "Protein 140 g+ 14 days running",
+      "rule": {
+        "k": "streak",
+        "n": 14,
+        "w": [
+          [
+            "protein",
+            ">=",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_30_days",
+      "name": "The Whey Forward",
+      "tier": "silver",
+      "text": "Thirty days of 140 g+ protein. Total. You've eaten a cow, roughly.",
+      "hint": "Protein 140 g+ on 30 days",
+      "rule": {
+        "k": "count",
+        "n": 30,
+        "w": [
+          [
+            "protein",
+            ">=",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fiber_40",
+      "name": "Fiber Hydra Slayer",
+      "tier": "participation",
+      "text": "40 g of fiber in a day. The Hydra grew a new head out of fear.",
+      "hint": "40 g+ fiber in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "fiber",
+            ">=",
+            40
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fiber_50",
+      "name": "Roughage Royalty",
+      "tier": "bronze",
+      "text": "50 g of fiber in one day. Brave. Possibly foolish.",
+      "hint": "50 g+ fiber in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "fiber",
+            ">=",
+            50
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fiber_streak_7",
+      "name": "Regular Guy",
+      "tier": "silver",
+      "text": "30 g+ fiber seven days running. You are, as they say, regular.",
+      "hint": "30 g+ fiber 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "fiber",
+            ">=",
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fiber_fail",
+      "name": "Beige Diet",
+      "tier": "participation",
+      "text": "Under 10 g of fiber in a logged day. Everything you ate was beige.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "fiber",
+            "<",
+            10
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_exact",
+      "name": "Bullseye",
+      "tier": "bronze",
+      "text": "Within 10 calories of budget. Surgical.",
+      "hint": "Finish within 10 calories of budget",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "over",
+            ">=",
+            -10
+          ],
+          [
+            "over",
+            "<=",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_close_25",
+      "name": "Close Enough",
+      "tier": "participation",
+      "text": "Within 25 calories of budget. The System is impressed and a little suspicious.",
+      "hint": "Finish within 25 calories of budget",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "over",
+            ">=",
+            -25
+          ],
+          [
+            "over",
+            "<=",
+            25
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_under_300",
+      "name": "Hungry Hungry Tim",
+      "tier": "participation",
+      "text": "300+ under budget. Eat something. The System worries.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "over",
+            "<=",
+            -300
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_over_500",
+      "name": "Feast Mode",
+      "tier": "participation",
+      "text": "500+ over budget. A feast was had. No regrets were logged.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "over",
+            ">=",
+            500
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_over_1000",
+      "name": "Thanksgiving Energy",
+      "tier": "participation",
+      "text": "1,000+ over budget. Was it a holiday? It should have been.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "over",
+            ">=",
+            1000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_streak_3",
+      "name": "Budget Hawk",
+      "tier": "participation",
+      "text": "At or under budget three days running.",
+      "hint": "Calories at or under budget 3 days running",
+      "rule": {
+        "k": "streak",
+        "n": 3,
+        "w": [
+          [
+            "over",
+            "<=",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_streak_7",
+      "name": "Budget Hawk, Apex",
+      "tier": "bronze",
+      "text": "At or under budget seven days running. Accountants weep.",
+      "hint": "Calories at or under budget 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "over",
+            "<=",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_streak_14",
+      "name": "Fiscal Responsibility",
+      "tier": "silver",
+      "text": "Two weeks at or under budget. The Fed called. They want tips.",
+      "hint": "Calories at or under budget 14 days running",
+      "rule": {
+        "k": "streak",
+        "n": 14,
+        "w": [
+          [
+            "over",
+            "<=",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fat_under_30",
+      "name": "Lean Machine",
+      "tier": "participation",
+      "text": "Under 30 g of fat in a day. Did you eat air?",
+      "hint": "Under 30 g fat in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "fat",
+            "<",
+            30
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fat_over_100",
+      "name": "Grease Golem's Favorite",
+      "tier": "participation",
+      "text": "100+ g of fat. The Grease Golem sends its regards.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "fat",
+            ">=",
+            100
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fat_streak_3",
+      "name": "Fat Chance",
+      "tier": "participation",
+      "text": "Fat under 51 g three days running. Turns out there was a chance.",
+      "hint": "Fat under 51 g 3 days running",
+      "rule": {
+        "k": "streak",
+        "n": 3,
+        "w": [
+          [
+            "fat",
+            "<",
+            51
+          ]
+        ]
+      }
+    },
+    {
+      "id": "satfat_streak_3",
+      "name": "Saturated Solution",
+      "tier": "participation",
+      "text": "Sat fat under 15 g three days running.",
+      "hint": "Sat fat under 15 g 3 days running",
+      "rule": {
+        "k": "streak",
+        "n": 3,
+        "w": [
+          [
+            "sat_fat",
+            "<",
+            15
+          ]
+        ]
+      }
+    },
+    {
+      "id": "satfat_under_8",
+      "name": "Heart Throb",
+      "tier": "bronze",
+      "text": "Under 8 g of sat fat in a day. Your arteries wrote a song.",
+      "hint": "Under 8 g sat fat in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "sat_fat",
+            "<",
+            8
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "satfat_over_40",
+      "name": "Butter Believer",
+      "tier": "participation",
+      "text": "40+ g of sat fat. Paula Deen nodded somewhere.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "sat_fat",
+            ">=",
+            40
+          ]
+        ]
+      }
+    },
+    {
+      "id": "carb_under_100",
+      "name": "Carb Dodger",
+      "tier": "participation",
+      "text": "Under 100 g of carbs. Bread files a missing persons report.",
+      "hint": "Under 100 g carbs in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "carbs",
+            "<",
+            100
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "carb_over_300",
+      "name": "Carb Loader",
+      "tier": "participation",
+      "text": "300+ g of carbs. Marathon tomorrow? No? Okay.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "carbs",
+            ">=",
+            300
+          ]
+        ]
+      }
+    },
+    {
+      "id": "carbs_streak_7",
+      "name": "Carb Control",
+      "tier": "bronze",
+      "text": "Carbs under 180 g seven days running.",
+      "hint": "Carbs under 180 g 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "carbs",
+            "<",
+            180
+          ]
+        ]
+      }
+    },
+    {
+      "id": "goals_5_of_6",
+      "name": "So Close",
+      "tier": "participation",
+      "text": "Five of six food goals. One got away. It always does.",
+      "hint": "Hit 5 of the 6 food goals in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "food_hits",
+            "==",
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "goals_zero",
+      "name": "Rest Day (Nutrition)",
+      "tier": "participation",
+      "text": "Logged a day and hit zero food goals. Honesty is its own reward. It's the only reward.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "food_hits",
+            "==",
+            0
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "clean_plate_3",
+      "name": "Clean Plate Club",
+      "tier": "bronze",
+      "text": "Every food goal on three different days.",
+      "hint": "Hit every food goal on 3 days",
+      "rule": {
+        "k": "count",
+        "n": 3,
+        "w": [
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "clean_plate_10",
+      "name": "Clean Plate Society",
+      "tier": "silver",
+      "text": "Every food goal on ten days. The plates are spotless.",
+      "hint": "Hit every food goal on 10 days",
+      "rule": {
+        "k": "count",
+        "n": 10,
+        "w": [
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "clean_plate_streak_3",
+      "name": "Hat Trick (Food Edition)",
+      "tier": "silver",
+      "text": "Every food goal three days running.",
+      "hint": "Hit every food goal 3 days running",
+      "rule": {
+        "k": "streak",
+        "n": 3,
+        "w": [
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "log_14",
+      "name": "Dear Diary",
+      "tier": "participation",
+      "text": "Fourteen days logged. The food log knows you better than your mother.",
+      "hint": "Log food 14 days",
+      "rule": {
+        "k": "count",
+        "n": 14,
+        "w": [
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "log_30",
+      "name": "Food Historian",
+      "tier": "bronze",
+      "text": "Thirty days logged.",
+      "hint": "Log food 30 days",
+      "rule": {
+        "k": "count",
+        "n": 30,
+        "w": [
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "log_60",
+      "name": "Food Archivist",
+      "tier": "silver",
+      "text": "Sixty days logged. Future archaeologists will study you.",
+      "hint": "Log food 60 days",
+      "rule": {
+        "k": "count",
+        "n": 60,
+        "w": [
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "log_100",
+      "name": "Centurion of Snacks",
+      "tier": "gold",
+      "text": "One hundred days logged. Every crumb accounted for.",
+      "hint": "Log food 100 days",
+      "rule": {
+        "k": "count",
+        "n": 100,
+        "w": [
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "log_365",
+      "name": "Year of the Spreadsheet",
+      "tier": "legendary",
+      "text": "365 days logged. You are the dataset.",
+      "hint": "Log food 365 days",
+      "rule": {
+        "k": "count",
+        "n": 365,
+        "w": [
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weekend_hit",
+      "name": "Weekend Warrior (Kitchen)",
+      "tier": "participation",
+      "text": "Hit calories and protein on a Saturday. Weekends are a myth.",
+      "hint": "Hit calories and protein on a Saturday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            5
+          ],
+          [
+            "over",
+            "<=",
+            0
+          ],
+          [
+            "protein",
+            ">=",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sunday_hit",
+      "name": "Sunday Service",
+      "tier": "participation",
+      "text": "Hit calories and protein on a Sunday.",
+      "hint": "Hit calories and protein on a Sunday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            6
+          ],
+          [
+            "over",
+            "<=",
+            0
+          ],
+          [
+            "protein",
+            ">=",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "monday_fail",
+      "name": "Case of the Mondays",
+      "tier": "participation",
+      "text": "Went over budget on a Monday. It happens to everyone. It happened to you.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            0
+          ],
+          [
+            "over",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pills_4",
+      "name": "Pill Popper",
+      "tier": "participation",
+      "text": "All four pills in a day. Pharmacist-approved behavior.",
+      "hint": "Take all 4 pills in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "pills",
+            ">=",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pills_streak_7",
+      "name": "Apothecary",
+      "tier": "bronze",
+      "text": "All four pills seven days running.",
+      "hint": "All 4 pills 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "pills",
+            ">=",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pills_zero",
+      "name": "Forgetful Wizard",
+      "tier": "participation",
+      "text": "Zero pills logged in a day. The bottles are right there.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "pills",
+            "==",
+            0
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_5k_fail",
+      "name": "Couch Cartographer",
+      "tier": "participation",
+      "text": "Under 3,000 steps. You mapped every cushion.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "steps",
+            "<",
+            3000
+          ],
+          [
+            "steps",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_12500",
+      "name": "Bonus Round",
+      "tier": "participation",
+      "text": "12,500 steps. The extra 2,500 were for fun.",
+      "hint": "12,500+ steps in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "steps",
+            ">=",
+            12500
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_15k",
+      "name": "Fifteen K Club",
+      "tier": "bronze",
+      "text": "15,000 steps. Your shoes are tired.",
+      "hint": "15,000+ steps in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "steps",
+            ">=",
+            15000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_20k",
+      "name": "Hobbit Mode",
+      "tier": "silver",
+      "text": "20,000 steps. Mordor is closer than you think.",
+      "hint": "20,000+ steps in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "steps",
+            ">=",
+            20000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_25k",
+      "name": "Wandering Monster",
+      "tier": "gold",
+      "text": "25,000 steps in a day. Were you lost?",
+      "hint": "25,000+ steps in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "steps",
+            ">=",
+            25000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_streak_3",
+      "name": "Leg Day Every Day",
+      "tier": "participation",
+      "text": "10k steps three days running.",
+      "hint": "10k steps 3 days running",
+      "rule": {
+        "k": "streak",
+        "n": 3,
+        "w": [
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_streak_7",
+      "name": "Seven League Boots",
+      "tier": "bronze",
+      "text": "10k steps seven days running.",
+      "hint": "10k steps 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_streak_14",
+      "name": "Perpetual Motion",
+      "tier": "silver",
+      "text": "10k steps fourteen days running.",
+      "hint": "10k steps 14 days running",
+      "rule": {
+        "k": "streak",
+        "n": 14,
+        "w": [
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_streak_30",
+      "name": "The Walking Dad",
+      "tier": "gold",
+      "text": "10k steps thirty days running. You are unstoppable and slightly sweaty.",
+      "hint": "10k steps 30 days running",
+      "rule": {
+        "k": "streak",
+        "n": 30,
+        "w": [
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_total_100k",
+      "name": "Hundred K Stroll",
+      "tier": "participation",
+      "text": "100,000 steps counted since the game began.",
+      "hint": "100,000 total steps",
+      "rule": {
+        "k": "total",
+        "f": "steps",
+        "n": 100000
+      }
+    },
+    {
+      "id": "steps_total_500k",
+      "name": "Half a Million Footsteps",
+      "tier": "bronze",
+      "text": "500,000 steps. That's about 250 miles. Philly to DC and back-ish.",
+      "hint": "500,000 total steps",
+      "rule": {
+        "k": "total",
+        "f": "steps",
+        "n": 500000
+      }
+    },
+    {
+      "id": "steps_total_1m",
+      "name": "Millionaire (Steps)",
+      "tier": "silver",
+      "text": "One million steps. The only million that doesn't get taxed.",
+      "hint": "1,000,000 total steps",
+      "rule": {
+        "k": "total",
+        "f": "steps",
+        "n": 1000000
+      }
+    },
+    {
+      "id": "steps_total_2m",
+      "name": "Fellowship of the Feet",
+      "tier": "gold",
+      "text": "Two million steps. Frodo would have taken the eagles.",
+      "hint": "2,000,000 total steps",
+      "rule": {
+        "k": "total",
+        "f": "steps",
+        "n": 2000000
+      }
+    },
+    {
+      "id": "steps_9999",
+      "name": "Almost",
+      "tier": "participation",
+      "text": "Between 9,900 and 9,999 steps. You were RIGHT THERE.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "steps",
+            ">=",
+            9900
+          ],
+          [
+            "steps",
+            "<",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_10000_exact",
+      "name": "Exactly Ten Thousand",
+      "tier": "bronze",
+      "text": "Exactly 10,000 steps. The System suspects witchcraft.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "steps",
+            "==",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "active_60",
+      "name": "Get Moving",
+      "tier": "participation",
+      "text": "60 active minutes in a day.",
+      "hint": "60+ active minutes in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "active_min",
+            ">=",
+            60
+          ]
+        ]
+      }
+    },
+    {
+      "id": "active_120",
+      "name": "Hyperactive",
+      "tier": "bronze",
+      "text": "120 active minutes in a day.",
+      "hint": "120+ active minutes in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "active_min",
+            ">=",
+            120
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pedal_1",
+      "name": "Under-Desk Cyclist",
+      "tier": "participation",
+      "text": "First pedal session. The pedals squeaked in celebration.",
+      "hint": "Log a pedal session",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "pedal",
+            ">=",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pedal_10",
+      "name": "Tour de Desk",
+      "tier": "bronze",
+      "text": "Ten pedal sessions. Yellow jersey, in spirit.",
+      "hint": "10 pedal sessions",
+      "rule": {
+        "k": "count",
+        "n": 10,
+        "w": [
+          [
+            "pedal",
+            ">=",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_1",
+      "name": "Iron Initiate",
+      "tier": "participation",
+      "text": "First logged lift. The barbell has noticed you.",
+      "hint": "Log a lift",
+      "rule": {
+        "k": "count",
+        "n": 1,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_10",
+      "name": "Ten Reps of Destiny",
+      "tier": "bronze",
+      "text": "Ten lifts logged.",
+      "hint": "10 lifts",
+      "rule": {
+        "k": "count",
+        "n": 10,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_25",
+      "name": "Quarter Century of Iron",
+      "tier": "silver",
+      "text": "Twenty-five lifts logged.",
+      "hint": "25 lifts",
+      "rule": {
+        "k": "count",
+        "n": 25,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_50",
+      "name": "Gym Rat (Basement Variant)",
+      "tier": "gold",
+      "text": "Fifty lifts. The basement smells like victory and a little like the cat box.",
+      "hint": "50 lifts",
+      "rule": {
+        "k": "count",
+        "n": 50,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_100",
+      "name": "Centurion of the Basement",
+      "tier": "legendary",
+      "text": "One hundred lifts. Statues will be built. Small ones. In the basement.",
+      "hint": "100 lifts",
+      "rule": {
+        "k": "count",
+        "n": 100,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_weekend",
+      "name": "No Days Off (Mostly)",
+      "tier": "participation",
+      "text": "Lifted on a weekend.",
+      "hint": "Lift on a Saturday or Sunday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ],
+          [
+            "dow",
+            ">=",
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_and_steps",
+      "name": "Double Dip",
+      "tier": "participation",
+      "text": "Lift and 10k steps on the same day.",
+      "hint": "Lift and 10k steps on one day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ],
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_and_protein",
+      "name": "Feed the Machine",
+      "tier": "participation",
+      "text": "Lifted and hit protein the same day. Textbook.",
+      "hint": "Lift and hit 140 g protein on one day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ],
+          [
+            "protein",
+            ">=",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_perfect",
+      "name": "Main Character Day",
+      "tier": "silver",
+      "text": "Lifted, hit every food goal and 10k steps. Cue the montage.",
+      "hint": "Lift + every food goal + 10k steps on one day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ],
+          [
+            "food_hits",
+            "==",
+            6
+          ],
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_8",
+      "name": "Eight Hours, Allegedly",
+      "tier": "participation",
+      "text": "Eight hours asleep. Fitbit swears it's true.",
+      "hint": "8+ hours asleep",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "sleep",
+            ">=",
+            480
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_9",
+      "name": "Hibernation Protocol",
+      "tier": "bronze",
+      "text": "Nine hours asleep. Bears asked for tips.",
+      "hint": "9+ hours asleep",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "sleep",
+            ">=",
+            540
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_5",
+      "name": "Zombie Mode",
+      "tier": "participation",
+      "text": "Under five hours asleep. Braaains. Coffeeee.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "sleep",
+            "<",
+            300
+          ],
+          [
+            "sleep",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_streak_3",
+      "name": "Well Rested",
+      "tier": "participation",
+      "text": "Seven hours, three nights running.",
+      "hint": "7+ hours 3 nights running",
+      "rule": {
+        "k": "streak",
+        "n": 3,
+        "w": [
+          [
+            "sleep",
+            ">=",
+            420
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_streak_7",
+      "name": "Sleep Sage",
+      "tier": "silver",
+      "text": "Seven hours, seven nights running. Your pillow is your sensei.",
+      "hint": "7+ hours 7 nights running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "sleep",
+            ">=",
+            420
+          ]
+        ]
+      }
+    },
+    {
+      "id": "early_bird",
+      "name": "Early to Bed",
+      "tier": "participation",
+      "text": "Asleep before 10 PM. Grandpa energy, in the best way.",
+      "hint": "Fall asleep before 10 PM",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "asleep_h",
+            "<",
+            22
+          ],
+          [
+            "asleep_h",
+            ">",
+            15
+          ]
+        ]
+      }
+    },
+    {
+      "id": "night_owl",
+      "name": "Night Owl",
+      "tier": "participation",
+      "text": "Fell asleep after 1 AM. The owls welcome you.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "asleep_h",
+            ">=",
+            25
+          ]
+        ]
+      }
+    },
+    {
+      "id": "vampire",
+      "name": "Vampire Hours",
+      "tier": "participation",
+      "text": "Fell asleep after 2 AM. Sunlight now burns.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "asleep_h",
+            ">=",
+            26
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bed_streak_5",
+      "name": "Lights Out",
+      "tier": "bronze",
+      "text": "Asleep by 11:30 PM five nights running.",
+      "hint": "Asleep by 11:30 PM 5 nights running",
+      "rule": {
+        "k": "streak",
+        "n": 5,
+        "w": [
+          [
+            "asleep_h",
+            "<=",
+            23.5
+          ],
+          [
+            "asleep_h",
+            ">",
+            15
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hrv_70",
+      "name": "Zen Heart",
+      "tier": "participation",
+      "text": "HRV 70 or higher. Your nervous system is on vacation.",
+      "hint": "HRV 70+",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "hrv",
+            ">=",
+            70
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rhr_65",
+      "name": "Resting Easy",
+      "tier": "bronze",
+      "text": "Resting heart rate 65 or lower.",
+      "hint": "Resting heart rate 65 or lower",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "rhr",
+            "<=",
+            65
+          ],
+          [
+            "rhr",
+            ">",
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rhr_60",
+      "name": "Athlete's Heart",
+      "tier": "silver",
+      "text": "Resting heart rate 60 or lower. Your heart is coasting.",
+      "hint": "Resting heart rate 60 or lower",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "rhr",
+            "<=",
+            60
+          ],
+          [
+            "rhr",
+            ">",
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weighin_10",
+      "name": "Scale Regular",
+      "tier": "participation",
+      "text": "Ten weigh-ins. The scale knows your footsteps.",
+      "hint": "10 weigh-ins",
+      "rule": {
+        "k": "count",
+        "n": 10,
+        "w": [
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weighin_30",
+      "name": "Scale Whisperer",
+      "tier": "bronze",
+      "text": "Thirty weigh-ins.",
+      "hint": "30 weigh-ins",
+      "rule": {
+        "k": "count",
+        "n": 30,
+        "w": [
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weight_under_210",
+      "name": "Two-Oh-Nine",
+      "tier": "bronze",
+      "text": "Weighed in under 210 lb.",
+      "hint": "Weigh in under 210 lb",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "weight",
+            "<",
+            210
+          ],
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weight_under_205",
+      "name": "Two-Oh-Four",
+      "tier": "silver",
+      "text": "Weighed in under 205 lb.",
+      "hint": "Weigh in under 205 lb",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "weight",
+            "<",
+            205
+          ],
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weight_under_200",
+      "name": "One-Derland",
+      "tier": "gold",
+      "text": "Under 200 lb. Welcome to Onederland. Population: you.",
+      "hint": "Weigh in under 200 lb",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "weight",
+            "<",
+            200
+          ],
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weight_under_190",
+      "name": "Onederland Resident",
+      "tier": "gold",
+      "text": "Under 190 lb.",
+      "hint": "Weigh in under 190 lb",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "weight",
+            "<",
+            190
+          ],
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weight_under_180",
+      "name": "Final Form?",
+      "tier": "legendary",
+      "text": "Under 180 lb. This isn't even your final form.",
+      "hint": "Weigh in under 180 lb",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "weight",
+            "<",
+            180
+          ],
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "level_mg",
+      "name": "Master Grade",
+      "tier": "participation",
+      "text": "Reached MG. Inner frame fully assembled.",
+      "hint": "Reach MG level",
+      "rule": {
+        "k": "state",
+        "s": "level_idx",
+        "op": ">=",
+        "n": 3
+      }
+    },
+    {
+      "id": "level_pg",
+      "name": "Perfect Grade",
+      "tier": "bronze",
+      "text": "Reached PG. Every gimmick, every LED. Show-off.",
+      "hint": "Reach PG level",
+      "rule": {
+        "k": "state",
+        "s": "level_idx",
+        "op": ">=",
+        "n": 4
+      }
+    },
+    {
+      "id": "xp_2000",
+      "name": "XP Hoarder",
+      "tier": "participation",
+      "text": "2,000 XP. Numbers go up. Brain go happy.",
+      "hint": "2,000 XP",
+      "rule": {
+        "k": "state",
+        "s": "xp",
+        "op": ">=",
+        "n": 2000
+      }
+    },
+    {
+      "id": "xp_5000",
+      "name": "XP Dragon",
+      "tier": "bronze",
+      "text": "5,000 XP. You sleep on a pile of it.",
+      "hint": "5,000 XP",
+      "rule": {
+        "k": "state",
+        "s": "xp",
+        "op": ">=",
+        "n": 5000
+      }
+    },
+    {
+      "id": "xp_10000",
+      "name": "XP Leviathan",
+      "tier": "silver",
+      "text": "10,000 XP.",
+      "hint": "10,000 XP",
+      "rule": {
+        "k": "state",
+        "s": "xp",
+        "op": ">=",
+        "n": 10000
+      }
+    },
+    {
+      "id": "balance_50",
+      "name": "Fifty Bucks Richer",
+      "tier": "participation",
+      "text": "Game balance hit $50. Don't spend it all on Gunpla. (Spend it on Gunpla.)",
+      "hint": "Balance $50+",
+      "rule": {
+        "k": "state",
+        "s": "balance",
+        "op": ">=",
+        "n": 50
+      }
+    },
+    {
+      "id": "balance_100",
+      "name": "Benjamin",
+      "tier": "bronze",
+      "text": "Game balance hit $100.",
+      "hint": "Balance $100+",
+      "rule": {
+        "k": "state",
+        "s": "balance",
+        "op": ">=",
+        "n": 100
+      }
+    },
+    {
+      "id": "balance_200",
+      "name": "Two Benjamins",
+      "tier": "silver",
+      "text": "Game balance hit $200.",
+      "hint": "Balance $200+",
+      "rule": {
+        "k": "state",
+        "s": "balance",
+        "op": ">=",
+        "n": 200
+      }
+    },
+    {
+      "id": "boss_1",
+      "name": "Boss Slayer",
+      "tier": "participation",
+      "text": "First weekly boss beaten.",
+      "hint": "Beat a weekly boss",
+      "rule": {
+        "k": "state",
+        "s": "bosses_won",
+        "op": ">=",
+        "n": 1
+      }
+    },
+    {
+      "id": "boss_5",
+      "name": "Boss Rush",
+      "tier": "bronze",
+      "text": "Five weekly bosses beaten.",
+      "hint": "Beat 5 weekly bosses",
+      "rule": {
+        "k": "state",
+        "s": "bosses_won",
+        "op": ">=",
+        "n": 5
+      }
+    },
+    {
+      "id": "boss_10",
+      "name": "Raid Leader",
+      "tier": "silver",
+      "text": "Ten weekly bosses beaten.",
+      "hint": "Beat 10 weekly bosses",
+      "rule": {
+        "k": "state",
+        "s": "bosses_won",
+        "op": ">=",
+        "n": 10
+      }
+    },
+    {
+      "id": "quest_fail_1",
+      "name": "Quest Abandoned",
+      "tier": "participation",
+      "text": "Failed a surprise quest. The System is disappointed but not surprised.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "quests_failed",
+        "op": ">=",
+        "n": 1
+      }
+    },
+    {
+      "id": "quest_3",
+      "name": "Errand Boy",
+      "tier": "participation",
+      "text": "Three surprise quests cleared.",
+      "hint": "Clear 3 surprise quests",
+      "rule": {
+        "k": "state",
+        "s": "quests_won",
+        "op": ">=",
+        "n": 3
+      }
+    },
+    {
+      "id": "quest_25",
+      "name": "Questaholic",
+      "tier": "legendary",
+      "text": "Twenty-five surprise quests cleared. The System has started to like you.",
+      "hint": "Clear 25 surprise quests",
+      "rule": {
+        "k": "state",
+        "s": "quests_won",
+        "op": ">=",
+        "n": 25
+      }
+    },
+    {
+      "id": "ach_10",
+      "name": "Achievement Hunter",
+      "tier": "participation",
+      "text": "Ten achievements. This one is about having achievements. Very meta.",
+      "hint": "Unlock 10 achievements",
+      "rule": {
+        "k": "state",
+        "s": "ach_count",
+        "op": ">=",
+        "n": 10
+      }
+    },
+    {
+      "id": "ach_25",
+      "name": "Trophy Case",
+      "tier": "participation",
+      "text": "Twenty-five achievements.",
+      "hint": "Unlock 25 achievements",
+      "rule": {
+        "k": "state",
+        "s": "ach_count",
+        "op": ">=",
+        "n": 25
+      }
+    },
+    {
+      "id": "ach_50",
+      "name": "Completionist (Aspiring)",
+      "tier": "bronze",
+      "text": "Fifty achievements.",
+      "hint": "Unlock 50 achievements",
+      "rule": {
+        "k": "state",
+        "s": "ach_count",
+        "op": ">=",
+        "n": 50
+      }
+    },
+    {
+      "id": "ach_100",
+      "name": "Completionist (Concerning)",
+      "tier": "silver",
+      "text": "One hundred achievements. The System is starting to worry about you.",
+      "hint": "Unlock 100 achievements",
+      "rule": {
+        "k": "state",
+        "s": "ach_count",
+        "op": ">=",
+        "n": 100
+      }
+    },
+    {
+      "id": "gunpla_stage_1",
+      "name": "Nipper Novice",
+      "tier": "participation",
+      "text": "First Gunpla stage logged. Sprue dust everywhere.",
+      "hint": "Log a Gunpla stage",
+      "rule": {
+        "k": "state",
+        "s": "builds",
+        "op": ">=",
+        "n": 1
+      }
+    },
+    {
+      "id": "gunpla_stage_10",
+      "name": "Panel Liner",
+      "tier": "bronze",
+      "text": "Ten Gunpla stages logged.",
+      "hint": "10 Gunpla stages",
+      "rule": {
+        "k": "state",
+        "s": "builds",
+        "op": ">=",
+        "n": 10
+      }
+    },
+    {
+      "id": "gunpla_stage_25",
+      "name": "Ace Pilot",
+      "tier": "silver",
+      "text": "Twenty-five Gunpla stages. Amuro would be proud.",
+      "hint": "25 Gunpla stages",
+      "rule": {
+        "k": "state",
+        "s": "builds",
+        "op": ">=",
+        "n": 25
+      }
+    },
+    {
+      "id": "video_1",
+      "name": "Content Creator",
+      "tier": "participation",
+      "text": "First video logged. Smash that like button.",
+      "hint": "Log a video",
+      "rule": {
+        "k": "state",
+        "s": "videos",
+        "op": ">=",
+        "n": 1
+      }
+    },
+    {
+      "id": "video_10",
+      "name": "Algorithm Bait",
+      "tier": "bronze",
+      "text": "Ten videos logged.",
+      "hint": "10 videos",
+      "rule": {
+        "k": "state",
+        "s": "videos",
+        "op": ">=",
+        "n": 10
+      }
+    },
+    {
+      "id": "video_25",
+      "name": "Lore Keeper",
+      "tier": "silver",
+      "text": "Twenty-five videos. The Multiverse thanks you.",
+      "hint": "25 videos",
+      "rule": {
+        "k": "state",
+        "s": "videos",
+        "op": ">=",
+        "n": 25
+      }
+    },
+    {
+      "id": "trophy_10",
+      "name": "Trophy Room",
+      "tier": "participation",
+      "text": "Ten PlayStation trophies earned during the game.",
+      "hint": "10 PlayStation trophies",
+      "rule": {
+        "k": "state",
+        "s": "trophies",
+        "op": ">=",
+        "n": 10
+      }
+    },
+    {
+      "id": "trophy_50",
+      "name": "Platinum Mindset",
+      "tier": "bronze",
+      "text": "Fifty PlayStation trophies during the game.",
+      "hint": "50 PlayStation trophies",
+      "rule": {
+        "k": "state",
+        "s": "trophies",
+        "op": ">=",
+        "n": 50
+      }
+    },
+    {
+      "id": "salmon_survivor",
+      "name": "Salmon Survivor",
+      "tier": "participation",
+      "text": "Ate salmon for Daisy. Love is a fish you don't like.",
+      "hint": "Eat a salmon dinner (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "sauce_on_side",
+      "name": "Sauce Boss",
+      "tier": "participation",
+      "text": "Got the dressing on the side. Restraint, thy name is Tim.",
+      "hint": "Order dressing or sauce on the side (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "weighed_it",
+      "name": "Scale Model",
+      "tier": "participation",
+      "text": "Weighed a portion instead of guessing. Accuracy +1.",
+      "hint": "Weigh a portion before logging (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "receipt_scan",
+      "name": "Paper Trail",
+      "tier": "participation",
+      "text": "Fed a receipt to the pantry. The pantry hungers.",
+      "hint": "Share a grocery receipt (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "costco_run",
+      "name": "Bulk Buyer",
+      "tier": "participation",
+      "text": "Costco run logged. You now own 48 of something.",
+      "hint": "Do a Costco run (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "meal_prep_sunday",
+      "name": "Sunday Prepper",
+      "tier": "bronze",
+      "text": "Sunday prep done. Future Tim owes you lunch.",
+      "hint": "Do Sunday meal prep (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "leftover_legend",
+      "name": "Leftover Legend",
+      "tier": "participation",
+      "text": "Ate leftovers instead of ordering out. Your wallet sighs in relief.",
+      "hint": "Eat leftovers instead of takeout (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "new_recipe",
+      "name": "Recipe Roulette",
+      "tier": "participation",
+      "text": "Cooked a recipe Daisy sent you. The algorithm wins again.",
+      "hint": "Cook a recipe Daisy sent (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "fast_food_wise",
+      "name": "Drive-Thru Diplomat",
+      "tier": "participation",
+      "text": "Ordered smart at a fast food place. The fries were not invited.",
+      "hint": "Pick the lean option at a fast food place (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "sugar_free_swap",
+      "name": "Sugar-Free Sorcerer",
+      "tier": "participation",
+      "text": "Swapped a sugary drink for sugar-free. Your pancreas high-fived you.",
+      "hint": "Pick a sugar-free drink over the regular one (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "label_detective",
+      "name": "Label Detective",
+      "tier": "participation",
+      "text": "Caught a nutrition label that didn't add up. Big Bagel trembles.",
+      "hint": "Check if a label's math adds up (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "half_portion",
+      "name": "Split Decision",
+      "tier": "participation",
+      "text": "Split a meal or drink with Daisy. Sharing is caring and also fewer calories.",
+      "hint": "Split food or a drink with Daisy (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "veggie_side",
+      "name": "Green Machine",
+      "tier": "participation",
+      "text": "Picked the veggie side. The broccoli feels seen.",
+      "hint": "Choose veggies instead of fries (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "cat_interference",
+      "name": "Feline Interference",
+      "tier": "participation",
+      "text": "A cat ruined a workout or a meal. They do it on purpose.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "midnight_snack",
+      "name": "Midnight Raider",
+      "tier": "participation",
+      "text": "Logged a snack after 11 PM. The fridge light saw everything.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "forgot_to_log",
+      "name": "Amnesia",
+      "tier": "participation",
+      "text": "Forgot to log a meal until much later. We reconstructed it from vibes.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "double_stats",
+      "name": "Clone Wars",
+      "tier": "participation",
+      "text": "Two STATS entries on the same day. The System got confused. It's fine. It's fine.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "photo_dinner",
+      "name": "Food Photographer",
+      "tier": "participation",
+      "text": "Sent a photo of dinner for logging. Michelin-star plating.",
+      "hint": "Send a meal photo (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "pantry_hero",
+      "name": "Use It or Lose It",
+      "tier": "participation",
+      "text": "Used up produce before it went bad. The squash didn't die in vain.",
+      "hint": "Cook with produce before it spoils (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "daisy_lunch",
+      "name": "Lunch Lady",
+      "tier": "participation",
+      "text": "Packed Daisy's lunches for the week.",
+      "hint": "Prep Daisy's work lunches (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "seed_cycle",
+      "name": "Seed Keeper",
+      "tier": "participation",
+      "text": "Daisy's seeds made it into the week's plan.",
+      "hint": "Work Daisy's seed cycling into the plan (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "restaurant_research",
+      "name": "Menu Scout",
+      "tier": "participation",
+      "text": "Looked up a menu before going out. Strategy over impulse.",
+      "hint": "Check a menu before eating out (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "sore_but_walked",
+      "name": "Stiff Upper Leg",
+      "tier": "participation",
+      "text": "Sore, but still got 10k steps.",
+      "hint": "Hit 10k steps while sore (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "eagles_win_hit",
+      "name": "Bird Gang Diet",
+      "tier": "participation",
+      "text": "Hit your food goals on an Eagles game day. Wings were resisted. Mostly.",
+      "hint": "Hit calories and protein on an Eagles game day (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "holiday_survivor",
+      "name": "Holiday Survivor",
+      "tier": "bronze",
+      "text": "Logged a holiday feast honestly. The pie was weighed.",
+      "hint": "Log a holiday meal (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "tracker_tapper",
+      "name": "Button Masher",
+      "tier": "participation",
+      "text": "Tapped every pill on the tracker in one day.",
+      "hint": "Tap all 4 pills on the tracker (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "board_bug",
+      "name": "Bug Report",
+      "tier": "participation",
+      "text": "Found a bug on the board. The System thanks you for your service.",
+      "hint": "Spot something wrong on the board (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "ask_claude_store",
+      "name": "Shopping Strategist",
+      "tier": "participation",
+      "text": "Asked what to get at a store or restaurant before ordering.",
+      "hint": "Ask what to order before ordering (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "cal_streak_30",
+      "name": "Balanced Budget Amendment",
+      "tier": "gold",
+      "text": "Thirty days running at or under budget. Congress could never.",
+      "hint": "Calories at or under budget 30 days running",
+      "rule": {
+        "k": "streak",
+        "n": 30,
+        "w": [
+          [
+            "over",
+            "<=",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_count_50",
+      "name": "Fifty Days of Discipline",
+      "tier": "silver",
+      "text": "At or under budget on 50 days. Not in a row, but who's counting? (The System. The System is counting.)",
+      "hint": "Calories at or under budget on 50 days",
+      "rule": {
+        "k": "count",
+        "n": 50,
+        "w": [
+          [
+            "over",
+            "<=",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_count_100",
+      "name": "Hundred-Day Budget",
+      "tier": "gold",
+      "text": "At or under budget on 100 days.",
+      "hint": "Calories at or under budget on 100 days",
+      "rule": {
+        "k": "count",
+        "n": 100,
+        "w": [
+          [
+            "over",
+            "<=",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_banked",
+      "name": "Rainy Day Fund",
+      "tier": "participation",
+      "text": "Finished 100 to 200 under budget. Calories in the bank for later in the week.",
+      "hint": "Finish 100–200 calories under budget",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "over",
+            "<=",
+            -100
+          ],
+          [
+            "over",
+            ">=",
+            -200
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_banked_10",
+      "name": "Calorie Banker",
+      "tier": "bronze",
+      "text": "Banked 100 to 200 calories on ten days. Interest rates are excellent.",
+      "hint": "Finish 100–200 under budget on 10 days",
+      "rule": {
+        "k": "count",
+        "n": 10,
+        "w": [
+          [
+            "over",
+            "<=",
+            -100
+          ],
+          [
+            "over",
+            ">=",
+            -200
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_penny_over",
+      "name": "Penny Over",
+      "tier": "participation",
+      "text": "Over budget by fewer than 25 calories. One bite. It was one bite.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "over",
+            ">",
+            0
+          ],
+          [
+            "over",
+            "<",
+            25
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_zero",
+      "name": "Perfectly Balanced",
+      "tier": "bronze",
+      "text": "Exactly on budget. Not one calorie to spare.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "over",
+            "==",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_3000",
+      "name": "Three Thousand Club",
+      "tier": "participation",
+      "text": "3,000+ calories in a day. The Grease Golem threw you a party.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "cal",
+            ">=",
+            3000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_weekend_lock",
+      "name": "Weekend Lockdown",
+      "tier": "bronze",
+      "text": "At or under budget on Saturday AND Sunday. The weekend didn't win this time.",
+      "hint": "At or under budget on a Saturday and the Sunday after",
+      "rule": {
+        "k": "streak",
+        "n": 2,
+        "w": [
+          [
+            "dow",
+            ">=",
+            5
+          ],
+          [
+            "over",
+            "<=",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_workweek",
+      "name": "Nine to Five, Under Budget",
+      "tier": "participation",
+      "text": "At or under budget Monday through Friday.",
+      "hint": "At or under budget Mon–Fri of one week",
+      "rule": {
+        "k": "streak",
+        "n": 5,
+        "w": [
+          [
+            "dow",
+            "<=",
+            4
+          ],
+          [
+            "over",
+            "<=",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_friday",
+      "name": "Takeout Tamer",
+      "tier": "participation",
+      "text": "At or under budget on a Friday. Takeout night, defeated.",
+      "hint": "At or under budget on a Friday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            4
+          ],
+          [
+            "over",
+            "<=",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "perfect_mon",
+      "name": "Monday Slayer",
+      "tier": "participation",
+      "text": "Every food goal on a Monday. Mondays fear you now.",
+      "hint": "Hit every food goal on a Monday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            0
+          ],
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "perfect_tue",
+      "name": "Late-Night Tuesday",
+      "tier": "participation",
+      "text": "Every food goal on a Tuesday, even with dinner waiting on Daisy's late night.",
+      "hint": "Hit every food goal on a Tuesday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            1
+          ],
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "perfect_wed",
+      "name": "Hump Day Hero",
+      "tier": "participation",
+      "text": "Every food goal on a Wednesday. Over the hump, under the limits.",
+      "hint": "Hit every food goal on a Wednesday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            2
+          ],
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "perfect_thu",
+      "name": "Almost Friday",
+      "tier": "participation",
+      "text": "Every food goal on a Thursday.",
+      "hint": "Hit every food goal on a Thursday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            3
+          ],
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "perfect_fri",
+      "name": "Friday Night Lights",
+      "tier": "bronze",
+      "text": "Every food goal on a Friday. Takeout night and you still did it.",
+      "hint": "Hit every food goal on a Friday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            4
+          ],
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "perfect_sat",
+      "name": "Fun Day, Done Right",
+      "tier": "bronze",
+      "text": "Every food goal on a Saturday, out-to-eat day and all.",
+      "hint": "Hit every food goal on a Saturday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            5
+          ],
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "perfect_sun",
+      "name": "Day of Rest(raint)",
+      "tier": "bronze",
+      "text": "Every food goal on a Sunday. Meal prep AND a perfect day.",
+      "hint": "Hit every food goal on a Sunday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            6
+          ],
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_220",
+      "name": "Carnivore Mode",
+      "tier": "participation",
+      "text": "220 g of protein. Somewhere a chicken farmer bought a boat.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "protein",
+            ">=",
+            220
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_streak_30",
+      "name": "Protein Month",
+      "tier": "gold",
+      "text": "Thirty days running at 140 g+. That's 4,200 grams. Of protein. In a row.",
+      "hint": "Protein 140 g+ 30 days running",
+      "rule": {
+        "k": "streak",
+        "n": 30,
+        "w": [
+          [
+            "protein",
+            ">=",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_60_days",
+      "name": "Whey of Life",
+      "tier": "silver",
+      "text": "140 g+ protein on 60 days.",
+      "hint": "Protein 140 g+ on 60 days",
+      "rule": {
+        "k": "count",
+        "n": 60,
+        "w": [
+          [
+            "protein",
+            ">=",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_100_days",
+      "name": "Protein Centurion",
+      "tier": "gold",
+      "text": "140 g+ protein on 100 days.",
+      "hint": "Protein 140 g+ on 100 days",
+      "rule": {
+        "k": "count",
+        "n": 100,
+        "w": [
+          [
+            "protein",
+            ">=",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_bare",
+      "name": "Bare Minimum",
+      "tier": "participation",
+      "text": "Between 140 and 141 g of protein. Technically correct, the best kind of correct.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "protein",
+            ">=",
+            140
+          ],
+          [
+            "protein",
+            "<",
+            141
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_heartbreak",
+      "name": "Protein Heartbreak",
+      "tier": "participation",
+      "text": "135 to 139.9 g of protein. One string cheese away.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "protein",
+            ">=",
+            135
+          ],
+          [
+            "protein",
+            "<",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_famine",
+      "name": "Protein Famine",
+      "tier": "participation",
+      "text": "Under 80 g of protein on a logged day. The Gains Goblin is weeping.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "protein",
+            "<",
+            80
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lean_gains",
+      "name": "Lean Gains",
+      "tier": "bronze",
+      "text": "150 g+ protein on 1,700 calories or fewer. Efficient.",
+      "hint": "150 g+ protein on 1,700 calories or less",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "protein",
+            ">=",
+            150
+          ],
+          [
+            "cal",
+            "<=",
+            1700
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_total_5kg",
+      "name": "Five Kilos of Protein",
+      "tier": "participation",
+      "text": "5,000 g of protein eaten since the game began. That's an 11-lb bag of pure protein.",
+      "hint": "5,000 g total protein",
+      "rule": {
+        "k": "total",
+        "f": "protein",
+        "n": 5000
+      }
+    },
+    {
+      "id": "protein_total_10kg",
+      "name": "Ten Kilos of Protein",
+      "tier": "bronze",
+      "text": "10,000 g of protein since the game began.",
+      "hint": "10,000 g total protein",
+      "rule": {
+        "k": "total",
+        "f": "protein",
+        "n": 10000
+      }
+    },
+    {
+      "id": "protein_total_25kg",
+      "name": "Protein Mountain",
+      "tier": "silver",
+      "text": "25,000 g of protein. You've out-eaten a small cow.",
+      "hint": "25,000 g total protein",
+      "rule": {
+        "k": "total",
+        "f": "protein",
+        "n": 25000
+      }
+    },
+    {
+      "id": "fiber_near",
+      "name": "So Fiber Away",
+      "tier": "participation",
+      "text": "29 to 29.9 g of fiber. Half a Metamucil short.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "fiber",
+            ">=",
+            29
+          ],
+          [
+            "fiber",
+            "<",
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fiber_60",
+      "name": "Gut Check",
+      "tier": "participation",
+      "text": "60 g of fiber in a day. Please stay near a bathroom.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "fiber",
+            ">=",
+            60
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fiber_streak_14",
+      "name": "Clockwork",
+      "tier": "silver",
+      "text": "30 g+ fiber fourteen days running. You could set a watch by it.",
+      "hint": "30 g+ fiber 14 days running",
+      "rule": {
+        "k": "streak",
+        "n": 14,
+        "w": [
+          [
+            "fiber",
+            ">=",
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fiber_30_days",
+      "name": "Fiber Loyalty Card",
+      "tier": "bronze",
+      "text": "30 g+ fiber on 30 days. Tenth bowl of oatmeal is free.",
+      "hint": "30 g+ fiber on 30 days",
+      "rule": {
+        "k": "count",
+        "n": 30,
+        "w": [
+          [
+            "fiber",
+            ">=",
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fiber_total_1kg",
+      "name": "A Kilogram of Roughage",
+      "tier": "participation",
+      "text": "1,000 g of fiber since the game began. A whole kilo. Of fiber.",
+      "hint": "1,000 g total fiber",
+      "rule": {
+        "k": "total",
+        "f": "fiber",
+        "n": 1000
+      }
+    },
+    {
+      "id": "fiber_total_3kg",
+      "name": "Roughage Reservoir",
+      "tier": "bronze",
+      "text": "3,000 g of fiber since the game began.",
+      "hint": "3,000 g total fiber",
+      "rule": {
+        "k": "total",
+        "f": "fiber",
+        "n": 3000
+      }
+    },
+    {
+      "id": "fat_squeaker",
+      "name": "Squeaker",
+      "tier": "participation",
+      "text": "Fat between 50 and 51 g. Under the wire with grease on your shoes.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "fat",
+            ">=",
+            50
+          ],
+          [
+            "fat",
+            "<",
+            51
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fat_by_a_hair",
+      "name": "Grease by a Hair",
+      "tier": "participation",
+      "text": "Fat between 51 and 53 g. So close you can taste it. It tastes like butter.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "fat",
+            ">=",
+            51
+          ],
+          [
+            "fat",
+            "<",
+            53
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fat_streak_14",
+      "name": "Grease Golem Eviction",
+      "tier": "silver",
+      "text": "Fat under 51 g fourteen days running. The Golem packed its things.",
+      "hint": "Fat under 51 g 14 days running",
+      "rule": {
+        "k": "streak",
+        "n": 14,
+        "w": [
+          [
+            "fat",
+            "<",
+            51
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fat_30_days",
+      "name": "Lean Streak Collector",
+      "tier": "bronze",
+      "text": "Fat under 51 g on 30 days.",
+      "hint": "Fat under 51 g on 30 days",
+      "rule": {
+        "k": "count",
+        "n": 30,
+        "w": [
+          [
+            "fat",
+            "<",
+            51
+          ]
+        ]
+      }
+    },
+    {
+      "id": "satfat_streak_7",
+      "name": "Artery Allies",
+      "tier": "bronze",
+      "text": "Sat fat under 15 g seven days running.",
+      "hint": "Sat fat under 15 g 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "sat_fat",
+            "<",
+            15
+          ]
+        ]
+      }
+    },
+    {
+      "id": "satfat_streak_14",
+      "name": "Cholesterol Crusader",
+      "tier": "silver",
+      "text": "Sat fat under 15 g fourteen days running. Your next blood test is going to be smug.",
+      "hint": "Sat fat under 15 g 14 days running",
+      "rule": {
+        "k": "streak",
+        "n": 14,
+        "w": [
+          [
+            "sat_fat",
+            "<",
+            15
+          ]
+        ]
+      }
+    },
+    {
+      "id": "satfat_near",
+      "name": "Saturated, Barely",
+      "tier": "participation",
+      "text": "Sat fat between 14 and 15 g. Threaded the needle.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "sat_fat",
+            ">=",
+            14
+          ],
+          [
+            "sat_fat",
+            "<",
+            15
+          ]
+        ]
+      }
+    },
+    {
+      "id": "carbs_near",
+      "name": "Carb Cliffhanger",
+      "tier": "participation",
+      "text": "Carbs between 175 and 180 g. Dangled off the edge and climbed back up.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "carbs",
+            ">=",
+            175
+          ],
+          [
+            "carbs",
+            "<",
+            180
+          ]
+        ]
+      }
+    },
+    {
+      "id": "carbs_under_50",
+      "name": "Accidental Keto",
+      "tier": "participation",
+      "text": "Under 50 g of carbs on a logged day. Did you mean to do that?",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "carbs",
+            "<",
+            50
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "carbs_streak_14",
+      "name": "Bread Embargo",
+      "tier": "silver",
+      "text": "Carbs under 180 g fourteen days running.",
+      "hint": "Carbs under 180 g 14 days running",
+      "rule": {
+        "k": "streak",
+        "n": 14,
+        "w": [
+          [
+            "carbs",
+            "<",
+            180
+          ]
+        ]
+      }
+    },
+    {
+      "id": "carbs_30_days",
+      "name": "Carb Accountant",
+      "tier": "bronze",
+      "text": "Carbs under 180 g on 30 days.",
+      "hint": "Carbs under 180 g on 30 days",
+      "rule": {
+        "k": "count",
+        "n": 30,
+        "w": [
+          [
+            "carbs",
+            "<",
+            180
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sugar_under_20",
+      "name": "Sugar Ghost",
+      "tier": "participation",
+      "text": "Under 20 g of sugar on a logged day. Haunting the candy aisle, buying nothing.",
+      "hint": "Under 20 g sugar in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "sugar",
+            "<",
+            20
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sugar_100",
+      "name": "Sugar Rush",
+      "tier": "participation",
+      "text": "100+ g of sugar. Vibrating at a frequency only dogs can hear.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "sugar",
+            ">=",
+            100
+          ]
+        ]
+      }
+    },
+    {
+      "id": "chol_under_100",
+      "name": "Clean Pipes",
+      "tier": "participation",
+      "text": "Under 100 mg of cholesterol on a logged day.",
+      "hint": "Under 100 mg cholesterol in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "chol",
+            "<",
+            100
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "chol_600",
+      "name": "Egg Council Member",
+      "tier": "participation",
+      "text": "600+ mg of cholesterol. The eggs have elected you their leader.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "chol",
+            ">=",
+            600
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sister_approved",
+      "name": "Sister Approved",
+      "tier": "participation",
+      "text": "Protein and fiber goals on the same day. Your nutritionist sister nods once.",
+      "hint": "Hit protein and fiber on one day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "protein",
+            ">=",
+            140
+          ],
+          [
+            "fiber",
+            ">=",
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "trifecta",
+      "name": "The Nutritionist's Trifecta",
+      "tier": "bronze",
+      "text": "Protein, fiber and carbs all on target in one day. The big three.",
+      "hint": "Hit protein, fiber and carbs on one day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "protein",
+            ">=",
+            140
+          ],
+          [
+            "fiber",
+            ">=",
+            30
+          ],
+          [
+            "carbs",
+            "<",
+            180
+          ]
+        ]
+      }
+    },
+    {
+      "id": "trifecta_7",
+      "name": "Trifecta Week",
+      "tier": "silver",
+      "text": "Protein, fiber and carbs on target seven days running.",
+      "hint": "Protein, fiber and carbs 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "protein",
+            ">=",
+            140
+          ],
+          [
+            "fiber",
+            ">=",
+            30
+          ],
+          [
+            "carbs",
+            "<",
+            180
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mostly_good_7",
+      "name": "Mostly Good",
+      "tier": "bronze",
+      "text": "Four or more food goals seven days running. Not perfect. Pretty great.",
+      "hint": "4+ food goals 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "food_hits",
+            ">=",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "five_streak_5",
+      "name": "High Five",
+      "tier": "bronze",
+      "text": "Five or more food goals five days running.",
+      "hint": "5+ food goals 5 days running",
+      "rule": {
+        "k": "streak",
+        "n": 5,
+        "w": [
+          [
+            "food_hits",
+            ">=",
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "one_goal",
+      "name": "Participation Trophy",
+      "tier": "participation",
+      "text": "Exactly one food goal on a logged day. You showed up. That's what this tier is for.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "food_hits",
+            "==",
+            1
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "clean_plate_25",
+      "name": "Clean Plate Guild",
+      "tier": "gold",
+      "text": "Every food goal on 25 days.",
+      "hint": "Hit every food goal on 25 days",
+      "rule": {
+        "k": "count",
+        "n": 25,
+        "w": [
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "clean_plate_50",
+      "name": "Clean Plate Hall of Fame",
+      "tier": "legendary",
+      "text": "Every food goal on 50 days. They're putting your fork in a glass case.",
+      "hint": "Hit every food goal on 50 days",
+      "rule": {
+        "k": "count",
+        "n": 50,
+        "w": [
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "perfect_fortnight",
+      "name": "Perfect Fortnight",
+      "tier": "legendary",
+      "text": "Every food goal fourteen days running. The System had to sit down.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "streak",
+        "n": 14,
+        "w": [
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "perfect_and_pills",
+      "name": "Model Patient",
+      "tier": "participation",
+      "text": "Every food goal plus all four pills in one day.",
+      "hint": "Every food goal and all 4 pills on one day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "food_hits",
+            "==",
+            6
+          ],
+          [
+            "pills",
+            ">=",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "log_streak_7",
+      "name": "Week in Review",
+      "tier": "participation",
+      "text": "Food logged seven days running.",
+      "hint": "Log food 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "log_streak_30",
+      "name": "Unbroken Chain",
+      "tier": "bronze",
+      "text": "Food logged thirty days running. Not one gap.",
+      "hint": "Log food 30 days running",
+      "rule": {
+        "k": "streak",
+        "n": 30,
+        "w": [
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "log_streak_100",
+      "name": "The Chronicler",
+      "tier": "gold",
+      "text": "Food logged one hundred days running. Historians will cite you.",
+      "hint": "Log food 100 days running",
+      "rule": {
+        "k": "streak",
+        "n": 100,
+        "w": [
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "log_200",
+      "name": "Two Hundred Entries Deep",
+      "tier": "gold",
+      "text": "Two hundred days logged.",
+      "hint": "Log food 200 days",
+      "rule": {
+        "k": "count",
+        "n": 200,
+        "w": [
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pills_streak_14",
+      "name": "Pharmacist's Pet",
+      "tier": "bronze",
+      "text": "All four pills fourteen days running.",
+      "hint": "All 4 pills 14 days running",
+      "rule": {
+        "k": "streak",
+        "n": 14,
+        "w": [
+          [
+            "pills",
+            ">=",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pills_streak_30",
+      "name": "Clockwork Apothecary",
+      "tier": "silver",
+      "text": "All four pills thirty days running. The pill organizer is proud.",
+      "hint": "All 4 pills 30 days running",
+      "rule": {
+        "k": "streak",
+        "n": 30,
+        "w": [
+          [
+            "pills",
+            ">=",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pills_60",
+      "name": "Pill Collector",
+      "tier": "bronze",
+      "text": "All four pills on 60 days.",
+      "hint": "All 4 pills on 60 days",
+      "rule": {
+        "k": "count",
+        "n": 60,
+        "w": [
+          [
+            "pills",
+            ">=",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pills_100",
+      "name": "Hundred-Dose Hero",
+      "tier": "silver",
+      "text": "All four pills on 100 days.",
+      "hint": "All 4 pills on 100 days",
+      "rule": {
+        "k": "count",
+        "n": 100,
+        "w": [
+          [
+            "pills",
+            ">=",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_30k",
+      "name": "Accidental Half Marathon",
+      "tier": "gold",
+      "text": "30,000 steps in a day. That's around 15 miles. Where were you going?",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "steps",
+            ">=",
+            30000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_total_3m",
+      "name": "Philly to Miami",
+      "tier": "gold",
+      "text": "Three million steps, about 1,500 miles. Farther than driving to Miami.",
+      "hint": "3,000,000 total steps",
+      "rule": {
+        "k": "total",
+        "f": "steps",
+        "n": 3000000
+      }
+    },
+    {
+      "id": "steps_total_5m",
+      "name": "Coast to Almost Coast",
+      "tier": "legendary",
+      "text": "Five million steps, about 2,500 miles. Nearly Philly to LA on foot.",
+      "hint": "5,000,000 total steps",
+      "rule": {
+        "k": "total",
+        "f": "steps",
+        "n": 5000000
+      }
+    },
+    {
+      "id": "steps_workweek",
+      "name": "Desk Job Defier",
+      "tier": "bronze",
+      "text": "10k steps Monday through Friday. Works from home, walks like a mail carrier.",
+      "hint": "10k steps Mon–Fri of one week",
+      "rule": {
+        "k": "streak",
+        "n": 5,
+        "w": [
+          [
+            "dow",
+            "<=",
+            4
+          ],
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_weekend",
+      "name": "Weekend Wanderer",
+      "tier": "participation",
+      "text": "10k steps on Saturday and Sunday.",
+      "hint": "10k steps on a Saturday and the Sunday after",
+      "rule": {
+        "k": "streak",
+        "n": 2,
+        "w": [
+          [
+            "dow",
+            ">=",
+            5
+          ],
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_50_days",
+      "name": "Fifty Days of Ten K",
+      "tier": "bronze",
+      "text": "10k steps on 50 days.",
+      "hint": "10k steps on 50 days",
+      "rule": {
+        "k": "count",
+        "n": 50,
+        "w": [
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_100_days",
+      "name": "Hundred Days of Ten K",
+      "tier": "silver",
+      "text": "10k steps on 100 days.",
+      "hint": "10k steps on 100 days",
+      "rule": {
+        "k": "count",
+        "n": 100,
+        "w": [
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_200_days",
+      "name": "Two Hundred Days of Ten K",
+      "tier": "gold",
+      "text": "10k steps on 200 days. Your Fitbit wants a raise.",
+      "hint": "10k steps on 200 days",
+      "rule": {
+        "k": "count",
+        "n": 200,
+        "w": [
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_streak_60",
+      "name": "Walking Legend",
+      "tier": "legendary",
+      "text": "10k steps sixty days running. Winter didn't stop you. Nothing will.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "streak",
+        "n": 60,
+        "w": [
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_sunday_15k",
+      "name": "Sunday Stroll (Extended Cut)",
+      "tier": "participation",
+      "text": "15,000 steps on a Sunday, meal prep day and all.",
+      "hint": "15,000+ steps on a Sunday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            6
+          ],
+          [
+            "steps",
+            ">=",
+            15000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "steps_saturday_20k",
+      "name": "Fun Day Marathon",
+      "tier": "bronze",
+      "text": "20,000 steps on a Saturday. That long morning walk got long.",
+      "hint": "20,000+ steps on a Saturday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "dow",
+            "==",
+            5
+          ],
+          [
+            "steps",
+            ">=",
+            20000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pedal_assist",
+      "name": "Pedal Assist",
+      "tier": "participation",
+      "text": "Pedaled and still made 10k. The pedals carried you over the line.",
+      "hint": "Pedal and reach 10k steps on one day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "pedal",
+            ">=",
+            10
+          ],
+          [
+            "steps",
+            ">=",
+            10000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pedal_30",
+      "name": "Long Haul Pedal",
+      "tier": "participation",
+      "text": "30+ minutes on the pedals in one day.",
+      "hint": "30+ pedal minutes in a day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "pedal",
+            ">=",
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pedal_60",
+      "name": "Tour de Desk, Stage Win",
+      "tier": "bronze",
+      "text": "60+ minutes on the pedals in one day. Your thighs filed a grievance.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "pedal",
+            ">=",
+            60
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pedal_25",
+      "name": "Pedal Regular",
+      "tier": "silver",
+      "text": "25 pedal sessions.",
+      "hint": "25 pedal sessions",
+      "rule": {
+        "k": "count",
+        "n": 25,
+        "w": [
+          [
+            "pedal",
+            ">=",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pedal_50",
+      "name": "Pedal Veteran",
+      "tier": "gold",
+      "text": "50 pedal sessions. That squeak is a war cry now.",
+      "hint": "50 pedal sessions",
+      "rule": {
+        "k": "count",
+        "n": 50,
+        "w": [
+          [
+            "pedal",
+            ">=",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pedal_total_300",
+      "name": "Five Hours of Pedaling",
+      "tier": "participation",
+      "text": "300 total minutes on the pedals.",
+      "hint": "300 total pedal minutes",
+      "rule": {
+        "k": "total",
+        "f": "pedal",
+        "n": 300
+      }
+    },
+    {
+      "id": "pedal_total_1000",
+      "name": "Thousand-Minute Cyclist",
+      "tier": "bronze",
+      "text": "1,000 total minutes on the pedals. Nearly 17 hours going nowhere, heroically.",
+      "hint": "1,000 total pedal minutes",
+      "rule": {
+        "k": "total",
+        "f": "pedal",
+        "n": 1000
+      }
+    },
+    {
+      "id": "pedal_streak_5",
+      "name": "Pedal Habit",
+      "tier": "bronze",
+      "text": "Pedaled five days running.",
+      "hint": "Pedal 5 days running",
+      "rule": {
+        "k": "streak",
+        "n": 5,
+        "w": [
+          [
+            "pedal",
+            ">=",
+            10
+          ]
+        ]
+      }
+    },
+    {
+      "id": "active_180",
+      "name": "Perpetual Motion Machine",
+      "tier": "participation",
+      "text": "180+ active minutes in a day. Sit down. Please.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "active_min",
+            ">=",
+            180
+          ]
+        ]
+      }
+    },
+    {
+      "id": "active_streak_7",
+      "name": "Thirty a Day",
+      "tier": "bronze",
+      "text": "30+ active minutes seven days running.",
+      "hint": "30+ active minutes 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "active_min",
+            ">=",
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "active_total_1000",
+      "name": "Thousand Active Minutes",
+      "tier": "participation",
+      "text": "1,000 active minutes since the game began.",
+      "hint": "1,000 total active minutes",
+      "rule": {
+        "k": "total",
+        "f": "active_min",
+        "n": 1000
+      }
+    },
+    {
+      "id": "active_total_5000",
+      "name": "Active Duty",
+      "tier": "bronze",
+      "text": "5,000 active minutes since the game began.",
+      "hint": "5,000 total active minutes",
+      "rule": {
+        "k": "total",
+        "f": "active_min",
+        "n": 5000
+      }
+    },
+    {
+      "id": "lift_5",
+      "name": "Five Alive",
+      "tier": "participation",
+      "text": "Five lifts logged.",
+      "hint": "5 lifts",
+      "rule": {
+        "k": "count",
+        "n": 5,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_75",
+      "name": "Seventy-Five and Climbing",
+      "tier": "gold",
+      "text": "Seventy-five lifts.",
+      "hint": "75 lifts",
+      "rule": {
+        "k": "count",
+        "n": 75,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_150",
+      "name": "Basement Deity",
+      "tier": "legendary",
+      "text": "One hundred fifty lifts. The bench has started worshipping you.",
+      "hint": "150 lifts",
+      "rule": {
+        "k": "count",
+        "n": 150,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_b2b",
+      "name": "Back-to-Back",
+      "tier": "participation",
+      "text": "Lifted two days in a row. Bold. Rest days exist, you know.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "streak",
+        "n": 2,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_b2b2b",
+      "name": "Overtrainer",
+      "tier": "participation",
+      "text": "Lifted three days in a row. The System recommends a nap.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "streak",
+        "n": 3,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_monday",
+      "name": "Chest Day Tradition",
+      "tier": "participation",
+      "text": "Lifted on a Monday. Full body, but on the most chest-day day of the week.",
+      "hint": "Lift on a Monday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ],
+          [
+            "dow",
+            "==",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_friday",
+      "name": "TGIF (Thank God It's Flat Bench)",
+      "tier": "participation",
+      "text": "Lifted on a Friday.",
+      "hint": "Lift on a Friday",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ],
+          [
+            "dow",
+            "==",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_rested",
+      "name": "Recovered and Ready",
+      "tier": "participation",
+      "text": "Lifted after 7+ hours of sleep.",
+      "hint": "Lift on a day with 7+ hours of sleep",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ],
+          [
+            "sleep",
+            ">=",
+            420
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_15k",
+      "name": "Leg Day Lie",
+      "tier": "bronze",
+      "text": "Lifted and walked 15,000 steps on the same day. Your legs don't believe you either.",
+      "hint": "Lift and 15,000 steps on one day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ],
+          [
+            "steps",
+            ">=",
+            15000
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_perfect_5",
+      "name": "Fuel and Fire",
+      "tier": "silver",
+      "text": "Lifted and hit every food goal on five days.",
+      "hint": "Lift + every food goal on 5 days",
+      "rule": {
+        "k": "count",
+        "n": 5,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ],
+          [
+            "food_hits",
+            "==",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lift_protein_10",
+      "name": "Anabolic Window Shopper",
+      "tier": "bronze",
+      "text": "Lifted and hit protein on ten days.",
+      "hint": "Lift + 140 g protein on 10 days",
+      "rule": {
+        "k": "count",
+        "n": 10,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ],
+          [
+            "protein",
+            ">=",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "god_tier_day",
+      "name": "God Tier Day",
+      "tier": "gold",
+      "text": "Lift, every food goal, 10k steps, all four pills and 7+ hours of sleep. One day. All of it.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ],
+          [
+            "food_hits",
+            "==",
+            6
+          ],
+          [
+            "steps",
+            ">=",
+            10000
+          ],
+          [
+            "pills",
+            ">=",
+            4
+          ],
+          [
+            "sleep",
+            ">=",
+            420
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_10",
+      "name": "Coma Patient",
+      "tier": "participation",
+      "text": "Ten hours asleep. The System checked for a pulse.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "sleep",
+            ">=",
+            600
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_streak_14",
+      "name": "Sleep Monk",
+      "tier": "gold",
+      "text": "Seven hours, fourteen nights running.",
+      "hint": "7+ hours 14 nights running",
+      "rule": {
+        "k": "streak",
+        "n": 14,
+        "w": [
+          [
+            "sleep",
+            ">=",
+            420
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_30_nights",
+      "name": "Pillow Loyalty Program",
+      "tier": "silver",
+      "text": "Seven hours on 30 nights.",
+      "hint": "7+ hours on 30 nights",
+      "rule": {
+        "k": "count",
+        "n": 30,
+        "w": [
+          [
+            "sleep",
+            ">=",
+            420
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_just_enough",
+      "name": "Just Enough",
+      "tier": "participation",
+      "text": "Seven hours and less than five minutes. The bare legal limit of rest.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "sleep",
+            ">=",
+            420
+          ],
+          [
+            "sleep",
+            "<",
+            425
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_fumes",
+      "name": "Running on Fumes",
+      "tier": "participation",
+      "text": "Under six hours three nights running. Go to bed, Tim.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "streak",
+        "n": 3,
+        "w": [
+          [
+            "sleep",
+            "<",
+            360
+          ],
+          [
+            "sleep",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bed_11_streak_7",
+      "name": "Bedtime Boss",
+      "tier": "silver",
+      "text": "Asleep before 11 PM seven nights running.",
+      "hint": "Asleep before 11 PM 7 nights running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "asleep_h",
+            "<",
+            23
+          ],
+          [
+            "asleep_h",
+            ">",
+            15
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bed_11_10",
+      "name": "Sensible Bedtime",
+      "tier": "bronze",
+      "text": "Asleep before 11 PM on ten nights.",
+      "hint": "Asleep before 11 PM on 10 nights",
+      "rule": {
+        "k": "count",
+        "n": 10,
+        "w": [
+          [
+            "asleep_h",
+            "<",
+            23
+          ],
+          [
+            "asleep_h",
+            ">",
+            15
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_hygiene",
+      "name": "Sleep Hygiene",
+      "tier": "participation",
+      "text": "Asleep before 11 PM and 7+ hours. Textbook.",
+      "hint": "Asleep before 11 PM and 7+ hours in one night",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "asleep_h",
+            "<",
+            23
+          ],
+          [
+            "asleep_h",
+            ">",
+            15
+          ],
+          [
+            "sleep",
+            ">=",
+            420
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_total_500h",
+      "name": "Professional Sleeper",
+      "tier": "bronze",
+      "text": "500 hours asleep since the game began. Your best stat.",
+      "hint": "500 total hours asleep",
+      "rule": {
+        "k": "total",
+        "f": "sleep",
+        "n": 30000
+      }
+    },
+    {
+      "id": "balanced_build",
+      "name": "Balanced Build",
+      "tier": "silver",
+      "text": "8+ hours of sleep, 10k steps and a lift in one day. Every stat point placed.",
+      "hint": "8+ hours sleep, 10k steps and a lift on one day",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "sleep",
+            ">=",
+            480
+          ],
+          [
+            "steps",
+            ">=",
+            10000
+          ],
+          [
+            "lift",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hrv_80",
+      "name": "Calm Core",
+      "tier": "bronze",
+      "text": "HRV 80 or higher.",
+      "hint": "HRV 80+",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "hrv",
+            ">=",
+            80
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hrv_100",
+      "name": "Monk Mode",
+      "tier": "silver",
+      "text": "HRV 100 or higher. Your nervous system is meditating without you.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "hrv",
+            ">=",
+            100
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hrv_low",
+      "name": "Fight or Flight",
+      "tier": "participation",
+      "text": "HRV under 25. Something's got you wound up. Maybe skip the third coffee.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "hrv",
+            "<",
+            25
+          ],
+          [
+            "hrv",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rhr_55",
+      "name": "Cold-Blooded",
+      "tier": "gold",
+      "text": "Resting heart rate 55 or lower. Your heart barely bothers.",
+      "hint": "Resting heart rate 55 or lower",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "rhr",
+            "<=",
+            55
+          ],
+          [
+            "rhr",
+            ">",
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rhr_streak_7",
+      "name": "Steady Heart",
+      "tier": "silver",
+      "text": "Resting heart rate 65 or lower seven days running.",
+      "hint": "Resting heart rate 65 or lower 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "rhr",
+            "<=",
+            65
+          ],
+          [
+            "rhr",
+            ">",
+            30
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weight_under_215",
+      "name": "Scale Tipped",
+      "tier": "participation",
+      "text": "Under 215 lb. The first pound is the hardest. (It isn't. They're all hard.)",
+      "hint": "Weigh in under 215 lb",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "weight",
+            "<",
+            215
+          ],
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weight_halfway",
+      "name": "Halfway There",
+      "tier": "silver",
+      "text": "Under 198 lb. Halfway from 216 to 180.",
+      "hint": "Weigh in under 198 lb",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "weight",
+            "<",
+            198
+          ],
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weight_under_195",
+      "name": "One-Nine-Four",
+      "tier": "silver",
+      "text": "Under 195 lb.",
+      "hint": "Weigh in under 195 lb",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "weight",
+            "<",
+            195
+          ],
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weight_under_185",
+      "name": "Almost Home",
+      "tier": "gold",
+      "text": "Under 185 lb. The finish line is in sight.",
+      "hint": "Weigh in under 185 lb",
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "weight",
+            "<",
+            185
+          ],
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "maint_7",
+      "name": "Maintenance Mode",
+      "tier": "gold",
+      "text": "Seven weigh-ins between 180 and 190 lb. You're not losing it, you're keeping it.",
+      "hint": "7 weigh-ins between 180 and 190 lb",
+      "rule": {
+        "k": "count",
+        "n": 7,
+        "w": [
+          [
+            "weight",
+            ">=",
+            180
+          ],
+          [
+            "weight",
+            "<=",
+            190
+          ]
+        ]
+      }
+    },
+    {
+      "id": "maint_30",
+      "name": "The Long Game",
+      "tier": "legendary",
+      "text": "Thirty weigh-ins between 180 and 190 lb. This is the hard part, and you're doing it.",
+      "hint": "30 weigh-ins between 180 and 190 lb",
+      "rule": {
+        "k": "count",
+        "n": 30,
+        "w": [
+          [
+            "weight",
+            ">=",
+            180
+          ],
+          [
+            "weight",
+            "<=",
+            190
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weighin_streak_7",
+      "name": "Daily Weigh-In Week",
+      "tier": "participation",
+      "text": "Weighed in seven days running.",
+      "hint": "Weigh in 7 days running",
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weighin_streak_30",
+      "name": "The Scale Is My Alarm Clock",
+      "tier": "bronze",
+      "text": "Weighed in thirty days running.",
+      "hint": "Weigh in 30 days running",
+      "rule": {
+        "k": "streak",
+        "n": 30,
+        "w": [
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weighin_60",
+      "name": "Scale Sommelier",
+      "tier": "bronze",
+      "text": "Sixty weigh-ins.",
+      "hint": "60 weigh-ins",
+      "rule": {
+        "k": "count",
+        "n": 60,
+        "w": [
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weighin_100",
+      "name": "Hundred Weigh-Ins",
+      "tier": "silver",
+      "text": "One hundred weigh-ins.",
+      "hint": "100 weigh-ins",
+      "rule": {
+        "k": "count",
+        "n": 100,
+        "w": [
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "level_hg",
+      "name": "High Grade",
+      "tier": "participation",
+      "text": "Reached HG. Snap-fit and ready.",
+      "hint": "Reach HG level",
+      "rule": {
+        "k": "state",
+        "s": "level_idx",
+        "op": ">=",
+        "n": 1
+      }
+    },
+    {
+      "id": "level_rg",
+      "name": "Real Grade",
+      "tier": "participation",
+      "text": "Reached RG. Small but detailed.",
+      "hint": "Reach RG level",
+      "rule": {
+        "k": "state",
+        "s": "level_idx",
+        "op": ">=",
+        "n": 2
+      }
+    },
+    {
+      "id": "level_unleashed",
+      "name": "PG Unleashed",
+      "tier": "silver",
+      "text": "Reached PG Unleashed. There is no higher grade. Yet.",
+      "hint": "Reach PG Unleashed",
+      "rule": {
+        "k": "state",
+        "s": "level_idx",
+        "op": ">=",
+        "n": 5
+      }
+    },
+    {
+      "id": "xp_1000",
+      "name": "Four Digits",
+      "tier": "participation",
+      "text": "1,000 XP.",
+      "hint": "1,000 XP",
+      "rule": {
+        "k": "state",
+        "s": "xp",
+        "op": ">=",
+        "n": 1000
+      }
+    },
+    {
+      "id": "xp_25000",
+      "name": "XP Kaiju",
+      "tier": "gold",
+      "text": "25,000 XP. Tokyo is evacuating.",
+      "hint": "25,000 XP",
+      "rule": {
+        "k": "state",
+        "s": "xp",
+        "op": ">=",
+        "n": 25000
+      }
+    },
+    {
+      "id": "xp_50000",
+      "name": "XP Singularity",
+      "tier": "legendary",
+      "text": "50,000 XP. The numbers have become self-aware.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "xp",
+        "op": ">=",
+        "n": 50000
+      }
+    },
+    {
+      "id": "balance_25",
+      "name": "Pocket Money",
+      "tier": "participation",
+      "text": "Game balance hit $25.",
+      "hint": "Balance $25+",
+      "rule": {
+        "k": "state",
+        "s": "balance",
+        "op": ">=",
+        "n": 25
+      }
+    },
+    {
+      "id": "balance_300",
+      "name": "Three Benjamins",
+      "tier": "silver",
+      "text": "Game balance hit $300.",
+      "hint": "Balance $300+",
+      "rule": {
+        "k": "state",
+        "s": "balance",
+        "op": ">=",
+        "n": 300
+      }
+    },
+    {
+      "id": "balance_500",
+      "name": "Booster Box Fund",
+      "tier": "gold",
+      "text": "Game balance hit $500. That's a lot of packs. Or one very nice Gunpla.",
+      "hint": "Balance $500+",
+      "rule": {
+        "k": "state",
+        "s": "balance",
+        "op": ">=",
+        "n": 500
+      }
+    },
+    {
+      "id": "balance_negative",
+      "name": "In the Red",
+      "tier": "participation",
+      "text": "Game balance went below zero. The System has sent a strongly worded letter.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "balance",
+        "op": "<",
+        "n": 0
+      }
+    },
+    {
+      "id": "boss_3",
+      "name": "Boss Trio",
+      "tier": "participation",
+      "text": "Three weekly bosses beaten.",
+      "hint": "Beat 3 weekly bosses",
+      "rule": {
+        "k": "state",
+        "s": "bosses_won",
+        "op": ">=",
+        "n": 3
+      }
+    },
+    {
+      "id": "boss_20",
+      "name": "Boss Hunter",
+      "tier": "gold",
+      "text": "Twenty weekly bosses beaten.",
+      "hint": "Beat 20 weekly bosses",
+      "rule": {
+        "k": "state",
+        "s": "bosses_won",
+        "op": ">=",
+        "n": 20
+      }
+    },
+    {
+      "id": "boss_52",
+      "name": "Year of Bosses",
+      "tier": "legendary",
+      "text": "Fifty-two weekly bosses beaten. A whole year of them.",
+      "hint": "Beat 52 weekly bosses",
+      "rule": {
+        "k": "state",
+        "s": "bosses_won",
+        "op": ">=",
+        "n": 52
+      }
+    },
+    {
+      "id": "quest_5",
+      "name": "Side Quest Enjoyer",
+      "tier": "participation",
+      "text": "Five surprise quests cleared.",
+      "hint": "Clear 5 surprise quests",
+      "rule": {
+        "k": "state",
+        "s": "quests_won",
+        "op": ">=",
+        "n": 5
+      }
+    },
+    {
+      "id": "quest_15",
+      "name": "The System's Favorite",
+      "tier": "silver",
+      "text": "Fifteen surprise quests cleared.",
+      "hint": "Clear 15 surprise quests",
+      "rule": {
+        "k": "state",
+        "s": "quests_won",
+        "op": ">=",
+        "n": 15
+      }
+    },
+    {
+      "id": "quest_50",
+      "name": "Player Who Can't Level Down",
+      "tier": "legendary",
+      "text": "Fifty surprise quests cleared. The System is building you a statue.",
+      "hint": "Clear 50 surprise quests",
+      "rule": {
+        "k": "state",
+        "s": "quests_won",
+        "op": ">=",
+        "n": 50
+      }
+    },
+    {
+      "id": "quest_fail_3",
+      "name": "Quest Log Graveyard",
+      "tier": "participation",
+      "text": "Three surprise quests failed. They're in a better place.",
+      "hint": "",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "quests_failed",
+        "op": ">=",
+        "n": 3
+      }
+    },
+    {
+      "id": "ach_150",
+      "name": "Achievement Addict",
+      "tier": "participation",
+      "text": "150 achievements.",
+      "hint": "Unlock 150 achievements",
+      "rule": {
+        "k": "state",
+        "s": "ach_count",
+        "op": ">=",
+        "n": 150
+      }
+    },
+    {
+      "id": "ach_200",
+      "name": "Achievement Overflow",
+      "tier": "bronze",
+      "text": "200 achievements.",
+      "hint": "Unlock 200 achievements",
+      "rule": {
+        "k": "state",
+        "s": "ach_count",
+        "op": ">=",
+        "n": 200
+      }
+    },
+    {
+      "id": "ach_300",
+      "name": "Achievement Hoarder",
+      "tier": "silver",
+      "text": "300 achievements. You need a bigger trophy case.",
+      "hint": "Unlock 300 achievements",
+      "rule": {
+        "k": "state",
+        "s": "ach_count",
+        "op": ">=",
+        "n": 300
+      }
+    },
+    {
+      "id": "ach_400",
+      "name": "Completionist (Diagnosed)",
+      "tier": "gold",
+      "text": "400 achievements. The System is calling your emergency contact.",
+      "hint": "Unlock 400 achievements",
+      "rule": {
+        "k": "state",
+        "s": "ach_count",
+        "op": ">=",
+        "n": 400
+      }
+    },
+    {
+      "id": "gunpla_stage_5",
+      "name": "Sprue Cutter",
+      "tier": "participation",
+      "text": "Five Gunpla stages logged.",
+      "hint": "5 Gunpla stages",
+      "rule": {
+        "k": "state",
+        "s": "builds",
+        "op": ">=",
+        "n": 5
+      }
+    },
+    {
+      "id": "gunpla_stage_50",
+      "name": "Gunpla Veteran",
+      "tier": "gold",
+      "text": "Fifty Gunpla stages. The backlog is nervous.",
+      "hint": "50 Gunpla stages",
+      "rule": {
+        "k": "state",
+        "s": "builds",
+        "op": ">=",
+        "n": 50
+      }
+    },
+    {
+      "id": "gunpla_stage_100",
+      "name": "Newtype",
+      "tier": "legendary",
+      "text": "One hundred Gunpla stages. You can sense the sprues.",
+      "hint": "100 Gunpla stages",
+      "rule": {
+        "k": "state",
+        "s": "builds",
+        "op": ">=",
+        "n": 100
+      }
+    },
+    {
+      "id": "video_5",
+      "name": "Upload Streak",
+      "tier": "participation",
+      "text": "Five videos logged.",
+      "hint": "5 videos",
+      "rule": {
+        "k": "state",
+        "s": "videos",
+        "op": ">=",
+        "n": 5
+      }
+    },
+    {
+      "id": "video_50",
+      "name": "Planeswalker of Content",
+      "tier": "gold",
+      "text": "Fifty videos logged.",
+      "hint": "50 videos",
+      "rule": {
+        "k": "state",
+        "s": "videos",
+        "op": ">=",
+        "n": 50
+      }
+    },
+    {
+      "id": "video_100",
+      "name": "Hundred Uploads",
+      "tier": "gold",
+      "text": "One hundred videos.",
+      "hint": "100 videos",
+      "rule": {
+        "k": "state",
+        "s": "videos",
+        "op": ">=",
+        "n": 100
+      }
+    },
+    {
+      "id": "video_365",
+      "name": "A Year of Magic",
+      "tier": "legendary",
+      "text": "365 videos. One for every day of the year. The Multiverse is fully documented.",
+      "hint": "365 videos",
+      "rule": {
+        "k": "state",
+        "s": "videos",
+        "op": ">=",
+        "n": 365
+      }
+    },
+    {
+      "id": "trophy_25",
+      "name": "Trophy Polisher",
+      "tier": "participation",
+      "text": "Twenty-five PlayStation trophies during the game.",
+      "hint": "25 PlayStation trophies",
+      "rule": {
+        "k": "state",
+        "s": "trophies",
+        "op": ">=",
+        "n": 25
+      }
+    },
+    {
+      "id": "trophy_100",
+      "name": "Trophy Hunter",
+      "tier": "silver",
+      "text": "One hundred PlayStation trophies during the game.",
+      "hint": "100 PlayStation trophies",
+      "rule": {
+        "k": "state",
+        "s": "trophies",
+        "op": ">=",
+        "n": 100
+      }
+    },
+    {
+      "id": "trophy_250",
+      "name": "Trophy Warlord",
+      "tier": "gold",
+      "text": "Two hundred fifty PlayStation trophies during the game.",
+      "hint": "250 PlayStation trophies",
+      "rule": {
+        "k": "state",
+        "s": "trophies",
+        "op": ">=",
+        "n": 250
+      }
+    },
+    {
+      "id": "under_pressure",
+      "name": "Under Pressure",
+      "tier": "participation",
+      "text": "Cooked dinner in the Kuhn Rikon. It hissed. You didn't flinch.",
+      "hint": "Cook a dinner in the pressure cooker (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "pressure_cooker_10",
+      "name": "Pressure Cooker Diamond",
+      "tier": "bronze",
+      "text": "Ten pressure cooker dinners. Pressure makes diamonds, and also pulled pork.",
+      "hint": "Cook 10 pressure cooker dinners (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "egg_marinade",
+      "name": "Mayak Master",
+      "tier": "participation",
+      "text": "Made a batch of mayak or ramen eggs. Soft yolk, no hard-boiled nonsense.",
+      "hint": "Make mayak or ramen eggs (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "pop_quiz",
+      "name": "Pop Quiz",
+      "tier": "participation",
+      "text": "Made stovetop popcorn and logged every kernel's worth.",
+      "hint": "Make and log stovetop popcorn (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "short_stack",
+      "name": "Short Stack",
+      "tier": "participation",
+      "text": "Pancake morning and stopped at two. The other two are for later. Allegedly.",
+      "hint": "Have pancakes and stop at 2 (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "creature_of_habit",
+      "name": "Creature of Habit",
+      "tier": "participation",
+      "text": "Mission BBQ, NC pulled pork, baked beans. Ordered without looking at the menu.",
+      "hint": "Order your usual at Mission BBQ (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "tamale_tactician",
+      "name": "Tamale Tactician",
+      "tier": "bronze",
+      "text": "Planned a lean day around tamales and still hit budget.",
+      "hint": "Plan a lean day around tamales and stay on budget (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "sea_bass_liberation",
+      "name": "Sea Bass Liberation",
+      "tier": "participation",
+      "text": "The sea bass finally left the freezer. It had been waiting so long.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "freezer_rescue",
+      "name": "Freezer Archaeologist",
+      "tier": "participation",
+      "text": "Cooked something that had been frozen for weeks before it got freezer burn.",
+      "hint": "Cook something long frozen before it's ruined (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "batch_and_freeze",
+      "name": "Batch Cook",
+      "tier": "participation",
+      "text": "Cooked a big batch and froze portions for later. Future Tim is fed.",
+      "hint": "Cook a batch and freeze portions (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "dinner_by_six",
+      "name": "Dinner's Ready",
+      "tier": "participation",
+      "text": "Done cooking by 6 PM. Just like you like it.",
+      "hint": "Finish cooking dinner by 6 PM (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "home_cooking_week",
+      "name": "Home Cooking Week",
+      "tier": "silver",
+      "text": "No takeout for a whole Mon–Sun week. Your kitchen is tired but proud.",
+      "hint": "No takeout for a full Mon–Sun week (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "clean_sweep",
+      "name": "Clean Sweep",
+      "tier": "participation",
+      "text": "Checked off the whole grocery list in one trip. Nothing forgotten. Not even the scallions.",
+      "hint": "Check off every grocery list item in one trip (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "delegation",
+      "name": "Delegation",
+      "tier": "participation",
+      "text": "Texted the grocery list to Daisy. Party member assigned a fetch quest.",
+      "hint": "Text the grocery list to Daisy (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "new_veg",
+      "name": "Vegetable Pioneer",
+      "tier": "participation",
+      "text": "Cooked a vegetable you'd never cooked before.",
+      "hint": "Cook a vegetable you've never cooked (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "spice_return",
+      "name": "The Spice Must Flow",
+      "tier": "participation",
+      "text": "Used a spice bought for one recipe in a second recipe. It didn't die in the cabinet.",
+      "hint": "Reuse a spice bought for one recipe (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "custom_job",
+      "name": "Custom Job",
+      "tier": "participation",
+      "text": "Built a Lose It custom food from a label. Now it's in the database forever.",
+      "hint": "Make a Lose It custom food from a label (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "pre_logger",
+      "name": "Pre-Logger",
+      "tier": "participation",
+      "text": "Logged dinner before eating it. Time traveler behavior.",
+      "hint": "Log a meal before you eat it (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "one_and_done",
+      "name": "One and Done",
+      "tier": "bronze",
+      "text": "Had one Biscoff chocolate and stopped. One. The System is in awe.",
+      "hint": "Have one Biscoff chocolate and stop there (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "sample_platter",
+      "name": "Sample Platter",
+      "tier": "participation",
+      "text": "Ate Costco samples and actually logged them. Nobody does that. You did that.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "plan_executed",
+      "name": "Plan Executed",
+      "tier": "silver",
+      "text": "Followed the week's meal plan start to finish. No swaps, no surprise pizza.",
+      "hint": "Follow a whole week's meal plan (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "groundhog_lunch",
+      "name": "Groundhog Lunch",
+      "tier": "participation",
+      "text": "Same prepped lunch three days running. You didn't complain. Much.",
+      "hint": "Eat the same prepped meal 3 days running (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "fish_for_her",
+      "name": "Fish Out of Water",
+      "tier": "participation",
+      "text": "Cooked salmon for Daisy even though you don't like it. That's love with a lemon wedge.",
+      "hint": "Cook salmon for Daisy (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "smoothie_operator",
+      "name": "Smoothie Operator",
+      "tier": "participation",
+      "text": "Made Daisy's berry smoothie.",
+      "hint": "Make Daisy's berry smoothie (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "recipe_card_complete",
+      "name": "Every Box Ticked",
+      "tier": "participation",
+      "text": "Ticked every box on a recipe page. Followed instructions like a responsible adult.",
+      "hint": "Tick every step on a recipe page (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "cooking_quest_5",
+      "name": "Line Cook",
+      "tier": "bronze",
+      "text": "Five cooking quests done.",
+      "hint": "Finish 5 cooking quests (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "cooking_quest_20",
+      "name": "Head Chef",
+      "tier": "silver",
+      "text": "Twenty cooking quests done. The pressure cooker considers you family.",
+      "hint": "Finish 20 cooking quests (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "shake_swap",
+      "name": "Shake It Off",
+      "tier": "participation",
+      "text": "Grabbed a protein shake instead of a snack-aisle snack.",
+      "hint": "Have a protein shake instead of a junk snack (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "blackened",
+      "name": "Blackened (Unintentional)",
+      "tier": "participation",
+      "text": "Burned dinner. You called it Cajun.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "smoke_signal",
+      "name": "Smoke Signal",
+      "tier": "participation",
+      "text": "Set off the smoke alarm while cooking. The cats have notes.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "science_experiment",
+      "name": "Science Experiment",
+      "tier": "participation",
+      "text": "Found leftovers in the back of the fridge that had become something else.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "five_second_rule",
+      "name": "Five-Second Rule",
+      "tier": "participation",
+      "text": "Dropped food on the floor and ate it anyway. The System saw nothing.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "sink_gourmet",
+      "name": "Sink Gourmet",
+      "tier": "participation",
+      "text": "Ate a meal standing over the sink. Fine dining, minimal dishes.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "calorie_psychic",
+      "name": "Calorie Psychic",
+      "tier": "bronze",
+      "text": "Guessed a meal's calories within 5% before seeing the real number.",
+      "hint": "Guess a meal's calories within 5% (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "retcon",
+      "name": "Retcon",
+      "tier": "participation",
+      "text": "Fixed a wrong log after the fact. The timeline has been corrected.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "second_opinion",
+      "name": "Second Opinion",
+      "tier": "participation",
+      "text": "Stepped on the scale twice hoping for a better number. It was the same number.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "erg_initiate",
+      "name": "Erg Initiate",
+      "tier": "participation",
+      "text": "First logged session on the Concept2. Daisy was right about the rower.",
+      "hint": "Log a rower session (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "row_2k",
+      "name": "2K Club",
+      "tier": "bronze",
+      "text": "Rowed 2,000 m in one go. The classic test, survived.",
+      "hint": "Row 2,000 m in one go (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "row_5k",
+      "name": "Long Row",
+      "tier": "silver",
+      "text": "Rowed 5,000 m in one go.",
+      "hint": "Row 5,000 m in one go (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "row_10_sessions",
+      "name": "Galley Slave",
+      "tier": "bronze",
+      "text": "Ten rower sessions. You can hear the drum.",
+      "hint": "10 rower sessions (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "no_knees",
+      "name": "No Knees",
+      "tier": "gold",
+      "text": "First full push-up. Off the knees and onto the toes. Huge.",
+      "hint": "Do a full push-up (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "full_pushups_10",
+      "name": "Plank to Pro",
+      "tier": "gold",
+      "text": "Ten full push-ups in a row. Months ago you couldn't do one.",
+      "hint": "Do 10 full push-ups in a row (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "duo_queue",
+      "name": "Duo Queue",
+      "tier": "participation",
+      "text": "Daisy did a full lift with you.",
+      "hint": "Do a full lift with Daisy (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "raid_group",
+      "name": "Raid Group",
+      "tier": "silver",
+      "text": "Twenty-five workouts with Daisy. Your party is max level.",
+      "hint": "25 workouts with Daisy (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "personal_record",
+      "name": "Personal Record",
+      "tier": "bronze",
+      "text": "Moved more weight on a lift than ever before.",
+      "hint": "Set a lift PR (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "pr_5",
+      "name": "Record Breaker",
+      "tier": "silver",
+      "text": "Five lift PRs. The plates keep getting added.",
+      "hint": "Set 5 lift PRs (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "low_ceiling",
+      "name": "Low Ceiling",
+      "tier": "participation",
+      "text": "Bonked your head in the basement. It's 6'2\" vs. drop ceiling, and the ceiling is winning.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "graduation",
+      "name": "Graduation",
+      "tier": "bronze",
+      "text": "First workout with full sets. The training wheels are off.",
+      "hint": "Do your first workout with full sets (from Dec 28) (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "saturday_strider",
+      "name": "Saturday Strider",
+      "tier": "participation",
+      "text": "Saturday walk over 2 miles or 40 minutes. It counted.",
+      "hint": "Take a Saturday walk over 2 miles or 40 minutes (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "frost_walker",
+      "name": "Frost Walker",
+      "tier": "participation",
+      "text": "Walked outside below freezing. Your face is a popsicle.",
+      "hint": "Take a walk below 32 °F (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "rain_check_declined",
+      "name": "Rain Check Declined",
+      "tier": "participation",
+      "text": "Walked in the rain anyway.",
+      "hint": "Take a walk in the rain (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "snowshoe_optional",
+      "name": "Snowshoe Optional",
+      "tier": "participation",
+      "text": "Walked in the snow.",
+      "hint": "Take a walk in the snow (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "snow_day_cardio",
+      "name": "Snow Day Cardio",
+      "tier": "bronze",
+      "text": "Shoveled the driveway. That counts. The System says that counts.",
+      "hint": "Shovel snow (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "trailblazer",
+      "name": "Trailblazer",
+      "tier": "participation",
+      "text": "Walked a trail or park you'd never walked before.",
+      "hint": "Walk a new trail or park (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "walk_buddies_10",
+      "name": "Walk Buddies",
+      "tier": "bronze",
+      "text": "Ten long walks with Daisy.",
+      "hint": "10 long walks with Daisy (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "bendy",
+      "name": "Bendy",
+      "tier": "participation",
+      "text": "Stretched after a lift instead of collapsing on the couch.",
+      "hint": "Stretch after a lift (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "multitasker",
+      "name": "Multitasker",
+      "tier": "participation",
+      "text": "Pedaled through a gaming session. The boss fight was also cardio.",
+      "hint": "Pedal while gaming (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "pedal_call",
+      "name": "Pedal Pusher (Professional)",
+      "tier": "participation",
+      "text": "Pedaled through a work call. Nobody knew.",
+      "hint": "Pedal during a work call (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "bench_ambush",
+      "name": "Bench Ambush",
+      "tier": "participation",
+      "text": "Stubbed your toe on the bench. It's been planning this.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "weighted_vest",
+      "name": "Weighted Vest (Feline)",
+      "tier": "participation",
+      "text": "A cat climbed on you mid-workout. Added resistance.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "new_move",
+      "name": "New Move Unlocked",
+      "tier": "participation",
+      "text": "Tried an exercise you'd never done before.",
+      "hint": "Try a new exercise (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "decaf_day",
+      "name": "Decaf Day",
+      "tier": "participation",
+      "text": "Zero caffeine for a whole day. You survived. Barely.",
+      "hint": "Go a whole day with no caffeine (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "decaf_3",
+      "name": "Bean-Free Trilogy",
+      "tier": "bronze",
+      "text": "No caffeine three days running.",
+      "hint": "No caffeine 3 days running (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "bean_machine",
+      "name": "Bean Machine",
+      "tier": "participation",
+      "text": "400+ mg of caffeine in a day. You can hear colors.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "power_nap",
+      "name": "Power Nap",
+      "tier": "participation",
+      "text": "Took a nap. Strategic recovery.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "hydro_homie_7",
+      "name": "Hydro Homie Prime",
+      "tier": "silver",
+      "text": "No caffeine after 2 PM for seven days running.",
+      "hint": "No caffeine after 2 PM 7 days running (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "red_comet",
+      "name": "Red Comet Complete",
+      "tier": "gold",
+      "text": "The Sazabi Ver.Ka decals are DONE. Not three times faster, but done. The Red Comet stands complete.",
+      "hint": "Finish the Sazabi decals (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "box_opened",
+      "name": "Box Opened",
+      "tier": "participation",
+      "text": "Started a new Gunpla kit. The backlog shrinks by one.",
+      "hint": "Start a new Gunpla kit (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "finish_hg",
+      "name": "HG Complete",
+      "tier": "bronze",
+      "text": "Finished an HG kit.",
+      "hint": "Finish an HG kit (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "finish_rg",
+      "name": "RG Complete",
+      "tier": "silver",
+      "text": "Finished an RG kit. Tiny parts, tiny tweezers, huge patience.",
+      "hint": "Finish an RG kit (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "finish_mg",
+      "name": "MG Complete",
+      "tier": "silver",
+      "text": "Finished an MG kit. Inner frame and all.",
+      "hint": "Finish an MG kit (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "finish_pg",
+      "name": "PG Complete",
+      "tier": "gold",
+      "text": "Finished a PG kit. Clear your schedule. Oh wait, you did.",
+      "hint": "Finish a PG kit (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "photo_mode",
+      "name": "Photo Mode",
+      "tier": "participation",
+      "text": "Uploaded a build photo to the board.",
+      "hint": "Upload a Gunpla photo (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "backlog_archaeologist",
+      "name": "Backlog Archaeologist",
+      "tier": "bronze",
+      "text": "Built the oldest kit in the backlog. It had been waiting years.",
+      "hint": "Build the oldest kit in your backlog (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "decal_marathon",
+      "name": "Decal Marathon",
+      "tier": "bronze",
+      "text": "Applied 20+ decals in one sitting. Usually it's 5 to 10.",
+      "hint": "Apply 20+ decals in one sitting (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "carpet_monster",
+      "name": "Carpet Monster",
+      "tier": "participation",
+      "text": "Lost a part to the carpet. The carpet gives nothing back.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "backlog_grows",
+      "name": "Backlog Grows",
+      "tier": "participation",
+      "text": "Bought a new kit while the backlog is still huge. The System understands.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "tuesday_build",
+      "name": "Gunpla Tuesday",
+      "tier": "participation",
+      "text": "Built on a Tuesday, the official Gunpla night.",
+      "hint": "Do a Gunpla stage on a Tuesday (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "shiny_1",
+      "name": "Sparkle",
+      "tier": "participation",
+      "text": "Caught a shiny the living dex was missing.",
+      "hint": "Catch a shiny your living dex is missing (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "shiny_10",
+      "name": "Shiny Collector",
+      "tier": "bronze",
+      "text": "Ten missing shinies caught.",
+      "hint": "Catch 10 missing shinies (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "shiny_50",
+      "name": "Shiny Hoarder",
+      "tier": "silver",
+      "text": "Fifty missing shinies caught.",
+      "hint": "Catch 50 missing shinies (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "shiny_under_400",
+      "name": "Under 400",
+      "tier": "bronze",
+      "text": "Fewer than 400 shinies left on the missing list.",
+      "hint": "Get the missing-shiny list under 400 (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "shiny_under_300",
+      "name": "Under 300",
+      "tier": "silver",
+      "text": "Fewer than 300 shinies left.",
+      "hint": "Get the missing-shiny list under 300 (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "shiny_under_200",
+      "name": "Under 200",
+      "tier": "silver",
+      "text": "Fewer than 200 shinies left.",
+      "hint": "Get the missing-shiny list under 200 (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "shiny_under_100",
+      "name": "Under 100",
+      "tier": "gold",
+      "text": "Fewer than 100 shinies left. The end is visible.",
+      "hint": "Get the missing-shiny list under 100 (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "living_shiny_dex",
+      "name": "Living Shiny Dex",
+      "tier": "legendary",
+      "text": "Every Pokémon, shiny, in HOME. Every last sparkle. Professor Oak would need a lie-down.",
+      "hint": "Complete the shiny living dex (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "save_point",
+      "name": "Save Point",
+      "tier": "participation",
+      "text": "Backed up CTA Dex and refreshed the missing-shiny list.",
+      "hint": "Refresh the missing-shiny list from a new backup (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "platinum_any",
+      "name": "Platinum Pilgrim",
+      "tier": "bronze",
+      "text": "Earned a platinum trophy.",
+      "hint": "Earn any platinum trophy (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "platinum_bg3",
+      "name": "Mind Flayed",
+      "tier": "gold",
+      "text": "Baldur's Gate 3 platinum. Every ending, every achievement.",
+      "hint": "Platinum Baldur's Gate 3 (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "bg3_dark_urge",
+      "name": "The Urge, Answered",
+      "tier": "silver",
+      "text": "Finished a Dark Urge run.",
+      "hint": "Finish the Dark Urge run in BG3 (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "bg3_honour",
+      "name": "Honour Bound",
+      "tier": "gold",
+      "text": "Won Honour Mode. One save, no take-backs.",
+      "hint": "Beat BG3 Honour Mode (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "platinum_mhw",
+      "name": "Hunter's Platinum",
+      "tier": "gold",
+      "text": "Monster Hunter Wilds platinum.",
+      "hint": "Platinum Monster Hunter Wilds (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "angel_investor",
+      "name": "Angel Investor",
+      "tier": "silver",
+      "text": "Every bow upgraded to Calamitous Angel.",
+      "hint": "Upgrade all bows to Calamitous Angel in MH Wilds (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "audience_of_one",
+      "name": "Audience of One",
+      "tier": "participation",
+      "text": "Played Elden Ring while Daisy watched. Your biggest fan.",
+      "hint": "Play Elden Ring with Daisy watching (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "fashion_souls",
+      "name": "Fashion First",
+      "tier": "participation",
+      "text": "Completed a full armor or transmog set in a game. Collect them all.",
+      "hint": "Finish collecting a full armor/transmog set (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "brewmaster",
+      "name": "Brewmaster",
+      "tier": "participation",
+      "text": "Built a new Magic deck.",
+      "hint": "Build a new deck (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "pioneer_win",
+      "name": "Pioneer Spirit",
+      "tier": "participation",
+      "text": "Won a game of Pioneer on Arena.",
+      "hint": "Win a Pioneer game on Arena (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "pioneer_10",
+      "name": "Pioneer Veteran",
+      "tier": "bronze",
+      "text": "Ten Pioneer wins on Arena.",
+      "hint": "Win 10 Pioneer games on Arena (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "arena_rank_up",
+      "name": "Ladder Climber",
+      "tier": "bronze",
+      "text": "Ranked up on Arena.",
+      "hint": "Rank up on Arena (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "big_pull",
+      "name": "Big Pull",
+      "tier": "participation",
+      "text": "Pulled a card worth $20+ on Pack a Day.",
+      "hint": "Pull a $20+ card on Pack a Day (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "jackpot",
+      "name": "Jackpot",
+      "tier": "gold",
+      "text": "Pulled a card worth $100+ on Pack a Day. On camera!",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "bulk_pack",
+      "name": "Bulk Pack",
+      "tier": "participation",
+      "text": "Opened a pack where the best card was under a dollar. Content is content.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "day_one",
+      "name": "Day One",
+      "tier": "bronze",
+      "text": "The first video of the 365 is up. January 1st, 2027. Here we go.",
+      "hint": "Post day 1 of the 365-day run (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "posted_7",
+      "name": "One Week In",
+      "tier": "bronze",
+      "text": "Posted a video seven days running.",
+      "hint": "Post a video 7 days running (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "posted_30",
+      "name": "Month of Magic",
+      "tier": "silver",
+      "text": "Posted a video thirty days running.",
+      "hint": "Post a video 30 days running (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "posted_100",
+      "name": "Triple Digits",
+      "tier": "gold",
+      "text": "Posted a video a hundred days running.",
+      "hint": "Post a video 100 days running (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "origins",
+      "name": "Origins",
+      "tier": "participation",
+      "text": "First MTG Lore Drop episode posted. Story starts with Magic Origins.",
+      "hint": "Post the first MTG Lore Drop (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "commander_week",
+      "name": "Commander of the Week",
+      "tier": "participation",
+      "text": "First Commander of the Week episode posted.",
+      "hint": "Post the first Commander of the Week (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "one_take",
+      "name": "One Take Tim",
+      "tier": "participation",
+      "text": "Recorded a voiceover in one take.",
+      "hint": "Nail a voiceover in one take (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "views_1000",
+      "name": "Somebody's Watching",
+      "tier": "bronze",
+      "text": "A video passed 1,000 views.",
+      "hint": "Get 1,000 views on a video (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "views_10000",
+      "name": "Viral-ish",
+      "tier": "silver",
+      "text": "A video passed 10,000 views.",
+      "hint": "Get 10,000 views on a video (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "subs_100",
+      "name": "Hundred Subscribers",
+      "tier": "bronze",
+      "text": "100 subscribers on any platform.",
+      "hint": "Reach 100 subscribers (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "subs_1000",
+      "name": "Thousand Subscribers",
+      "tier": "gold",
+      "text": "1,000 subscribers on any platform. Monetization is calling.",
+      "hint": "Reach 1,000 subscribers (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "pun_master",
+      "name": "Pun Master",
+      "tier": "participation",
+      "text": "A Pack a Day title pun so good Daisy groaned.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "broad_street_strider",
+      "name": "Broad Street Strider",
+      "tier": "participation",
+      "text": "Flyers won and you hit 10k steps.",
+      "hint": "10k steps on a Flyers win day (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "process_trusted",
+      "name": "Process Trusted",
+      "tier": "participation",
+      "text": "Sixers won on a lift day.",
+      "hint": "Lift on a Sixers win day (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "phillies_opening_day",
+      "name": "Red October Training",
+      "tier": "participation",
+      "text": "Hit your food goals on Phillies Opening Day. Hot dogs resisted. Mostly.",
+      "hint": "Hit calories and protein on Phillies Opening Day (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "sideline_discipline",
+      "name": "Sideline Discipline",
+      "tier": "bronze",
+      "text": "Watched a whole Eagles game and stayed under budget.",
+      "hint": "Stay under budget on an Eagles game day (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "super_bowl_sunday",
+      "name": "Big Game, Small Plate",
+      "tier": "silver",
+      "text": "Under budget on Super Bowl Sunday. The wings were counted.",
+      "hint": "Stay under budget on Super Bowl Sunday (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "sous_chef",
+      "name": "Sous Chef Daisy",
+      "tier": "participation",
+      "text": "Cooked a meal together with Daisy.",
+      "hint": "Cook a meal with Daisy (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "co_op_clear",
+      "name": "Co-op Clear",
+      "tier": "bronze",
+      "text": "Cleared a surprise quest with Daisy's help.",
+      "hint": "Clear a surprise quest with Daisy (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "side_quest_romance",
+      "name": "Side Quest: Romance",
+      "tier": "bronze",
+      "text": "Planned a surprise for Daisy. Affection +10.",
+      "hint": "Plan a surprise for Daisy (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "date_night_logged",
+      "name": "Date Night, Logged",
+      "tier": "participation",
+      "text": "Went out with Daisy and logged every bite honestly.",
+      "hint": "Log a date night meal (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "phase_shift",
+      "name": "Phase Shift",
+      "tier": "participation",
+      "text": "Daisy's seed cycling switched phases and the meal plan switched with it.",
+      "hint": "Switch the plan for Daisy's next seed phase (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "christmas_miracle",
+      "name": "Christmas Miracle",
+      "tier": "bronze",
+      "text": "Hit protein on Christmas Day. Santa's impressed.",
+      "hint": "Hit protein on Christmas Day (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "nye_bedtime",
+      "name": "Ball Drop? Never Heard of It",
+      "tier": "participation",
+      "text": "Asleep before midnight on New Year's Eve.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "resolution_day_one",
+      "name": "Resolution Day One",
+      "tier": "bronze",
+      "text": "Worked out on New Year's Day. Most resolutions don't last a day. Yours did.",
+      "hint": "Work out on New Year's Day (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "sweetheart_deal",
+      "name": "Sweetheart Deal",
+      "tier": "participation",
+      "text": "Split dessert with Daisy on Valentine's Day.",
+      "hint": "Split dessert with Daisy on Valentine's Day (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "candy_tax",
+      "name": "Candy Tax",
+      "tier": "participation",
+      "text": "Logged Halloween candy honestly. Fun size, real calories.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "cookout_survivor",
+      "name": "Independence from Fries",
+      "tier": "participation",
+      "text": "Stayed under budget at a summer cookout.",
+      "hint": "Stay under budget at a cookout (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "easter_no_eggs",
+      "name": "Egg Hunt (No Eggs Eaten)",
+      "tier": "participation",
+      "text": "Got through Easter without a single hard-boiled egg.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "birthday_level",
+      "name": "Level Up (Birthday)",
+      "tier": "bronze",
+      "text": "Another year older. Logged the cake anyway.",
+      "hint": "Log your birthday cake (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "thanksgiving_walk",
+      "name": "Turkey Trot",
+      "tier": "bronze",
+      "text": "Got 10k steps on Thanksgiving.",
+      "hint": "10k steps on Thanksgiving (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "speedrunner",
+      "name": "Speedrunner",
+      "tier": "bronze",
+      "text": "Cleared a surprise quest within an hour of it showing up.",
+      "hint": "Clear a surprise quest within an hour of its reveal (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "clutch",
+      "name": "Clutch",
+      "tier": "participation",
+      "text": "Cleared a surprise quest after 10 PM. Cutting it close.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "cash_out",
+      "name": "Cash Out",
+      "tier": "participation",
+      "text": "Spent game winnings for the first time.",
+      "hint": "Spend game money (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "retail_therapy",
+      "name": "Retail Therapy (Earned)",
+      "tier": "participation",
+      "text": "Spent game winnings on Magic or Gunpla. Earned, not burned.",
+      "hint": "Spend game money on Magic or Gunpla (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "piggy_bank",
+      "name": "Piggy Bank",
+      "tier": "participation",
+      "text": "Moved game money to savings instead of spending it.",
+      "hint": "Save game money instead of spending it (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "achievement_inflation",
+      "name": "Achievement Inflation",
+      "tier": "participation",
+      "text": "Asked for a thousand achievements. The System is tired. The System did it anyway.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "off_the_grid",
+      "name": "Off the Grid",
+      "tier": "participation",
+      "text": "Fitbit died and a day of data went with it.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "last_call_pills",
+      "name": "Last Call",
+      "tier": "participation",
+      "text": "Took the day's pills right before bed. Technically on time.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "tax_collector",
+      "name": "Tax Collector",
+      "tier": "participation",
+      "text": "A cat stole food off your plate. Everybody pays the cat tax.",
+      "hint": "",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "chore_quest",
+      "name": "Chore Quest",
+      "tier": "participation",
+      "text": "Cleaned the basement gym. The cat box is still there, but less loud.",
+      "hint": "Clean the basement gym (Claude awards it)",
+      "manual": true
+    }
+  ]
 }
