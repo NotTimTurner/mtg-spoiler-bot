@@ -490,7 +490,7 @@ class QuestLog(unittest.TestCase):
         self.assertEqual(r.raised, "")
         board = [c for c in r.posts if "Mission board" in json.dumps(c.json)]
         self.assertEqual(len(board), 1)
-        self.assertIn("pedal about **40 min**", json.dumps(r.posts[-2].json, ensure_ascii=False))
+        self.assertIn("pedal or row about **40 min**", json.dumps(r.posts[-2].json, ensure_ascii=False))
 
 
 class PillsFromDayPage(unittest.TestCase):
