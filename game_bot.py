@@ -61,7 +61,8 @@ def pedal_minutes(steps):
         return 0
     m = -(-(STEP_TARGET - steps) // PEDAL_STEPS_PER_MIN)
     return min(60, max(10, -(-m // 5) * 5))
-DONE_KEYS = ("workout", "cook_extra", "activity", "meal_prep", "pedal_min", "pills")  # what the Day page can mark ("pills": 4 once all four are ticked in its tracker)
+DONE_KEYS = ("workout", "cook_extra", "activity", "meal_prep", "pedal_min", "pills", "weighed")  # what the Day page can mark ("pills": 4 once all four are ticked in its tracker; "weighed": true from the weigh-in row)
+WEIGH_START = "2026-12-13"  # Daily weigh-in quest (Tim, Dec 12): 10 XP for a weigh-in that day (Fitbit weight, STATS "weight" or a Day-page tap); XP only, no back-pay
 GUIDES_CHANNEL = "1573751266402635786"  # #workout-guides (Tim + Daisy)
 
 
@@ -107,6 +108,7 @@ def hits(s):
         "lift": bool(s.get("workout")),
         "pedal": None if g("pedal_min") is None else g("pedal_min") >= PEDAL_GOAL,
         "pills": None if g("pills") is None else g("pills") >= 4,
+        "weighed": bool(s.get("weighed")),
     }
 
 
@@ -118,7 +120,7 @@ def score(day, s):
              ("fat", 20, "fat < 51 g") if swap else ("sat_fat", 20, "sat fat < 15 g"),
              ("carbs", 10, "carbs < 180 g"), ("fiber", 10, "fiber 30 g+"),
              ("sat_fat", 10, "sat fat < 15 g") if swap else ("fat", 10, "fat < 51 g"),
-             ("steps", 15, "10k steps"), ("pedal", 10, "pedal/row session"), ("pills", 5, "all 4 pills")]
+             ("steps", 15, "10k steps"), ("pedal", 10, "pedal/row session"), ("pills", 5, "all 4 pills"), ("weighed", 10, "weighed in")]
     for k, pts, label in table:
         if h[k]:
             xp += pts; lines.append(f"+{pts} {label}")
@@ -1525,6 +1527,8 @@ def main():
         f = fit.get(k, {})
         if "steps" in f:
             s["steps"] = f["steps"]
+        if k >= WEIGH_START and ("weight" in f or isinstance(s.get("weight"), (int, float))):
+            s["weighed"] = True  # daily weigh-in quest (a Day-page DONE {"weighed": true} also sets it below)
     for k, fl in flags.items():  # taps from the Day page (DONE events)
         if k < GAME_START:
             continue

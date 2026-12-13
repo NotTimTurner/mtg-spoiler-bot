@@ -509,6 +509,34 @@ class PillsFromDayPage(unittest.TestCase):
         self.assertTrue(day["hits"]["pills"])
 
 
+class DailyWeighIn(unittest.TestCase):
+    """Daily weigh-in quest (from WEIGH_START): a Fitbit weight, STATS weight or a DONE {"weighed": true} earns +10 XP."""
+    def day(self, stats, flags=None, fit=None):
+        sc = scenarios.game()
+        env = {**sc["env"], "GAME_TEST_NOW": "2026-12-15T09:00:00", "GAME_TEST_STATS": json.dumps(stats),
+               "GAME_TEST_FLAGS": json.dumps(flags or {}), "GAME_TEST_FIT": json.dumps(fit or {})}
+        r = run_bot(sc["script"], sc["routes"], env, sc["files"])
+        self.assertEqual(r.raised, "")
+        return r.state("game_state.json")["days"]["2026-12-14"]
+
+    def test_weigh_in_sources(self):
+        base = {"cal": 1800, "budget": 1848}
+        none = self.day({"2026-12-14": dict(base)})
+        self.assertFalse(none["hits"]["weighed"])
+        fit = self.day({"2026-12-14": dict(base)}, fit={"2026-12-14": {"weight": 210.4}})
+        self.assertTrue(fit["hits"]["weighed"])
+        self.assertEqual(fit["xp"] - none["xp"], 10)
+        self.assertTrue(self.day({"2026-12-14": {**base, "weight": 210.4}})["hits"]["weighed"])
+        self.assertTrue(self.day({"2026-12-14": dict(base)}, flags={"2026-12-14": {"weighed": True}})["hits"]["weighed"])
+
+    def test_no_back_pay(self):
+        sc = scenarios.game()
+        env = {**sc["env"], "GAME_TEST_NOW": "2026-12-13T09:00:00",
+               "GAME_TEST_STATS": json.dumps({"2026-12-12": {"cal": 1800, "budget": 1848, "weight": 210.0}})}
+        r = run_bot(sc["script"], sc["routes"], env, sc["files"])
+        self.assertFalse(r.state("game_state.json")["days"]["2026-12-12"]["hits"]["weighed"])
+
+
 class WeekCloseBust(unittest.TestCase):
     """Week penalties double if Tim was busted on that week's Sunday, whatever the bust state when the week settles."""
     def close(self, bust):
