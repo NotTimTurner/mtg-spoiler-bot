@@ -12,6 +12,10 @@ Input: a private Google Calendar ("Tim HQ Bot", secret iCal URL in GAME_ICS_URL)
     Missing money fields count as a miss.
   * SPEND / SAVED (all-day, {"amount": N, "note": "..."}): Tim spent balance on Magic / moved money to savings.
   * MEALPLAN (Sunday, Markdown) from the Sunday meal-plan task -> #meal-plan.
+  Since Dec 2026 the same events also live in Tim's Day's own database (so Claude writes them without a
+  Google Calendar prompt). The Game sync task on Tim's PC copies them, encrypted with GAME_STATE_KEY, to
+  mailbox.enc on the `mailbox` branch; the bot reads that file and the calendar together (see mailbox_cal).
+  Older events stay on the calendar; the Day page removes one by writing a {"deleted": true} entry for it.
 
 Output (Discord webhooks): GAME_WEBHOOK_URL (#workouts: mission board edited in place, day payouts,
 weekly payday, reminders), MEALPLAN_WEBHOOK_URL, GUIDES_WEBHOOK_URL.
@@ -194,6 +198,93 @@ def get(url):
     return get_bytes(url, headers={"User-Agent": UA})
 
 
+# ---- Tim's Day database copy (mailbox.enc), read together with the calendar ----
+MAILBOX_URL = "https://raw.githubusercontent.com/NotTimTurner/mtg-spoiler-bot/mailbox/mailbox.enc"
+MAILBOX_STALE = timedelta(hours=6)   # older than this: days missing data wait instead of settling
+MAILBOX_TYPES = ("STATS", "DONE", "MEALPLAN", "SPEND", "SAVED", "GUNPLA", "VIDEO", "QUEST", "SYSPLAN", "ACH")
+MAILBOX_INFO = {"found": False, "synced": None, "items": 0}
+_CALS = {}
+
+
+def read_mailbox_file():
+    """(items, synced_at) from mailbox.enc, or (None, None) when there is no file yet or no key.
+    Any other failure raises, so a failed download can never look like deleted events."""
+    if os.environ.get("GAME_TEST_MAILBOX") is not None:  # local testing only
+        j = json.loads(os.environ["GAME_TEST_MAILBOX"]) or None
+    else:
+        key = os.environ.get("GAME_STATE_KEY", "").strip()
+        if not key:
+            return None, None
+        url = os.environ.get("MAILBOX_URL", "").strip() or MAILBOX_URL
+        try:
+            raw = get_bytes(f"{url}?t={int(time.time())}", headers={"User-Agent": UA, "Cache-Control": "no-cache"})
+        except urllib.error.HTTPError as ex:
+            if ex.code == 404:
+                return None, None
+            raise
+        from cryptography.fernet import Fernet
+        j = json.loads(Fernet(key.encode()).decrypt(raw.strip()))
+    if not j:
+        return None, None
+    synced = datetime.fromisoformat(str(j["synced_at"]))
+    synced = synced.replace(tzinfo=ET) if synced.tzinfo is None else synced.astimezone(ET)
+    return [it for it in j.get("items", []) if isinstance(it, dict)], synced
+
+
+def mailbox_events(items):
+    """Database entries -> all-day calendar events shaped like the ones the Day page used to write."""
+    import icalendar
+    out = []
+    for it in items:
+        try:
+            d = date.fromisoformat(str(it["date"])[:10])
+            kind = str(it["type"]).strip().upper()
+            uid = str(it.get("uid") or it["id"]).strip()
+        except (KeyError, ValueError, TypeError):
+            continue
+        if it.get("deleted") or kind not in MAILBOX_TYPES or not uid:
+            continue
+        desc = it.get("desc", "")
+        ev = icalendar.Event()
+        ev.add("summary", kind)
+        ev.add("dtstart", d)
+        ev.add("dtend", d + timedelta(days=1))
+        ev.add("uid", uid)
+        ev.add("description", desc if isinstance(desc, str) else json.dumps(desc, ensure_ascii=False))
+        out.append(ev)
+    return out
+
+
+def mailbox_cal(url):
+    """The mailbox calendar plus the database copy, read once per run."""
+    if url not in _CALS:
+        import icalendar
+        cal = icalendar.Calendar.from_ical(get(url))
+        items, synced = read_mailbox_file()
+        MAILBOX_INFO.update(found=items is not None, synced=synced, items=len(items or []))
+        # A removal on the Day page leaves a {"deleted": true} entry naming the event; it hides calendar events too.
+        gone = {str(it.get("uid") or it.get("id") or "").split("@")[0] for it in items or [] if it.get("deleted")} - {""}
+        if gone:
+            cal.subcomponents = [c for c in cal.subcomponents
+                                 if not (c.name == "VEVENT" and str(c.get("UID", "")).split("@")[0] in gone)]
+        for ev in mailbox_events(items or []):
+            cal.add_component(ev)
+        _CALS[url] = cal
+    return _CALS[url]
+
+
+def mailbox_fresh():
+    """Time the bot has every Day-page tap up to, or None while the database copy isn't in use."""
+    return MAILBOX_INFO["synced"] if MAILBOX_INFO["found"] else None
+
+
+def settle_day(today, now, fresh):
+    """`today` for settling: while the database copy is stale (PC off), days missing data wait instead of failing."""
+    if fresh is None or now - fresh <= MAILBOX_STALE:
+        return today
+    return min(today, fresh.date())
+
+
 def send(url, payload, edit_id=None):
     if DRY_RUN:
         log("WOULD", "EDIT" if edit_id else "POST", json.dumps(payload, ensure_ascii=False)[:1800])
@@ -209,7 +300,7 @@ def send(url, payload, edit_id=None):
 def read_mailbox(url, since):
     import icalendar
     import recurring_ical_events
-    cal = icalendar.Calendar.from_ical(get(url))
+    cal = mailbox_cal(url)
     start = datetime.combine(since, datetime.min.time(), ET)
     stats, plans, moves, flags = {}, {}, [], {}
     for ev in recurring_ical_events.of(cal).between(start, datetime.now(ET) + timedelta(days=2)):
@@ -959,7 +1050,7 @@ def read_builds(url):
     """GUNPLA events in the mailbox calendar -> {key: (kit, grade, stage)}. A stage only counts with a photo."""
     import icalendar
     import recurring_ical_events
-    cal = icalendar.Calendar.from_ical(get(url))
+    cal = mailbox_cal(url)
     start = datetime.combine(date.fromisoformat(GAME_START), datetime.min.time(), ET)
     out = {}
     for ev in recurring_ical_events.of(cal).between(start, datetime.now(ET) + timedelta(days=2)):
@@ -983,7 +1074,7 @@ def read_videos(url):
     """VIDEO events in the mailbox calendar -> {link key: (kind, title)}. A video only counts with an http(s) link."""
     import icalendar
     import recurring_ical_events
-    cal = icalendar.Calendar.from_ical(get(url))
+    cal = mailbox_cal(url)
     start = datetime.combine(date.fromisoformat(GAME_START), datetime.min.time(), ET)
     out = {}
     for ev in recurring_ical_events.of(cal).between(start, datetime.now(ET) + timedelta(days=2)):
@@ -1134,7 +1225,7 @@ def read_system_events(url):
         return t.get("quests", {}), set(t.get("done", [])), t.get("ach", {})
     import icalendar
     import recurring_ical_events
-    cal = icalendar.Calendar.from_ical(get(url))
+    cal = mailbox_cal(url)
     start = datetime.combine(date.fromisoformat(ACH_FROM), datetime.min.time(), ET)
     quests, done, ach = {}, set(), {}
     for ev in recurring_ical_events.of(cal).between(start, datetime.now(ET) + timedelta(days=4)):
@@ -1184,7 +1275,7 @@ def _due_text(dt):
     return f"{dt:%a %b} {dt.day}, {dt.strftime('%I:%M %p').lstrip('0')}"
 
 
-def system_quests(state, quests, done, now):
+def system_quests(state, quests, done, now, fresh=None):
     """Reveal posts and payouts for surprise quests. Returns (embeds to post, wallet notes)."""
     sysst = state.setdefault("system", {})
     rec, revealed = sysst.setdefault("quests", {}), sysst.setdefault("revealed", [])
@@ -1217,7 +1308,7 @@ def system_quests(state, quests, done, now):
             rec[qid] = {"result": "won", "amount": pay, "xp": q["xp"], "date": q["date"], "title": q["title"]}
             notes.append(f"⚔️ [SYSTEM] Quest cleared: **{q['title']}** {fmt(pay)} · +{q['xp']} XP"
                          + ("" if pay == q["reward"] else f" (weekly ${SQ_WEEK_CAP} cap)"))
-        elif now >= due + timedelta(minutes=30):
+        elif now >= due + timedelta(minutes=30) and (fresh is None or fresh >= due):  # only once taps are synced past the deadline
             pen = q["penalty"] * (BUST_MULT if is_busted_on(state, due.date().isoformat()) else 1)
             if pen:
                 led["sq:" + qid] = {"amount": -pen, "date": q["date"], "note": "surprise quest failed: " + q["title"]}
@@ -1501,6 +1592,14 @@ def main():
         flags = json.loads(os.environ.get("GAME_TEST_FLAGS", "{}"))
     else:
         stats, plans, moves, flags = read_mailbox(url, date.fromisoformat(GAME_START) - timedelta(days=7))
+        if MAILBOX_INFO["found"]:
+            state["mailboxSeen"] = True
+            log(f"Game: database copy ok, {MAILBOX_INFO['items']} entries, synced {MAILBOX_INFO['synced']:%m-%d %H:%M}")
+        elif state.get("mailboxSeen") and os.environ.get("GAME_STATE_KEY", "").strip():
+            # The copy existed before: playing without it would undo its spends, quests and Gunpla stages.
+            log("Game: mailbox.enc is missing; skipping this run so nothing gets undone")
+            beat("game", skip="mailbox.enc missing")
+            return
     weights = {k: v for k, v in stats.items()}  # keep pre-start weights for the first weekly comparison
     stats = {k: v for k, v in stats.items() if k >= GAME_START or "weight" in v}
     fit = {}
@@ -1573,7 +1672,7 @@ def main():
         state["days"][d] = {"xp": xp, "hits": h, "sig": sig}
         changed.append((d, s, xp, h, lines, bool(old)))
 
-    msgs = settle(state, weights, today, fit)
+    msgs = settle(state, weights, settle_day(today, now, mailbox_fresh()), fit)
     notes = apply_moves(state, moves)
     try:  # hobby quests (XP only); never allowed to break the game
         if not os.environ.get("GAME_TEST_STATS"):
@@ -1587,7 +1686,7 @@ def main():
     sys_posts, sq = [], {}
     try:  # The System: surprise quests + achievements; never allowed to break the game
         sq, sq_done, ach_manual = read_system_events(url)
-        sys_posts, sq_notes = system_quests(state, sq, sq_done, now)
+        sys_posts, sq_notes = system_quests(state, sq, sq_done, now, mailbox_fresh())
         notes += sq_notes
         sys_posts += achievements_check(state, stats, fit, today, ach_manual)
     except Exception as ex:
