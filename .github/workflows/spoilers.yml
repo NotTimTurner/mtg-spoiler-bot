@@ -103,6 +103,7 @@ jobs:
         continue-on-error: true
         env:
           GAME_ICS_URL: ${{ secrets.GAME_ICS_URL }}
+          GAME_STATE_KEY: ${{ secrets.GAME_STATE_KEY }}   # decrypts mailbox.enc (Tim's Day entries from the PC's Game sync)
           GAME_WEBHOOK_URL: ${{ secrets.GAME_WEBHOOK_URL }}
           TIM_DISCORD_ID: ${{ secrets.TIM_DISCORD_ID }}   # optional; quest reveals @mention Tim
           MEALPLAN_WEBHOOK_URL: ${{ secrets.MEALPLAN_WEBHOOK_URL }}
