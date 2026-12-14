@@ -57,14 +57,19 @@ FULL_SETS_FROM = "2026-12-28"  # first month: 2 sets of 12 with lighter weight (
 PEDAL_GOAL = 10  # minutes for the pedal XP bonus (Concept2 rower minutes count as pedal_min too, Tim Dec 10)
 STEP_TARGET = 10000  # Tim's daily step target; short of it at 5 PM -> pedal to catch up
 PEDAL_STEPS_PER_MIN = 100  # rough steps Fitbit credits per pedal minute (tune if it reads differently)
+ROW_STEPS_PER_MIN = 200  # Concept2 rowing racks up steps much faster than the pedal (Tim, Dec 14); tune from a real row
+WALK_ONLY_UNDER = 50  # this few steps short -> a lap around the house, not the pedal (Tim, Dec 14)
 
 
-def pedal_minutes(steps):
-    """Minutes of pedaling to reach STEP_TARGET from `steps` (0 = not needed), rounded up to 5, 10..60."""
+def pedal_minutes(steps, per_min=PEDAL_STEPS_PER_MIN):
+    """Whole minutes (rounded up, max 60) to reach STEP_TARGET from `steps` at `per_min` steps a minute; 0 = not needed."""
     if steps is None or steps >= STEP_TARGET:
         return 0
-    m = -(-(STEP_TARGET - steps) // PEDAL_STEPS_PER_MIN)
-    return min(60, max(10, -(-m // 5) * 5))
+    return min(60, -(-(STEP_TARGET - steps) // per_min))
+
+
+def row_minutes(steps):
+    return pedal_minutes(steps, ROW_STEPS_PER_MIN)
 DONE_KEYS = ("workout", "cook_extra", "activity", "meal_prep", "pedal_min", "pills", "weighed")  # what the Day page can mark ("pills": 4 once all four are ticked in its tracker; "weighed": true from the weigh-in row)
 WEIGH_START = "2026-12-13"  # Daily weigh-in quest (Tim, Dec 12): 10 XP for a weigh-in that day (Fitbit weight, STATS "weight" or a Day-page tap); XP only, no back-pay
 GUIDES_CHANNEL = "1573751266402635786"  # #workout-guides (Tim + Daisy)
@@ -731,12 +736,16 @@ REMINDERS = [
 
 def pedal_line(steps):
     if steps is None:
-        return f"🚲 Couldn't read your Fitbit steps. If you're under {STEP_TARGET:,}, pedal or row to catch up (about {PEDAL_STEPS_PER_MIN} steps a minute)."
+        return (f"🚲 Couldn't read your Fitbit steps. If you're under {STEP_TARGET:,}, pedal (about {PEDAL_STEPS_PER_MIN} steps a minute) "
+                f"or row (about {ROW_STEPS_PER_MIN} a minute) to catch up.")
     m = pedal_minutes(steps)
     if not m:
         return f"✅ {steps:,} steps: {STEP_TARGET // 1000}k done, no pedal or row needed today."
-    return (f"🚲 {steps:,} steps so far ({STEP_TARGET - steps:,} short of {STEP_TARGET // 1000}k): "
-            f"pedal or row about **{m} min** tonight, or walk it off.")
+    short = STEP_TARGET - steps
+    if short < WALK_ONLY_UNDER:
+        return f"🚶 {steps:,} steps: only {short:,} to go. A quick lap around the house does it, no pedal needed."
+    return (f"🚲 {steps:,} steps so far ({short:,} short of {STEP_TARGET // 1000}k): "
+            f"pedal about **{m} min** or row about **{row_minutes(steps)} min** tonight, or walk it off.")
 
 
 def is_busted_on(state, d):
