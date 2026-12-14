@@ -490,14 +490,14 @@ class QuestLog(unittest.TestCase):
         self.assertEqual(r.raised, "")
         board = [c for c in r.posts if "Mission board" in json.dumps(c.json)]
         self.assertEqual(len(board), 1)
-        self.assertIn("pedal about **36 min** or row about **18 min**", json.dumps(r.posts[-2].json, ensure_ascii=False))
+        self.assertIn("pedal about **36 min** or row about **19 min**", json.dumps(r.posts[-2].json, ensure_ascii=False))
 
     def test_pedal_minutes_scale_with_steps_left(self):
         gb = import_bot("game_bot")
         self.assertEqual(gb.pedal_minutes(9996), 1)    # 4 steps short: no 10-minute floor any more
         self.assertEqual(gb.pedal_minutes(9850), 2)
         self.assertEqual(gb.pedal_minutes(6400), 36)
-        self.assertEqual(gb.row_minutes(6400), 18)     # rowing counts steps faster than the pedal
+        self.assertEqual(gb.row_minutes(6400), 19)     # rowing counts steps faster than the pedal
         self.assertEqual(gb.pedal_minutes(0), 60)      # capped
         self.assertEqual(gb.pedal_minutes(10000), 0)
         self.assertIn("lap around the house", gb.pedal_line(9996))

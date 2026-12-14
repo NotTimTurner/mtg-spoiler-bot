@@ -56,8 +56,8 @@ WORKOUTS = {  # 3-day full-body split (full sets; until FULL_SETS_FROM it's 2 se
 FULL_SETS_FROM = "2026-12-28"  # first month: 2 sets of 12 with lighter weight (carries 2×40 / 2×30 steps, planks 2×30 s)
 PEDAL_GOAL = 10  # minutes for the pedal XP bonus (Concept2 rower minutes count as pedal_min too, Tim Dec 10)
 STEP_TARGET = 10000  # Tim's daily step target; short of it at 5 PM -> pedal to catch up
-PEDAL_STEPS_PER_MIN = 100  # rough steps Fitbit credits per pedal minute (tune if it reads differently)
-ROW_STEPS_PER_MIN = 200  # Concept2 rowing racks up steps much faster than the pedal (Tim, Dec 14); tune from a real row
+PEDAL_STEPS_PER_MIN = 100  # light pedaling ~3.5-4.0 MET (2024 Compendium 01210/01214) vs walking 2.8-3.4 mph 3.8 MET at ~100 steps a minute
+ROW_STEPS_PER_MIN = 190  # Concept2 rowing, general 7.3 MET (2024 Compendium 02070), ~1.9x walking effort (Tim, Dec 14)
 WALK_ONLY_UNDER = 50  # this few steps short -> a lap around the house, not the pedal (Tim, Dec 14)
 
 
