@@ -1,8 +1,5 @@
 {
  "Gematsu": [
-  "https://www.gematsu.com/?p=1090061",
-  "https://www.gematsu.com/?p=1090036",
-  "https://www.gematsu.com/?p=1089112",
   "https://www.gematsu.com/?p=1089001",
   "https://www.gematsu.com/?p=1089506",
   "https://www.gematsu.com/?p=1089980",
@@ -299,7 +296,10 @@
   "https://www.gematsu.com/?p=1093955",
   "https://www.gematsu.com/?p=1093965",
   "https://www.gematsu.com/?p=1093351",
-  "https://www.gematsu.com/?p=1093971"
+  "https://www.gematsu.com/?p=1093971",
+  "https://www.gematsu.com/?p=1093968",
+  "https://www.gematsu.com/?p=1093703",
+  "https://www.gematsu.com/?p=1093767"
  ],
  "Gundam Kits Collection": [
   "tag:blogger.com,1999:blog-2843776878474871717.post-9070179508349282546",
@@ -546,6 +546,7 @@
   "urn:uuid:6f8c5db6-87da-4609-8992-b3b1f6cbb956",
   "urn:uuid:4d3f8e99-7051-4eb2-a3df-00ae81f7b9ae",
   "urn:uuid:93f0eed3-6a41-4d15-a842-e09ebbb025dc",
-  "urn:uuid:0da3a7d7-4a4a-454f-9d39-2928a06729ea"
+  "urn:uuid:0da3a7d7-4a4a-454f-9d39-2928a06729ea",
+  "urn:uuid:a22702a3-ef16-42fa-b2d4-e160384c3d00"
  ]
 }
