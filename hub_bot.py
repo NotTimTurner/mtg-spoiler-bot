@@ -5,7 +5,9 @@ Hub bot: Tim's personal Discord posts that need no Claude.
 1. #today (Tim HQ): one morning post at ~6:30 AM ET with Norristown weather,
    today's events from Tim's personal Google calendars (private iCal URLs),
    Pokémon GO events running today, and the 10k-step goal.
-2. #shiny-dex: one pinned progress card, edited in place whenever
+2. #reminders (Tim HQ): one morning post at ~6:30 AM ET of what's due: birthdays,
+   renewals and other dated reminders, holidays and countdowns (today, this week, next 30 days).
+3. #shiny-dex: one pinned progress card, edited in place whenever
    missing_shinies.json changes (delete a slug from it when you catch one).
 
 State: hub_state.json. Never fails the workflow.
@@ -16,9 +18,13 @@ Env vars:
   FOOD_ICS_URL        secret iCal URL of the Food Calender (dinner tonight / thaw for tomorrow)
   BIRTHDAYS_ICS_URL   secret iCal URL of a birthdays calendar (optional)
   TODAY_COUNTDOWNS    lines "YYYY-MM-DD|label" (one-off) or "MM-DD|label" (every year)
+  REMINDERS_WEBHOOK_URL  webhook in #reminders (no post until it's set)
+  REMINDERS           more dated lines for #reminders, like TODAY_COUNTDOWNS plus "DD|label"
+                      for every month (renewals), e.g. "15|Netflix renews" or "03-01|Car registration"
   SHINY_WEBHOOK_URL   webhook in #shiny-dex
   DRY_RUN=1           print instead of posting
   FORCE_TODAY=1       post #today now even if already posted / too early
+  FORCE_REMINDERS=1   post #reminders now even if already posted / too early
 """
 import json
 import os
@@ -377,6 +383,75 @@ def post_today(state, now):
     beat("today", ok=True, posted=0 if DRY_RUN else 1)
 
 
+# ---------- #reminders ----------
+
+def dated_items(text, today, horizon):
+    """(date, label) within `horizon` days from lines "YYYY-MM-DD|label" (once), "MM-DD|label"
+    (every year) or "DD|label" (every month; a day the month lacks falls on its last day)."""
+    out = []
+    for line in (text or "").splitlines():
+        if "|" not in line:
+            continue
+        when, label = (x.strip() for x in line.split("|", 1))
+        try:
+            if len(when) <= 2:  # DD, every month
+                day = int(when)
+                if not 1 <= day <= 31:
+                    continue
+                y, m = today.year, today.month
+                for _ in range(3):
+                    nxt = date(y + m // 12, m % 12 + 1, 1)
+                    out.append((min(date(y, m, 1) + timedelta(days=day - 1), nxt - timedelta(days=1)), label))
+                    y, m = nxt.year, nxt.month
+            elif len(when) == 5:  # MM-DD, every year
+                for y in (today.year, today.year + 1):
+                    out.append((date.fromisoformat(f"{y}-{when}"), label))
+            else:
+                out.append((date.fromisoformat(when), label))
+        except ValueError:
+            continue
+    return [(d, l) for d, l in out if 0 <= (d - today).days <= horizon]
+
+
+def reminder_items(today, horizon=30):
+    items = [(d, f"🔁 {l}") for d, l in dated_items(os.environ.get("REMINDERS", ""), today, horizon)]
+    items += [(d, f"⏳ {l}") for d, l in dated_items(os.environ.get("TODAY_COUNTDOWNS", ""), today, horizon)]
+    items += [(d, f"🎉 {l}") for d, l in holidays(today.year) + holidays(today.year + 1)
+              if 0 <= (d - today).days <= horizon]
+    url = os.environ.get("BIRTHDAYS_ICS_URL", "").strip()
+    if url:
+        items += [(d, f"🎂 {title}") for _, _, title, d in ics_events(url, today, days=horizon + 1)]
+    return sorted(set(items))
+
+
+def post_reminders(state, now):
+    hook = os.environ.get("REMINDERS_WEBHOOK_URL", "")
+    if not hook and not DRY_RUN:
+        return  # not hooked up yet (see the docstring); nothing to alert about
+    today = now.date()
+    force = os.environ.get("FORCE_REMINDERS") == "1"
+    if not force and (state.get("remindersPosted") == today.isoformat() or now.time() < POST_AFTER):
+        return
+    groups = {"Today": [], "This week": [], "Next 30 days": []}
+    for d, label in reminder_items(today):
+        n = (d - today).days
+        if n == 0:
+            groups["Today"].append(f"**{label}**")
+        else:
+            key = "This week" if n <= 7 else "Next 30 days"
+            groups[key].append(f"{label} · {d:%a %b} {d.day}" + (" (tomorrow)" if n == 1 else f" ({n} days)"))
+    fields = [{"name": k, "value": "\n".join(v)[:1024], "inline": False} for k, v in groups.items() if v]
+    embed = {"title": f"Reminders · {today:%A, %B} {today.day}", "color": 0x7E57C2,
+             "description": None if fields else "Nothing due in the next 30 days.",
+             "fields": fields, "footer": {"text": "Tim HQ · daily · birthdays, renewals, countdowns"}}
+    if embed["description"] is None:
+        del embed["description"]
+    webhook_send(hook, {"username": "Reminders", "embeds": [embed], "allowed_mentions": {"parse": []}})
+    state["remindersPosted"] = today.isoformat()
+    log(f"Reminders: posted ({sum(map(len, groups.values()))} items)")
+    beat("reminders", ok=True, posted=0 if DRY_RUN else 1)
+
+
 # ---------- #shiny-dex ----------
 
 def post_shiny(state, now):
@@ -427,13 +502,15 @@ def main():
             recap_lines(state)
         except Exception:
             pass
-    for part in (post_today, post_shiny):
+    for part in (post_today, post_reminders, post_shiny):
         try:
             part(state, now)
         except Exception as ex:
             log(f"Hub bot: {part.__name__} error: {type(ex).__name__}: {str(ex)[:200]}")
             if part is post_today:
                 beat("today", error=ex)
+            elif part is post_reminders:
+                beat("reminders", error=ex)
         time.sleep(1)
     if not DRY_RUN:
         save_json(STATE_FILE, state)

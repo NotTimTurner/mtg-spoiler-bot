@@ -440,6 +440,33 @@ class Hub(unittest.TestCase):
         last = {"start": "2026-12-01T10:00:00.000", "end": "2026-12-05T20:00:00.000"}
         self.assertEqual(hub.pogo_when(date(2026, 12, 1), d, last, d), "last day, ends 8:00 PM local")
 
+    def test_reminder_dates(self):
+        from datetime import date
+        from harness import import_bot
+        hub = import_bot("hub_bot")
+        today = date(2026, 12, 20)
+        got = hub.dated_items("31|Card renews\n01-05|Car registration\n2026-12-22|Dentist\n2025-01-01|Past\nnot a line", today, 45)
+        self.assertIn((date(2026, 12, 31), "Card renews"), got)
+        self.assertIn((date(2027, 1, 31), "Card renews"), got)
+        self.assertIn((date(2027, 1, 5), "Car registration"), got)
+        self.assertIn((date(2026, 12, 22), "Dentist"), got)
+        self.assertNotIn("Past", [l for _, l in got])
+        feb = hub.dated_items("31|X", date(2027, 2, 1), 30)
+        self.assertEqual(feb[0][0], date(2027, 2, 28))       # short month: last day
+
+    def test_reminders_post_when_hooked_up(self):
+        from harness import hook
+        r = run("hub")
+        self.assertEqual(len(r.posts), 2)                     # no #reminders post without its webhook
+        sc = scenarios.hub()
+        sc["env"].update(REMINDERS_WEBHOOK_URL=hook("reminders"), FORCE_REMINDERS="1", REMINDERS="05|Test renewal")
+        r = run_bot(sc["script"], sc["routes"], sc["env"], sc["files"])
+        rem = [c.json for c in r.posts if c.json and c.json.get("username") == "Reminders"]
+        self.assertEqual(len(rem), 1)
+        text = json.dumps(rem[0], ensure_ascii=False)
+        self.assertIn("Test renewal", text)
+        self.assertEqual(r.state("hub_state.json")["remindersPosted"][:2], "20")
+
 
 def failing_on(call_number, then=None):
     """Fake Discord that fails the Nth call with a 500, otherwise answers like discord()."""
