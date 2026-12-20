@@ -7,6 +7,8 @@
 //
 // Runs about once an hour (when the last attempt was 55+ minutes ago) to keep PSN logins low.
 // State (last check time, titles) is kept in trophies_state.json.
+// Once a day it also saves Tim's whole trophy library (every game, counts, platinums)
+// as "library" in that file, so the full list can be read from the bot-state branch.
 // Never fails the workflow.
 //
 // Env vars: PSN_NPSSO, TROPHIES_WEBHOOK_URL, FORCE=1 (ignore the hourly limit)
@@ -93,11 +95,18 @@ async function main() {
     return;
   }
 
+  let library = state && state.library;
+  try {
+    library = await fetchLibrary(auth, library);
+  } catch (e) {
+    console.log(`Trophies: library snapshot failed: ${e.message}`);
+  }
+
   const week = (state && state.week) || [];
   const { trophyTitles } = await getUserTitles(auth, "me", { limit: 50 });
   if (!state) {
     const plats = trophyTitles.filter((t) => t.earnedTrophies.platinum > 0).length;
-    saveState({ lastCheck: runStart, authWarned: false });
+    saveState({ lastCheck: runStart, authWarned: false, library });
     await post({ content: `Trophy feed connected. Watching ${trophyTitles.length} recent games (${plats} with platinums). New trophies will show up here.` });
     console.log("Trophies: first run, state saved");
     return;
@@ -156,7 +165,7 @@ async function main() {
       type: newest.trophyType, at: newest.earnedDateTime };
     for (const x of fresh) week.push({ game: t.trophyTitleName, type: x.trophyType, at: x.earnedDateTime });
     doneUntil[t.npCommunicationId] = newest.earnedDateTime;
-    saveState({ ...state, week, lastTrophy, doneUntil, lastAttempt: runStart });
+    saveState({ ...state, week, lastTrophy, doneUntil, lastAttempt: runStart, library });
   }
   const recapDate = await weeklyRecap(week, state.lastRecap);
   let nowPlaying = { id: state.nowPlayingId, sig: state.nowPlayingSig };
@@ -169,9 +178,37 @@ async function main() {
   // the whole check finished: lastCheck moves to this run's start, so doneUntil is no longer needed
   saveState({ lastCheck: runStart, lastAttempt: runStart, authWarned: false, lastRecap: recapDate || state.lastRecap,
     week: week.filter((w) => new Date(w.at).getTime() > cutoff), lastTrophy,
-    nowPlayingId: nowPlaying.id, nowPlayingSig: nowPlaying.sig });
+    nowPlayingId: nowPlaying.id, nowPlayingSig: nowPlaying.sig, library });
   console.log(`${count} trophy(s) posted`);
   beat({ ok: true, posted: count });
+}
+
+// Whole trophy library, refreshed at most once a day (LIBRARY=1 forces it).
+// One row per game: name, platform, progress %, earned and defined counts as
+// [bronze, silver, gold, platinum], and when it last changed. Newest first.
+async function fetchLibrary(auth, prev) {
+  if (prev && prev.at && Date.now() - new Date(prev.at).getTime() < 20 * 3600e3 && process.env.LIBRARY !== "1") {
+    return prev;
+  }
+  const titles = [];
+  for (let offset = 0; ; ) {
+    const r = await getUserTitles(auth, "me", { limit: 800, offset });
+    const page = r.trophyTitles || [];
+    titles.push(...page);
+    offset += page.length;
+    if (!page.length || offset >= (r.totalItemCount || 0)) break;
+  }
+  const counts = (o) => ["bronze", "silver", "gold", "platinum"].map((k) => (o && o[k]) || 0);
+  const games = titles
+    .sort((a, b) => new Date(b.lastUpdatedDateTime) - new Date(a.lastUpdatedDateTime))
+    .map((t) => ({
+      name: t.trophyTitleName, platform: t.trophyTitlePlatform, progress: t.progress,
+      earned: counts(t.earnedTrophies), defined: counts(t.definedTrophies),
+      last: String(t.lastUpdatedDateTime || "").slice(0, 10),
+    }));
+  const total = games.reduce((a, g) => a.map((n, i) => n + g.earned[i]), [0, 0, 0, 0]);
+  console.log(`Trophies: library snapshot, ${games.length} games, ${total[3]} platinums`);
+  return { at: new Date().toISOString(), games: games.length, earned: total, list: games };
 }
 
 // "Now Playing" card in #trophies: one message the bot keeps editing (Tim pins it).
