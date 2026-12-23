@@ -79,6 +79,7 @@ jobs:
           GAMING_NEWS_WEBHOOK_URL: ${{ secrets.GAMING_NEWS_WEBHOOK_URL }}
           GUNPLA_NEWS_WEBHOOK_URL: ${{ secrets.GUNPLA_NEWS_WEBHOOK_URL }}
           MTG_NEWS_WEBHOOK_URL: ${{ secrets.MTG_NEWS_WEBHOOK_URL }}
+          FF14_NEWS_WEBHOOK_URL: ${{ secrets.FF14_NEWS_WEBHOOK_URL }}
           DEALS_DISCORD_WEBHOOK_URL: ${{ secrets.DEALS_DISCORD_WEBHOOK_URL }}
         run: python3 rss_bot.py
 
