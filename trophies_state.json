@@ -1,0 +1,2224 @@
+{
+ "lastCheck": "2026-12-20T03:15:41.215Z",
+ "lastAttempt": "2026-12-23T08:31:08.077Z",
+ "authWarned": true,
+ "lastRecap": "2026-12-06",
+ "week": [
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-18T22:46:45Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-18T22:58:59Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-18T23:00:10Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-18T23:02:32Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-18T23:16:29Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-18T23:34:35Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-19T00:08:45Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-19T03:01:47Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-19T03:02:13Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-19T03:40:42Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-19T03:56:11Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T04:05:06Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T04:17:21Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T18:57:28Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-19T18:59:11Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T19:27:17Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-19T19:58:43Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T20:09:52Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T20:12:07Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T20:23:53Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T20:52:29Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T20:58:16Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "gold",
+   "at": "2026-12-19T20:58:29Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T21:03:29Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T21:14:37Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T21:14:52Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "gold",
+   "at": "2026-12-19T21:15:05Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "bronze",
+   "at": "2026-12-19T21:25:45Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "gold",
+   "at": "2026-12-19T21:34:01Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "silver",
+   "at": "2026-12-19T21:34:01Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "gold",
+   "at": "2026-12-19T21:36:28Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "platinum",
+   "at": "2026-12-19T21:36:48Z"
+  },
+  {
+   "game": "Quadrillion Carrots",
+   "type": "gold",
+   "at": "2026-12-19T21:36:48Z"
+  },
+  {
+   "game": "Grand Theft Auto VI",
+   "type": "bronze",
+   "at": "2026-12-14T02:44:00Z"
+  },
+  {
+   "game": "Grand Theft Auto VI",
+   "type": "bronze",
+   "at": "2026-12-19T15:13:04Z"
+  },
+  {
+   "game": "Grand Theft Auto VI",
+   "type": "bronze",
+   "at": "2026-12-19T16:22:40Z"
+  }
+ ],
+ "lastTrophy": {
+  "game": "Grand Theft Auto VI",
+  "name": "Hot Together",
+  "type": "bronze",
+  "at": "2026-12-19T16:22:40Z"
+ },
+ "nowPlayingId": "1572735736891969698",
+ "nowPlayingSig": "NPWR21085_00|13|18|2026-12-19T16:22:40Z",
+ "library": {
+  "at": "2026-12-20T03:15:42.403Z",
+  "games": 112,
+  "earned": [
+   2131,
+   583,
+   160,
+   27
+  ],
+  "list": [
+   {
+    "name": "Grand Theft Auto VI",
+    "platform": "PS5",
+    "progress": 18,
+    "earned": [
+     13,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     46,
+     6,
+     2,
+     1
+    ],
+    "last": "2026-12-20"
+   },
+   {
+    "name": "Quadrillion Carrots",
+    "platform": "PS5",
+    "progress": 100,
+    "earned": [
+     14,
+     13,
+     5,
+     1
+    ],
+    "defined": [
+     14,
+     13,
+     5,
+     1
+    ],
+    "last": "2026-12-19"
+   },
+   {
+    "name": "FINAL FANTASY RESONANCE",
+    "platform": "PS5",
+    "progress": 100,
+    "earned": [
+     28,
+     7,
+     4,
+     1
+    ],
+    "defined": [
+     28,
+     7,
+     4,
+     1
+    ],
+    "last": "2026-11-24"
+   },
+   {
+    "name": "Monster Hunter Wilds",
+    "platform": "PS5",
+    "progress": 81,
+    "earned": [
+     35,
+     11,
+     0,
+     0
+    ],
+    "defined": [
+     36,
+     11,
+     2,
+     1
+    ],
+    "last": "2026-11-17"
+   },
+   {
+    "name": "Baldur's Gate 3",
+    "platform": "PS5",
+    "progress": 63,
+    "earned": [
+     36,
+     2,
+     1,
+     0
+    ],
+    "defined": [
+     47,
+     4,
+     3,
+     1
+    ],
+    "last": "2026-11-16"
+   },
+   {
+    "name": "FINAL FANTASY VII REMAKE",
+    "platform": "PS5",
+    "progress": 97,
+    "earned": [
+     49,
+     10,
+     2,
+     1
+    ],
+    "defined": [
+     49,
+     11,
+     2,
+     1
+    ],
+    "last": "2026-11-01"
+   },
+   {
+    "name": "OCTOPATH TRAVELER",
+    "platform": "PS5",
+    "progress": 81,
+    "earned": [
+     6,
+     18,
+     2,
+     0
+    ],
+    "defined": [
+     6,
+     18,
+     4,
+     1
+    ],
+    "last": "2026-10-27"
+   },
+   {
+    "name": "The Witcher 3: Wild Hunt",
+    "platform": "PS5",
+    "progress": 100,
+    "earned": [
+     68,
+     8,
+     2,
+     1
+    ],
+    "defined": [
+     68,
+     8,
+     2,
+     1
+    ],
+    "last": "2026-10-26"
+   },
+   {
+    "name": "FINAL FANTASY IX",
+    "platform": "PS4",
+    "progress": 1,
+    "earned": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     44,
+     4,
+     3,
+     1
+    ],
+    "last": "2026-09-16"
+   },
+   {
+    "name": "FINAL FANTASY VIII Remastered",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     14,
+     16,
+     4,
+     1
+    ],
+    "defined": [
+     14,
+     16,
+     4,
+     1
+    ],
+    "last": "2026-09-16"
+   },
+   {
+    "name": "FINAL FANTASY XIV Online",
+    "platform": "PS5",
+    "progress": 16,
+    "earned": [
+     35,
+     9,
+     0,
+     0
+    ],
+    "defined": [
+     187,
+     55,
+     4,
+     1
+    ],
+    "last": "2026-09-12"
+   },
+   {
+    "name": "FINAL FANTASY VII",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     13,
+     13,
+     5,
+     1
+    ],
+    "defined": [
+     13,
+     13,
+     5,
+     1
+    ],
+    "last": "2026-03-10"
+   },
+   {
+    "name": "FINAL FANTASY VI",
+    "platform": "PS4",
+    "progress": 91,
+    "earned": [
+     18,
+     14,
+     3,
+     0
+    ],
+    "defined": [
+     18,
+     14,
+     4,
+     1
+    ],
+    "last": "2026-02-22"
+   },
+   {
+    "name": "Red Dead Redemption",
+    "platform": "PS5",
+    "progress": 7,
+    "earned": [
+     5,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     44,
+     4,
+     3,
+     1
+    ],
+    "last": "2026-01-23"
+   },
+   {
+    "name": "DEATH STRANDING DIRECTOR'S CUT",
+    "platform": "PS5",
+    "progress": 27,
+    "earned": [
+     19,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     58,
+     3,
+     1,
+     1
+    ],
+    "last": "2026-01-16"
+   },
+   {
+    "name": "DARK SOULS™: REMASTERED",
+    "platform": "PS4",
+    "progress": 5,
+    "earned": [
+     4,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     18,
+     20,
+     2,
+     1
+    ],
+    "last": "2025-10-16"
+   },
+   {
+    "name": "Split Fiction",
+    "platform": "PS5",
+    "progress": 44,
+    "earned": [
+     3,
+     1,
+     4,
+     0
+    ],
+    "defined": [
+     7,
+     5,
+     8,
+     1
+    ],
+    "last": "2025-10-03"
+   },
+   {
+    "name": "Bloodborne",
+    "platform": "PS4",
+    "progress": 70,
+    "earned": [
+     24,
+     8,
+     3,
+     0
+    ],
+    "defined": [
+     24,
+     8,
+     7,
+     1
+    ],
+    "last": "2025-10-01"
+   },
+   {
+    "name": "The Elder Scrolls IV: Oblivion Remastered",
+    "platform": "PS5",
+    "progress": 97,
+    "earned": [
+     45,
+     13,
+     1,
+     1
+    ],
+    "defined": [
+     45,
+     14,
+     1,
+     1
+    ],
+    "last": "2025-07-28"
+   },
+   {
+    "name": "FINAL FANTASY V",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     22,
+     12,
+     4,
+     1
+    ],
+    "defined": [
+     22,
+     12,
+     4,
+     1
+    ],
+    "last": "2025-07-24"
+   },
+   {
+    "name": "FINAL FANTASY Ⅳ",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     14,
+     9,
+     6,
+     1
+    ],
+    "defined": [
+     14,
+     9,
+     6,
+     1
+    ],
+    "last": "2025-07-03"
+   },
+   {
+    "name": "FINAL FANTASY Ⅲ",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     16,
+     8,
+     6,
+     1
+    ],
+    "defined": [
+     16,
+     8,
+     6,
+     1
+    ],
+    "last": "2025-06-24"
+   },
+   {
+    "name": "FINAL FANTASY Ⅱ",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     15,
+     5,
+     7,
+     1
+    ],
+    "defined": [
+     15,
+     5,
+     7,
+     1
+    ],
+    "last": "2025-06-19"
+   },
+   {
+    "name": "FINAL FANTASY",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     10,
+     6,
+     7,
+     1
+    ],
+    "defined": [
+     10,
+     6,
+     7,
+     1
+    ],
+    "last": "2025-06-13"
+   },
+   {
+    "name": "Clair Obscur: Expedition 33",
+    "platform": "PS5",
+    "progress": 100,
+    "earned": [
+     48,
+     5,
+     2,
+     1
+    ],
+    "defined": [
+     48,
+     5,
+     2,
+     1
+    ],
+    "last": "2025-06-11"
+   },
+   {
+    "name": "Metaphor: ReFantazio",
+    "platform": "PS5",
+    "progress": 53,
+    "earned": [
+     27,
+     4,
+     0,
+     0
+    ],
+    "defined": [
+     32,
+     8,
+     3,
+     1
+    ],
+    "last": "2025-05-26"
+   },
+   {
+    "name": "FINAL FANTASY XVI",
+    "platform": "PS5",
+    "progress": 73,
+    "earned": [
+     43,
+     5,
+     2,
+     0
+    ],
+    "defined": [
+     59,
+     6,
+     3,
+     1
+    ],
+    "last": "2025-03-30"
+   },
+   {
+    "name": "The Last of Us™ Part II Remastered",
+    "platform": "PS5,PSPC",
+    "progress": 3,
+    "earned": [
+     3,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     25,
+     10,
+     9,
+     1
+    ],
+    "last": "2025-02-06"
+   },
+   {
+    "name": "The Stanley Parable: Ultra Deluxe",
+    "platform": "PS5",
+    "progress": 0,
+    "earned": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     0,
+     0,
+     11,
+     1
+    ],
+    "last": "2025-02-06"
+   },
+   {
+    "name": "It Takes Two",
+    "platform": "PS5",
+    "progress": 48,
+    "earned": [
+     4,
+     0,
+     5,
+     0
+    ],
+    "defined": [
+     10,
+     0,
+     10,
+     1
+    ],
+    "last": "2025-02-02"
+   },
+   {
+    "name": "ASTRO BOT",
+    "platform": "PS5",
+    "progress": 87,
+    "earned": [
+     32,
+     18,
+     2,
+     1
+    ],
+    "defined": [
+     41,
+     19,
+     2,
+     1
+    ],
+    "last": "2025-01-05"
+   },
+   {
+    "name": "Black Myth: Wukong",
+    "platform": "PS5",
+    "progress": 100,
+    "earned": [
+     22,
+     9,
+     4,
+     1
+    ],
+    "defined": [
+     22,
+     9,
+     4,
+     1
+    ],
+    "last": "2025-01-02"
+   },
+   {
+    "name": "Warhammer 40,000: Space Marine 2",
+    "platform": "PS5",
+    "progress": 4,
+    "earned": [
+     3,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     37,
+     10,
+     2,
+     1
+    ],
+    "last": "2024-09-14"
+   },
+   {
+    "name": "ELDEN RING™",
+    "platform": "PS5",
+    "progress": 100,
+    "earned": [
+     24,
+     14,
+     3,
+     1
+    ],
+    "defined": [
+     24,
+     14,
+     3,
+     1
+    ],
+    "last": "2024-09-08"
+   },
+   {
+    "name": "Assassin's Creed® Valhalla",
+    "platform": "PS5",
+    "progress": 4,
+    "earned": [
+     4,
+     1,
+     0,
+     0
+    ],
+    "defined": [
+     62,
+     31,
+     1,
+     1
+    ],
+    "last": "2024-07-21"
+   },
+   {
+    "name": "DOOM®",
+    "platform": "PS4",
+    "progress": 0,
+    "earned": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     22,
+     27,
+     5,
+     1
+    ],
+    "last": "2024-06-15"
+   },
+   {
+    "name": "STORY OF SEASONS: A Wonderful Life",
+    "platform": "PS5",
+    "progress": 34,
+    "earned": [
+     14,
+     1,
+     1,
+     0
+    ],
+    "defined": [
+     20,
+     10,
+     4,
+     1
+    ],
+    "last": "2024-06-10"
+   },
+   {
+    "name": "Sea of Stars",
+    "platform": "PS5",
+    "progress": 70,
+    "earned": [
+     29,
+     8,
+     3,
+     0
+    ],
+    "defined": [
+     39,
+     10,
+     5,
+     1
+    ],
+    "last": "2024-05-12"
+   },
+   {
+    "name": "Fallout 4",
+    "platform": "PS5",
+    "progress": 1,
+    "earned": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     66,
+     17,
+     1,
+     1
+    ],
+    "last": "2024-04-26"
+   },
+   {
+    "name": "FINAL FANTASY VII REBIRTH",
+    "platform": "PS5",
+    "progress": 81,
+    "earned": [
+     51,
+     3,
+     0,
+     0
+    ],
+    "defined": [
+     54,
+     5,
+     1,
+     1
+    ],
+    "last": "2024-04-22"
+   },
+   {
+    "name": "Helldivers 2",
+    "platform": "PS5",
+    "progress": 40,
+    "earned": [
+     18,
+     4,
+     0,
+     0
+    ],
+    "defined": [
+     24,
+     11,
+     3,
+     1
+    ],
+    "last": "2024-03-04"
+   },
+   {
+    "name": "The Outer Worlds: Spacer's Choice Edition",
+    "platform": "PS5",
+    "progress": 5,
+    "earned": [
+     1,
+     2,
+     0,
+     0
+    ],
+    "defined": [
+     50,
+     17,
+     1,
+     1
+    ],
+    "last": "2024-02-17"
+   },
+   {
+    "name": "Hades",
+    "platform": "PS5",
+    "progress": 42,
+    "earned": [
+     16,
+     3,
+     1,
+     0
+    ],
+    "defined": [
+     40,
+     7,
+     2,
+     1
+    ],
+    "last": "2024-02-14"
+   },
+   {
+    "name": "Horizon Forbidden West",
+    "platform": "PS5",
+    "progress": 77,
+    "earned": [
+     53,
+     9,
+     1,
+     0
+    ],
+    "defined": [
+     67,
+     10,
+     2,
+     1
+    ],
+    "last": "2023-11-04"
+   },
+   {
+    "name": "Farming Simulator 22",
+    "platform": "PS5",
+    "progress": 0,
+    "earned": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     28,
+     15,
+     2,
+     1
+    ],
+    "last": "2023-11-04"
+   },
+   {
+    "name": "Cyberpunk 2077",
+    "platform": "PS5",
+    "progress": 60,
+    "earned": [
+     24,
+     12,
+     0,
+     0
+    ],
+    "defined": [
+     39,
+     17,
+     1,
+     1
+    ],
+    "last": "2023-10-30"
+   },
+   {
+    "name": "DRAGON BALL Z: KAKAROT",
+    "platform": "PS5",
+    "progress": 7,
+    "earned": [
+     5,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     28,
+     9,
+     4,
+     1
+    ],
+    "last": "2023-08-27"
+   },
+   {
+    "name": "The Last of Us™ Part II",
+    "platform": "PS4",
+    "progress": 4,
+    "earned": [
+     3,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     11,
+     9,
+     7,
+     1
+    ],
+    "last": "2023-08-21"
+   },
+   {
+    "name": "Hogwarts Legacy",
+    "platform": "PS5",
+    "progress": 60,
+    "earned": [
+     20,
+     8,
+     1,
+     0
+    ],
+    "defined": [
+     28,
+     15,
+     2,
+     1
+    ],
+    "last": "2023-08-20"
+   },
+   {
+    "name": "STAR WARS Jedi: Fallen Order",
+    "platform": "PS5",
+    "progress": 84,
+    "earned": [
+     19,
+     9,
+     3,
+     0
+    ],
+    "defined": [
+     25,
+     11,
+     3,
+     1
+    ],
+    "last": "2023-06-19"
+   },
+   {
+    "name": "FINAL FANTASY Ⅻ THE ZODIAC AGE",
+    "platform": "PS4",
+    "progress": 4,
+    "earned": [
+     3,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     26,
+     10,
+     4,
+     1
+    ],
+    "last": "2023-04-16"
+   },
+   {
+    "name": "Cult of the Lamb",
+    "platform": "PS5",
+    "progress": 46,
+    "earned": [
+     13,
+     13,
+     1,
+     0
+    ],
+    "defined": [
+     31,
+     21,
+     4,
+     1
+    ],
+    "last": "2023-04-02"
+   },
+   {
+    "name": "The Last of Us™ Part I",
+    "platform": "PS5",
+    "progress": 22,
+    "earned": [
+     6,
+     2,
+     1,
+     0
+    ],
+    "defined": [
+     14,
+     7,
+     7,
+     1
+    ],
+    "last": "2023-03-18"
+   },
+   {
+    "name": "God of War Ragnarök",
+    "platform": "PS5,PSPC",
+    "progress": 60,
+    "earned": [
+     14,
+     12,
+     2,
+     0
+    ],
+    "defined": [
+     27,
+     16,
+     4,
+     1
+    ],
+    "last": "2023-03-06"
+   },
+   {
+    "name": "God of War",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     22,
+     9,
+     5,
+     1
+    ],
+    "defined": [
+     22,
+     9,
+     5,
+     1
+    ],
+    "last": "2023-02-19"
+   },
+   {
+    "name": "Red Dead Redemption 2",
+    "platform": "PS4",
+    "progress": 40,
+    "earned": [
+     20,
+     1,
+     1,
+     0
+    ],
+    "defined": [
+     44,
+     4,
+     3,
+     1
+    ],
+    "last": "2023-01-08"
+   },
+   {
+    "name": "ELDEN RING™",
+    "platform": "PS4",
+    "progress": 37,
+    "earned": [
+     20,
+     3,
+     0,
+     0
+    ],
+    "defined": [
+     24,
+     14,
+     3,
+     1
+    ],
+    "last": "2022-11-12"
+   },
+   {
+    "name": "Slime Rancher",
+    "platform": "PS4",
+    "progress": 55,
+    "earned": [
+     13,
+     7,
+     2,
+     0
+    ],
+    "defined": [
+     14,
+     10,
+     6,
+     1
+    ],
+    "last": "2022-08-20"
+   },
+   {
+    "name": "Monster Hunter World: Iceborne",
+    "platform": "PS4",
+    "progress": 21,
+    "earned": [
+     13,
+     1,
+     0,
+     0
+    ],
+    "defined": [
+     36,
+     11,
+     2,
+     1
+    ],
+    "last": "2022-07-07"
+   },
+   {
+    "name": "Monster Hunter: World",
+    "platform": "PS4",
+    "progress": 47,
+    "earned": [
+     29,
+     2,
+     0,
+     0
+    ],
+    "defined": [
+     36,
+     11,
+     2,
+     1
+    ],
+    "last": "2022-07-06"
+   },
+   {
+    "name": "No Man's Sky Trophies",
+    "platform": "PS4",
+    "progress": 2,
+    "earned": [
+     2,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     10,
+     9,
+     8,
+     1
+    ],
+    "last": "2022-06-27"
+   },
+   {
+    "name": "Assassin's Creed® Valhalla",
+    "platform": "PS4",
+    "progress": 45,
+    "earned": [
+     27,
+     13,
+     1,
+     0
+    ],
+    "defined": [
+     63,
+     30,
+     1,
+     1
+    ],
+    "last": "2022-06-08"
+   },
+   {
+    "name": "Marvel's Guardians of the Galaxy",
+    "platform": "PS4",
+    "progress": 86,
+    "earned": [
+     49,
+     1,
+     1,
+     0
+    ],
+    "defined": [
+     54,
+     3,
+     1,
+     1
+    ],
+    "last": "2022-04-17"
+   },
+   {
+    "name": "Fallout 4",
+    "platform": "PS4",
+    "progress": 50,
+    "earned": [
+     35,
+     9,
+     0,
+     0
+    ],
+    "defined": [
+     66,
+     17,
+     1,
+     1
+    ],
+    "last": "2021-12-14"
+   },
+   {
+    "name": "Horizon Zero Dawn",
+    "platform": "PS4",
+    "progress": 75,
+    "earned": [
+     51,
+     6,
+     2,
+     0
+    ],
+    "defined": [
+     65,
+     11,
+     2,
+     1
+    ],
+    "last": "2021-10-17"
+   },
+   {
+    "name": "FINAL FANTASY XV",
+    "platform": "PS4",
+    "progress": 18,
+    "earned": [
+     26,
+     1,
+     0,
+     0
+    ],
+    "defined": [
+     77,
+     11,
+     9,
+     1
+    ],
+    "last": "2021-09-26"
+   },
+   {
+    "name": "Skyrim",
+    "platform": "PS4",
+    "progress": 60,
+    "earned": [
+     38,
+     11,
+     0,
+     0
+    ],
+    "defined": [
+     54,
+     20,
+     1,
+     1
+    ],
+    "last": "2021-09-18"
+   },
+   {
+    "name": "DRAGON QUEST XI S: Echoes of an Elusive Age",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     48,
+     7,
+     1,
+     1
+    ],
+    "defined": [
+     48,
+     7,
+     1,
+     1
+    ],
+    "last": "2021-09-16"
+   },
+   {
+    "name": "Stranded Deep",
+    "platform": "PS4",
+    "progress": 0,
+    "earned": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     20,
+     10,
+     5,
+     1
+    ],
+    "last": "2021-08-07"
+   },
+   {
+    "name": "Subnautica: Below Zero",
+    "platform": "PS4",
+    "progress": 37,
+    "earned": [
+     0,
+     1,
+     4,
+     0
+    ],
+    "defined": [
+     0,
+     2,
+     11,
+     1
+    ],
+    "last": "2021-07-10"
+   },
+   {
+    "name": "Legendary Edition: Mass Effect 3",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     22,
+     13,
+     3,
+     1
+    ],
+    "defined": [
+     22,
+     13,
+     3,
+     1
+    ],
+    "last": "2021-06-21"
+   },
+   {
+    "name": "Mass Effect: Legendary Edition",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     5,
+     5,
+     1,
+     0
+    ],
+    "defined": [
+     5,
+     5,
+     1,
+     0
+    ],
+    "last": "2021-06-21"
+   },
+   {
+    "name": "Legendary Edition: Mass Effect 2",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     34,
+     7,
+     3,
+     1
+    ],
+    "defined": [
+     34,
+     7,
+     3,
+     1
+    ],
+    "last": "2021-06-05"
+   },
+   {
+    "name": "Legendary Edition: Mass Effect",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     20,
+     10,
+     4,
+     1
+    ],
+    "defined": [
+     20,
+     10,
+     4,
+     1
+    ],
+    "last": "2021-05-21"
+   },
+   {
+    "name": "Baldur's Gate: Dark Alliance",
+    "platform": "PS4",
+    "progress": 0,
+    "earned": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     1,
+     1,
+     3,
+     0
+    ],
+    "last": "2021-05-08"
+   },
+   {
+    "name": "Fall Guys",
+    "platform": "PS4",
+    "progress": 14,
+    "earned": [
+     10,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     21,
+     8,
+     5,
+     1
+    ],
+    "last": "2020-12-19"
+   },
+   {
+    "name": "Cyberpunk 2077",
+    "platform": "PS4",
+    "progress": 3,
+    "earned": [
+     2,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     26,
+     17,
+     1,
+     1
+    ],
+    "last": "2020-12-13"
+   },
+   {
+    "name": "Assassin's Creed® Odyssey",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     75,
+     15,
+     3,
+     1
+    ],
+    "defined": [
+     75,
+     15,
+     3,
+     1
+    ],
+    "last": "2020-11-09"
+   },
+   {
+    "name": "Batman: Return to Arkham - Arkham Asylum",
+    "platform": "PS4",
+    "progress": 2,
+    "earned": [
+     2,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     28,
+     18,
+     1,
+     1
+    ],
+    "last": "2020-09-26"
+   },
+   {
+    "name": "Lovers in a Dangerous Spacetime",
+    "platform": "PS4",
+    "progress": 13,
+    "earned": [
+     5,
+     2,
+     0,
+     0
+    ],
+    "defined": [
+     15,
+     6,
+     7,
+     1
+    ],
+    "last": "2020-09-05"
+   },
+   {
+    "name": "Overcooked\n",
+    "platform": "PS4",
+    "progress": 52,
+    "earned": [
+     6,
+     2,
+     0,
+     0
+    ],
+    "defined": [
+     7,
+     3,
+     1,
+     0
+    ],
+    "last": "2020-09-05"
+   },
+   {
+    "name": "Assassin's Creed® Origins",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     44,
+     21,
+     2,
+     1
+    ],
+    "defined": [
+     44,
+     21,
+     2,
+     1
+    ],
+    "last": "2020-09-04"
+   },
+   {
+    "name": "Uncharted: Drake’s Fortune™ Remastered",
+    "platform": "PS4",
+    "progress": 1,
+    "earned": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     41,
+     8,
+     4,
+     1
+    ],
+    "last": "2020-08-23"
+   },
+   {
+    "name": "The Outer Worlds",
+    "platform": "PS4",
+    "progress": 5,
+    "earned": [
+     1,
+     2,
+     0,
+     0
+    ],
+    "defined": [
+     50,
+     17,
+     1,
+     1
+    ],
+    "last": "2020-08-22"
+   },
+   {
+    "name": "Ghost of Tsushima",
+    "platform": "PS4",
+    "progress": 64,
+    "earned": [
+     40,
+     9,
+     2,
+     1
+    ],
+    "defined": [
+     59,
+     13,
+     4,
+     1
+    ],
+    "last": "2020-08-21"
+   },
+   {
+    "name": "Hollow Knight",
+    "platform": "PS4",
+    "progress": 0,
+    "earned": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     18,
+     11,
+     5,
+     1
+    ],
+    "last": "2020-07-30"
+   },
+   {
+    "name": "Dead Cells\n",
+    "platform": "PS4",
+    "progress": 29,
+    "earned": [
+     34,
+     0,
+     1,
+     0
+    ],
+    "defined": [
+     100,
+     14,
+     1,
+     1
+    ],
+    "last": "2020-07-29"
+   },
+   {
+    "name": "STAR WARS Jedi: Fallen Order",
+    "platform": "PS4",
+    "progress": 47,
+    "earned": [
+     15,
+     5,
+     1,
+     0
+    ],
+    "defined": [
+     25,
+     11,
+     3,
+     1
+    ],
+    "last": "2020-07-07"
+   },
+   {
+    "name": "Marvel's Spider-Man",
+    "platform": "PS4",
+    "progress": 33,
+    "earned": [
+     27,
+     5,
+     0,
+     0
+    ],
+    "defined": [
+     54,
+     14,
+     5,
+     1
+    ],
+    "last": "2020-06-21"
+   },
+   {
+    "name": "FINAL FANTASY X HD Remaster",
+    "platform": "PS3,PSVITA,PS4",
+    "progress": 13,
+    "earned": [
+     9,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     20,
+     8,
+     5,
+     1
+    ],
+    "last": "2020-06-09"
+   },
+   {
+    "name": "FINAL FANTASY VII REMAKE",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     44,
+     7,
+     2,
+     1
+    ],
+    "defined": [
+     44,
+     7,
+     2,
+     1
+    ],
+    "last": "2020-05-05"
+   },
+   {
+    "name": "The Witcher 3: Wild Hunt – Complete Edition",
+    "platform": "PS4",
+    "progress": 77,
+    "earned": [
+     46,
+     8,
+     2,
+     0
+    ],
+    "defined": [
+     68,
+     8,
+     2,
+     1
+    ],
+    "last": "2020-04-13"
+   },
+   {
+    "name": "The Last of Us™ Remastered",
+    "platform": "PS4",
+    "progress": 0,
+    "earned": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     22,
+     18,
+     9,
+     1
+    ],
+    "last": "2019-10-20"
+   },
+   {
+    "name": "Mass Effect™: Andromeda",
+    "platform": "PS4",
+    "progress": 11,
+    "earned": [
+     8,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     48,
+     5,
+     2,
+     1
+    ],
+    "last": "2019-08-18"
+   },
+   {
+    "name": "Assassin's Creed® Unity",
+    "platform": "PS4",
+    "progress": 1,
+    "earned": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     41,
+     14,
+     2,
+     1
+    ],
+    "last": "2019-07-26"
+   },
+   {
+    "name": "Assassin's Creed® IV Black Flag",
+    "platform": "PS4",
+    "progress": 47,
+    "earned": [
+     20,
+     8,
+     1,
+     0
+    ],
+    "defined": [
+     40,
+     18,
+     2,
+     1
+    ],
+    "last": "2019-07-26"
+   },
+   {
+    "name": "Assassin's Creed® III Remastered",
+    "platform": "PS4",
+    "progress": 62,
+    "earned": [
+     31,
+     2,
+     1,
+     0
+    ],
+    "defined": [
+     46,
+     7,
+     1,
+     1
+    ],
+    "last": "2019-07-04"
+   },
+   {
+    "name": "Assassin's Creed® Syndicate",
+    "platform": "PS4",
+    "progress": 0,
+    "earned": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     45,
+     7,
+     4,
+     1
+    ],
+    "last": "2019-07-04"
+   },
+   {
+    "name": "Borderlands™ 2",
+    "platform": "PS4",
+    "progress": 6,
+    "earned": [
+     8,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     53,
+     16,
+     6,
+     1
+    ],
+    "last": "2019-06-22"
+   },
+   {
+    "name": "Assassin's Creed® Revelations",
+    "platform": "PS4",
+    "progress": 47,
+    "earned": [
+     10,
+     8,
+     1,
+     0
+    ],
+    "defined": [
+     34,
+     14,
+     1,
+     1
+    ],
+    "last": "2019-06-08"
+   },
+   {
+    "name": "Assassin's Creed® Liberation Remastered",
+    "platform": "PS4",
+    "progress": 0,
+    "earned": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     8,
+     18,
+     4,
+     1
+    ],
+    "last": "2019-06-04"
+   },
+   {
+    "name": "Assassin's Creed® Brotherhood",
+    "platform": "PS4",
+    "progress": 79,
+    "earned": [
+     28,
+     10,
+     1,
+     0
+    ],
+    "defined": [
+     36,
+     13,
+     1,
+     1
+    ],
+    "last": "2019-05-25"
+   },
+   {
+    "name": "KINGDOM HEARTS Re:Chain of Memories",
+    "platform": "PS4",
+    "progress": 3,
+    "earned": [
+     2,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     36,
+     9,
+     2,
+     1
+    ],
+    "last": "2019-05-18"
+   },
+   {
+    "name": "Assassin's Creed® II",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     34,
+     15,
+     1,
+     1
+    ],
+    "defined": [
+     34,
+     15,
+     1,
+     1
+    ],
+    "last": "2019-05-11"
+   },
+   {
+    "name": "DRAGON QUEST XI: Echoes of an Elusive Age",
+    "platform": "PS4",
+    "progress": 48,
+    "earned": [
+     32,
+     1,
+     0,
+     0
+    ],
+    "defined": [
+     50,
+     7,
+     1,
+     1
+    ],
+    "last": "2019-04-06"
+   },
+   {
+    "name": "KINGDOM HEARTS FINAL MIX",
+    "platform": "PS4",
+    "progress": 47,
+    "earned": [
+     25,
+     1,
+     1,
+     0
+    ],
+    "defined": [
+     49,
+     4,
+     2,
+     1
+    ],
+    "last": "2019-03-11"
+   },
+   {
+    "name": "Subnautica",
+    "platform": "PS4",
+    "progress": 100,
+    "earned": [
+     1,
+     7,
+     9,
+     1
+    ],
+    "defined": [
+     1,
+     7,
+     9,
+     1
+    ],
+    "last": "2019-02-17"
+   },
+   {
+    "name": "Dragon Age™: Inquisition",
+    "platform": "PS4",
+    "progress": 76,
+    "earned": [
+     42,
+     8,
+     3,
+     0
+    ],
+    "defined": [
+     54,
+     11,
+     4,
+     1
+    ],
+    "last": "2019-01-14"
+   },
+   {
+    "name": "HEAVY RAIN™",
+    "platform": "PS4",
+    "progress": 0,
+    "earned": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     50,
+     4,
+     2,
+     1
+    ],
+    "last": "2018-08-19"
+   },
+   {
+    "name": "Stardew Valley",
+    "platform": "PS3,PSVITA,PS4",
+    "progress": 44,
+    "earned": [
+     23,
+     4,
+     1,
+     0
+    ],
+    "defined": [
+     31,
+     14,
+     4,
+     1
+    ],
+    "last": "2018-07-01"
+   },
+   {
+    "name": "Ratchet & Clank™",
+    "platform": "PS4",
+    "progress": 81,
+    "earned": [
+     23,
+     11,
+     2,
+     0
+    ],
+    "defined": [
+     30,
+     14,
+     2,
+     1
+    ],
+    "last": "2018-04-26"
+   },
+   {
+    "name": "Unravel™",
+    "platform": "PS4",
+    "progress": 1,
+    "earned": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "defined": [
+     10,
+     8,
+     7,
+     1
+    ],
+    "last": "2018-04-15"
+   }
+  ]
+ }
+}
