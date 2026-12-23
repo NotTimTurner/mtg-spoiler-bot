@@ -31,6 +31,8 @@ FEEDS = [
      "GUNPLA_NEWS_WEBHOOK_URL", 0xF57C00),
     # dormant until the MTG_NEWS_WEBHOOK_URL secret exists (MonitoRSS still posts MTG Rocks until then)
     ("MTG Rocks", "https://mtgrocks.com/feed/", "MTG_NEWS_WEBHOOK_URL", 0x8E24AA),
+    # Lodestone "topics" only: events, Live Letters, sales. Maintenance notices are in news.xml, left out on purpose.
+    ("FFXIV Lodestone", "https://na.finalfantasyxiv.com/lodestone/news/topics.xml", "FF14_NEWS_WEBHOOK_URL", 0x3F6FB5),
 ]
 
 # Slickdeals searches posted into their own #deals forum thread (Tim, Nov 28 2026).
