@@ -190,6 +190,9 @@ def boss_progress(state, monday, key):
 def streak(state, key, today):
     n, d = 0, today - timedelta(days=1)
     while True:
+        if paused(d):  # skipped: neither adds to a streak nor breaks it
+            d -= timedelta(days=1)
+            continue
         rec = state["days"].get(d.isoformat())
         if not rec or not rec["hits"].get(key):
             break
@@ -699,6 +702,11 @@ def split_markdown(text, limit=3900):
 GAME_START = "2026-11-23"   # XP counts from here
 MONEY_START = "2026-11-23"  # dollars count from here (Tim, Nov 22: real money from the first day)
 PENALTY_START = "2026-11-30"  # misses cost $0 before this (grace week Nov 23-29; wins still pay)
+# Pauses: (first day, last day), both included. The game skips these days for good (settle() re-scores every past day on
+# each run, so an old pause has to stay in this list). A paused day has no missions, money, penalties, daily XP, surprise
+# quests or reminders, and doesn't break a streak. In a week with paused days: no perfect-week or weight money, a balance
+# under $0 doesn't bust, and each paused day covers one missing lift (it was a day the lift could still have been done).
+PAUSES = [("2026-12-24", "2027-01-03")]
 DAILY = [  # key, label, pay, miss
     ("log", "log food", 1, 1),
     ("cal", "calories ≤ budget", 1, 1),
@@ -753,6 +761,21 @@ def is_busted_on(state, d):
         if b["from"] <= d and (not b.get("paid") or d < b["paid"]):
             return True
     return False
+
+
+def paused(d):
+    """The pause covering that day as (first, last) iso dates, or None. d = a date or an iso string."""
+    k = d if isinstance(d, str) else d.isoformat()
+    return next((p for p in PAUSES if p[0] <= k <= p[1]), None)
+
+
+def resumes(p):
+    """First day the game is back on after that pause."""
+    return date.fromisoformat(p[1]) + timedelta(days=1)
+
+
+def week_paused_days(monday):
+    return sum(bool(paused(monday + timedelta(days=i))) for i in range(7))
 
 
 def daily_for(day):
@@ -870,7 +893,7 @@ def settle(state, stats, today, fit=None):
     d = start
     while d <= today - timedelta(days=1):
         k = d.isoformat()
-        if k in stats or d <= today - timedelta(days=2):
+        if not paused(d) and (k in stats or d <= today - timedelta(days=2)):
             items = day_missions(d, stats.get(k), is_busted_on(state, k), fit.get(k), lift_rank(d, stats, fit))
             amt = sum(a for _, _, a in items)
             old = led.get("day:" + k)
@@ -889,22 +912,25 @@ def settle(state, stats, today, fit=None):
             # Week penalties double if Tim was busted on that week's Sunday, not "at settle time" (a bust paid on Monday
             # morning still doubles the week it covered; a bust made by this close starts after it).
             mult = BUST_MULT if is_busted_on(state, sun.isoformat()) else 1
-            perfect = all(k in stats and all(ok for _, ok, _ in day_missions(date.fromisoformat(k), stats[k], False, fit.get(k)))
+            off = week_paused_days(w)
+            perfect = not off and all(k in stats and all(ok for _, ok, _ in day_missions(date.fromisoformat(k), stats[k], False, fit.get(k)))
                           for k in days)
             if wk >= LIFT_ANYDAY:  # Lifts settle weekly (3 a week, any day)
                 n_l = len(week_lift_days(w, stats, fit))
                 if n_l < LIFTS_PER_WEEK:
                     perfect = False
-                    pen = (LIFTS_PER_WEEK - n_l) * LIFT_PAY[1] * mult
-                    amt -= pen; lines.append(f"🏋️ Lifts: {n_l} of {LIFTS_PER_WEEK} this week {fmt(-pen)}")
+                    short = max(0, LIFTS_PER_WEEK - n_l - off)  # a paused day was a chance to lift
+                    pen = short * LIFT_PAY[1] * mult
+                    amt -= pen
+                    lines.append(f"🏋️ Lifts: {n_l} of {LIFTS_PER_WEEK} this week " + (fmt(-pen) if pen else "(no charge, game paused)"))
                 else:
                     lines.append(f"🏋️ Lifts: {n_l} of {LIFTS_PER_WEEK} this week ✅ (paid as you went)")
             if perfect:
                 amt += PERFECT_WEEK; lines.append(f"🏆 Perfect week {fmt(PERFECT_WEEK)}")
-            wt = lambda ds: [fit[k]["weight"] if "weight" in fit.get(k, {}) else stats[k]["weight"] for k in ds
+            wt = lambda ds: [fit[k]["weight"] if "weight" in fit.get(k, {}) else stats[k]["weight"] for k in ds if not paused(k)
                             if "weight" in fit.get(k, {}) or (k in stats and isinstance(stats[k].get("weight"), (int, float)))]
             cur, prev = wt(days), wt([(w - timedelta(days=7 - i)).isoformat() for i in range(7)])
-            if cur and prev:
+            if cur and prev and not off:
                 a, b = sum(cur) / len(cur), sum(prev) / len(prev)
                 if a < b:
                     amt += WEIGHT_PAY[0]; lines.append(f"⚖️ Weekly average down {b - a:.1f} lb {fmt(WEIGHT_PAY[0])}")
@@ -914,7 +940,7 @@ def settle(state, stats, today, fit=None):
             led["week:" + wk] = {"amount": amt, "date": sun.isoformat(), "note": "weekly bonuses"}
             week_total = sum(e["amount"] for k2, e in led.items() if k2.startswith("day:") and e["date"] in days) + amt
             bal = balance(state)
-            if bal < 0:
+            if bal < 0 and not off:
                 debt = -bal
                 led["bust:" + wk] = {"amount": debt, "date": sun.isoformat(), "note": "busted: balance reset to $0"}
                 state.setdefault("busts", []).append({"week": wk, "owed": min(BUST_MULT * debt, BUST_CAP), "saved": 0,
@@ -924,9 +950,10 @@ def settle(state, stats, today, fit=None):
                 lines.append(f"🚨 **BUSTED** at {fmt(-debt)}. Move **${min(BUST_MULT * debt, BUST_CAP):g}** to savings by "
                              f"Wed {(w + timedelta(days=9)):%b} {(w + timedelta(days=9)).day}. Balance reset to $0; "
                              f"until it's paid: no Magic spending and penalties are doubled.")
-            else:
+            elif not off:
                 state["bustStreak"] = 0
-            msgs.append(("week", (w, week_total, lines)))
+            if off < 7:
+                msgs.append(("week", (w, week_total, lines)))
         w += timedelta(days=7)
     # level-up rewards (only once money is live)
     if today >= start:
@@ -1000,13 +1027,18 @@ def board(state, today):
                f"{date.fromisoformat(b['due']).day}\nNo Magic spending · penalties doubled\n" + top)
     mult = (BUST_MULT if busted_now(state) else 1) if today.isoformat() >= PENALTY_START else 0
     todays = []
-    for _, label, pay, miss in daily_for(today):
+    pause = paused(today)
+    for _, label, pay, miss in [] if pause else daily_for(today):
         todays.append(f"⬜ {label} `+${pay}/−${miss * mult}`")
     wd = today.weekday()
     # Lifts any day, 3 a week
     n_l = sum(1 for d, r in state["days"].items() if week_start(date.fromisoformat(d)) == monday and d < today.isoformat() and r["hits"].get("lift"))
-    todays.append(f"✅ lifts this week: {n_l}/{LIFTS_PER_WEEK}" if n_l >= LIFTS_PER_WEEK else
-                  f"⬜ **lift (any day)**: {n_l}/{LIFTS_PER_WEEK} this week `+${LIFT_PAY[0]} each · −${LIFT_PAY[1] * mult} per lift short on Sunday`")
+    if pause:
+        todays.append(f"⏸️ **Game paused.** Back on {resumes(pause):%a %b} {resumes(pause).day}. No missions, money or penalties until then.")
+        wd = None
+    else:
+        todays.append(f"✅ lifts this week: {n_l}/{LIFTS_PER_WEEK}" if n_l >= LIFTS_PER_WEEK else
+                      f"⬜ **lift (any day)**: {n_l}/{LIFTS_PER_WEEK} this week `+${LIFT_PAY[0]} each · −${LIFT_PAY[1] * mult} per lift short on Sunday`")
     if wd == 2:
         todays.append(f"⬜ cook extra for Daisy's Thursday lunch `+${COOK_EXTRA_PAY[0]}/−${COOK_EXTRA_PAY[1] * mult}`")
     if wd == 5:
@@ -1018,7 +1050,7 @@ def board(state, today):
         todays.append(f"⌚ steps so far: **{fsteps:,}** / {GOALS['steps']:,}")
     y = (today - timedelta(days=1)).isoformat()
     ye = state["ledger"].get("day:" + y)
-    yline = fmt(ye["amount"]) if ye else "waiting for the log"
+    yline = fmt(ye["amount"]) if ye else "game paused" if paused(y) else "waiting for the log"
     bkey = state["boss"]["key"]
     bname, bemoji, bdesc, _ = BOSSES[bkey]
     got, need = boss_progress(state, monday, bkey)
@@ -1290,6 +1322,7 @@ def system_quests(state, quests, done, now, fresh=None):
     rec, revealed = sysst.setdefault("quests", {}), sysst.setdefault("revealed", [])
     led = state.setdefault("ledger", {})
     posts, notes = [], []
+    quests = {k: q for k, q in quests.items() if not paused(q["date"])}  # a quest dated in a pause never existed
     for qid, q in sorted(quests.items(), key=lambda kv: (kv[1]["date"], kv[1]["reveal"])):
         due = _sq_due(q)
         if qid not in revealed and now >= _sq_time(q["date"], q["reveal"]) and now < due:
@@ -1317,6 +1350,8 @@ def system_quests(state, quests, done, now, fresh=None):
             rec[qid] = {"result": "won", "amount": pay, "xp": q["xp"], "date": q["date"], "title": q["title"]}
             notes.append(f"⚔️ [SYSTEM] Quest cleared: **{q['title']}** {fmt(pay)} · +{q['xp']} XP"
                          + ("" if pay == q["reward"] else f" (weekly ${SQ_WEEK_CAP} cap)"))
+        elif paused(due.date()):  # due in a pause: it can still be won, but never failed
+            continue
         elif now >= due + timedelta(minutes=30) and (fresh is None or fresh >= due):  # only once taps are synced past the deadline
             pen = q["penalty"] * (BUST_MULT if is_busted_on(state, due.date().isoformat()) else 1)
             if pen:
@@ -1341,7 +1376,13 @@ def achievements_check(state, stats, fit, today, manual):
     got = sysst.setdefault("ach", {})
     led = state.setdefault("ledger", {})
     days = sorted(d for d in state["days"] if ACH_FROM <= d < today.isoformat())
-    run = lambda end, n: [(date.fromisoformat(end) - timedelta(days=i)).isoformat() for i in range(n)]
+    def run(end, n):  # the n days up to `end`, paused days left out
+        out, d = [], date.fromisoformat(end)
+        while len(out) < n:
+            if not paused(d):
+                out.append(d.isoformat())
+            d -= timedelta(days=1)
+        return out
     found = {}
     for d in days:
         if _days_hit(state, [d], FOOD_GOALS):
@@ -1356,14 +1397,16 @@ def achievements_check(state, stats, fit, today, manual):
             found.setdefault("fifty_one", d)
         if _days_hit(state, run(d, 7), FOOD_GOALS):
             found.setdefault("perfect_week", d)
-    mon, full_weeks = week_start(date.fromisoformat(ACH_FROM)), []
+    mon, full_weeks = week_start(date.fromisoformat(ACH_FROM)), 0  # full lift weeks in a row
     while mon <= today:
         n = len(week_lift_days(mon, stats, fit, upto=today))
         if n >= LIFTS_PER_WEEK:
             found.setdefault("hat_trick", min(today, mon + timedelta(days=6)).isoformat())
-            full_weeks.append(mon)
-            if len(full_weeks) >= 4 and all(full_weeks[-1] - full_weeks[-1 - i] == timedelta(days=7 * i) for i in range(4)):
+            full_weeks += 1
+            if full_weeks >= 4:
                 found.setdefault("iron_habit", min(today, mon + timedelta(days=6)).isoformat())
+        elif not week_paused_days(mon):
+            full_weeks = 0
         mon += timedelta(days=7)
     wins = sorted(r["date"] for r in sysst.get("quests", {}).values() if r["result"] == "won")
     if wins:
@@ -1475,6 +1518,8 @@ def ach_rules(state, stats, fit, today, n_got):
         elif k in ("streak", "count"):
             hit, run = None, 0
             for d, x in facts:
+                if k == "streak" and paused(d):
+                    continue
                 run = run + 1 if _ach_ok(x, w) else (run if k == "count" else 0)
                 if run >= n:
                     hit = d
@@ -1664,7 +1709,7 @@ def main():
     # XP for new or changed days
     changed = []
     for d, s in sorted(stats.items()):
-        if d < GAME_START or d >= today.isoformat():  # today can be a running total; score it tomorrow
+        if d < GAME_START or d >= today.isoformat() or paused(d):  # today can be a running total; score it tomorrow
             continue
         sig = json.dumps(s, sort_keys=True)
         old = state["days"].get(d)
@@ -1738,7 +1783,7 @@ def main():
             hh, mm = map(int, hhmm.split(":"))
             at = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
             key = f"{today}|{i}"
-            if today.weekday() in days and at <= now < at + timedelta(hours=2) and key not in sent:
+            if not paused(today) and today.weekday() in days and at <= now < at + timedelta(hours=2) and key not in sent:
                 msg = text
                 if hhmm == "17:00":  # 5 PM step check decides tonight's pedal time
                     msg = (text + "\n" if text else "") + pedal_line(fit.get(today.isoformat(), {}).get("steps") if fit else None)
@@ -1792,6 +1837,8 @@ def main():
     else:
         wk_line = (f"{'' if today.weekday() in LIFT_DAYS else 'Next up, any day: '}{WORKOUTS[wk][0]}: "
                    + " · ".join(WORKOUTS[wk][1]) + f" ({len(lifted)}/{LIFTS_PER_WEEK} this week)")
+    if paused(today):
+        wk_line = f"Game paused, back on {resumes(paused(today)):%a %b} {resumes(paused(today)).day}"
     (_, name), _ = level_of(state["xp"])
     state["todayLine"] = {
         "date": today.isoformat(),
@@ -1813,6 +1860,7 @@ def main():
         "balance": balance(state),
         "week": sum(e["amount"] for k, e in state["ledger"].items() if k.startswith("day:") and e["date"] in wk_days),
         "yesterday": yl["amount"] if yl else None,
+        "pauses": [list(p) for p in PAUSES],  # the Day page hides missions, quests and money on these days
         "busted": busted_now(state), "owed": owed(state),
         "due": (date.fromisoformat(due).strftime("%a %b ") + str(date.fromisoformat(due).day)) if due else "",
         "level": lname, "xp": state["xp"], "next": nx[1] if nx else None,

@@ -309,6 +309,8 @@ def quest_lines(today):
     out = []
     if g and g.get("date") == today.isoformat():
         y = g.get("yesterday")
+        if str(g.get("workout", "")).startswith("Game paused"):
+            return [f"⏸️ {g['workout']}"]
         out.append(f"🎮 {g['level']}" + (f" · yesterday **+{y} XP**" if y is not None else " · yesterday not logged"))
         out.append(f"🏋️ {g['workout']}")
         out.append(f"{g['boss']} this week")

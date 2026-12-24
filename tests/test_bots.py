@@ -602,6 +602,108 @@ class WeekCloseBust(unittest.TestCase):
         self.assertEqual(paid_friday, self.close(None))
 
 
+class Pause(unittest.TestCase):
+    """PAUSES: those days are never scored, not even once the pause is over (settle() re-scores every past day)."""
+    PAUSE = ("2026-12-24", "2027-01-03")
+    GOOD = {"cal": 1800, "budget": 1848, "protein": 150, "fat": 40, "steps": 11000}
+
+    def bot(self):
+        from datetime import date, timedelta
+        gb = import_bot("game_bot")
+        self.assertIn(self.PAUSE, gb.PAUSES)
+        state = {"xp": 0, "days": {}, "ledger": {"week:pre": {"amount": 100, "date": "2026-12-20"}}, "busts": []}
+        d = date.fromisoformat(gb.MONEY_START)
+        while d < date(2026, 12, 21):  # everything before the pause's first week is settled already
+            state["ledger"]["day:" + d.isoformat()] = {"amount": 0, "date": d.isoformat()}
+            if d.weekday() == 0:
+                state["ledger"]["week:" + d.isoformat()] = {"amount": 0, "date": d.isoformat()}
+            d += timedelta(days=1)
+        return gb, state
+
+    def new(self, state):
+        return {k: e["amount"] for k, e in state["ledger"].items() if k != "week:pre" and k.split(":")[1] >= "2026-12-21"}
+
+    def settle(self, stats, until, fit=None, start=100):
+        """Settle once a day from Dec 24 through `until`, as the live bot does. Dates before Dec 21 are left out of the result."""
+        from datetime import date, timedelta
+        gb, state = self.bot()
+        state["ledger"]["week:pre"]["amount"] = start
+        base = {k: e["amount"] for k, e in state["ledger"].items()}
+        msgs, d = [], date(2026, 12, 24)
+        while d <= until:
+            msgs += gb.settle(state, {**stats}, d, fit)
+            for k, v in base.items():  # old days re-score as misses here (no stats for them); keep them at 0
+                state["ledger"][k]["amount"] = v
+            d += timedelta(days=1)
+        return gb, state, msgs
+
+    def test_paused_days_never_get_scored(self):
+        from datetime import date
+        stats = {"2026-12-21": self.GOOD, "2026-12-22": self.GOOD, "2026-12-23": self.GOOD, "2026-12-26": {"cal": 4000, "budget": 1848}}
+        _, state, msgs = self.settle(stats, date(2027, 1, 12), start=1000)
+        new = self.new(state)
+        self.assertFalse([k for k in new if k.startswith("day:") and self.PAUSE[0] <= k[4:] <= self.PAUSE[1]])
+        self.assertEqual((new["day:2026-12-21"], new["day:2026-12-22"]), (5, 5))   # earned before the pause: kept
+        self.assertEqual(new["day:2026-12-23"], 4)                                 # the last day before it is a normal day
+        self.assertEqual((new["week:2026-12-21"], new["week:2026-12-28"]), (0, 0))
+        self.assertLess(new["day:2027-01-04"], 0)                                  # back on: nothing logged is a miss again
+        self.assertEqual(new["week:2027-01-04"], -9)                               # and three missing lifts cost money
+        self.assertNotIn(date(2026, 12, 28), [p[0] for kind, p in msgs if kind == "week"])  # no payday post for a paused week
+
+    def test_paused_days_cover_only_as_many_lifts(self):
+        from datetime import date
+        gb, state = self.bot()
+        gb.PAUSES[:] = [("2026-12-27", "2027-01-03")]  # one paused day in the week of Dec 21, no lifts: two still count
+        gb.settle(state, {}, date(2026, 12, 29))
+        self.assertEqual(state["ledger"]["week:2026-12-21"]["amount"], -6)
+
+    def test_no_bust_or_weight_money_in_paused_weeks(self):
+        from datetime import date
+        fit = {"2026-12-19": {"weight": 200.0}, "2026-12-22": {"weight": 205.0}, "2027-01-02": {"weight": 190.0}, "2027-01-05": {"weight": 206.0}}
+        _, state, _ = self.settle({}, date(2027, 1, 5), fit, start=-50)
+        self.assertEqual(state["busts"], [])
+        self.assertEqual(state["ledger"]["week:2026-12-21"]["amount"], 0)
+
+    def test_streaks_carry_over(self):
+        from datetime import date
+        gb, state = self.bot()
+        for k in ("2026-12-22", "2026-12-23", "2027-01-04"):
+            state["days"][k] = {"xp": 0, "hits": {"logged": True}}
+        self.assertEqual(gb.streak(state, "logged", date(2026, 12, 30)), 2)
+        self.assertEqual(gb.streak(state, "logged", date(2027, 1, 5)), 3)
+        self.assertEqual(gb.streak(state, "logged", date(2027, 1, 6)), 0)   # a missed day after the pause still breaks it
+
+    def test_quests(self):
+        from datetime import datetime
+        gb, state = self.bot()
+        q = {"title": "T", "note": "", "reward": 5, "penalty": 2, "xp": 20, "reveal": "08:00"}
+        quests = {"before": {**q, "date": "2026-12-23", "due": "2026-12-25T12:00"}, "in": {**q, "date": "2026-12-30", "due": "2026-12-30T20:00"},
+                  "after": {**q, "date": "2027-01-04", "due": "2027-01-04T20:00"}}
+        at = lambda s: datetime.fromisoformat(s).replace(tzinfo=gb.ET)
+        self.assertEqual(gb.system_quests(state, {k: quests[k] for k in ("in",)}, set(), at("2026-12-30T09:00")), ([], []))
+        gb.system_quests(state, quests, set(), at("2027-01-05T09:00"))
+        self.assertEqual({k: r["result"] for k, r in state["system"]["quests"].items()}, {"after": "failed"})
+
+    def test_run_inside_the_pause_is_quiet(self):
+        sc = scenarios.game()
+        for now in ("2026-12-28T17:30:00", "2026-12-30T21:10:00"):
+            env = {**sc["env"], "GAME_TEST_NOW": now, "GAME_TEST_FIT": "{}",
+                   "GAME_TEST_STATS": json.dumps({"2026-12-23": self.GOOD, "2026-12-27": {"cal": 4000, "budget": 1848}})}
+            r = run_bot(sc["script"], sc["routes"], env, sc["files"])
+            self.assertEqual(r.raised, "")
+            sent = json.dumps([c.json for c in r.posts], ensure_ascii=False)
+            self.assertNotIn("📟", sent)
+            self.assertIn("Back on Mon Jan 4", sent)
+            state = r.state("game_state.json")
+            self.assertNotIn("2026-12-27", state["days"])
+            self.assertEqual(state["board"]["pauses"][0], list(self.PAUSE))
+        env["GAME_TEST_NOW"] = "2027-01-04T17:30:00"
+        r = run_bot(sc["script"], sc["routes"], env, sc["files"])
+        sent = json.dumps([c.json for c in r.posts], ensure_ascii=False)
+        self.assertIn("📟", sent)
+        self.assertNotIn("Game paused", sent)
+
+
 class TodayWorkout(unittest.TestCase):
     """#today's workout line now that lifts count on any day (no more "Rest day" on Tue/Thu/Sat/Sun)."""
     STATS = {"2026-11-30": {"cal": 1800, "workout": "A"}, "2026-12-01": {"cal": 1800}, "2026-12-02": {"cal": 1800}}
