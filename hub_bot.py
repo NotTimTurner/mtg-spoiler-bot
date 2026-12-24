@@ -317,6 +317,15 @@ def quest_lines(today):
     out.append("🚶 Steps 8k (10k = bonus XP) · pedal 20+ min")
     return out
 
+def food_lines(today):
+    """Yesterday's food totals, worked out by game_bot (it ran just before this)."""
+    f = HERE / "game_state.json"
+    g = json.loads(f.read_text()).get("todayLine") if f.exists() else None
+    if not g or g.get("date") != today.isoformat():
+        return None
+    return [g["food"] if g.get("food") else "Nothing logged yesterday", "📸 Send Claude food photos to log today"]
+
+
 def health_lines(problems):
     out = list(problems)
     t = HERE / "trophies_state.json"
@@ -355,6 +364,7 @@ def post_today(state, now):
     add("Weather", weather_line)
     add("Calendar", lambda: calendar_lines(today) or ["Nothing scheduled"])
     add("Dinner", lambda: dinner_lines(today))
+    add("Yesterday's food", lambda: food_lines(today))
     add("Coming up", lambda: birthday_lines(today) + countdown_lines(today))
     pogo = []
     try:

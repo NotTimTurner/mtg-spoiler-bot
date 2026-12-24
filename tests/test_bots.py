@@ -749,5 +749,76 @@ class DryRuns(unittest.TestCase):
                 self.assertNotIn("bot_health.json", run(name, dry=True).files)
 
 
+class QuestRoll(unittest.TestCase):
+    """The bot plans surprise quest days and picks the quests itself (Dec 23; it was a Claude task)."""
+    POOL = [{"title": f"Q{i}", "note": "n", "reward": 5 + i % 6, "xp": 30, "days": i % 3} for i in range(40)]
+
+    def roll(self, state, when, quests=None, seed=1):
+        import os
+        import random
+        from datetime import datetime
+        from unittest import mock
+        gb = import_bot("game_bot")
+        with mock.patch.dict(os.environ, {"GAME_TEST_POOL": json.dumps(self.POOL)}):
+            return gb, gb.roll_quests(state, quests or {}, datetime.fromisoformat(when).replace(tzinfo=gb.ET), random.Random(seed))
+
+    def test_nothing_before_the_start_or_in_a_pause(self):
+        state = {}
+        for when in ("2026-12-23T06:30", "2026-12-30T06:30", "2027-01-03T06:30"):
+            self.assertEqual(self.roll(state, when)[1], {})
+        self.assertNotIn("plan", state["system"])
+
+    def test_a_year_of_rolls(self):
+        from datetime import date, timedelta
+        state, d, plans = {}, date(2027, 1, 4), {}
+        for i in range(364):
+            day = d + timedelta(days=i)
+            for hhmm in ("00:10", "09:00", "21:00"):   # later runs never change the plan or roll again
+                gb, rolled = self.roll(state, f"{day}T{hhmm}", seed=i)
+                plan = state["system"]["plan"]
+                self.assertEqual(plans.setdefault(plan["week"], list(plan["days"])), plan["days"])
+        self.assertEqual({q["date"] for q in rolled.values()}, {x for days in plans.values() for x in days})
+        self.assertTrue(40 < len(rolled) < 130, len(rolled))
+        last = {}
+        for k, q in rolled.items():
+            self.assertEqual(k, "sq-" + q["date"])
+            self.assertTrue("08:00" <= q["reveal"] <= "20:00")
+            self.assertTrue(5 <= q["reward"] <= 10 and q["due"].endswith("T23:30") and q["due"][:10] >= q["date"])
+            if q["title"] in last:
+                self.assertGreater((date.fromisoformat(q["date"]) - last[q["title"]]).days, gb.ROLL_NO_REPEAT)
+            last[q["title"]] = date.fromisoformat(q["date"])
+
+    def test_late_or_already_covered_days_are_skipped(self):
+        plan = {"week": "2027-01-04", "days": ["2027-01-05"]}
+        self.assertEqual(self.roll({"system": {"plan": dict(plan)}}, "2027-01-05T20:30")[1], {})
+        mine = {"x": {"date": "2027-01-05", "title": "From the mailbox"}}
+        self.assertEqual(self.roll({"system": {"plan": dict(plan)}}, "2027-01-05T07:00", mine)[1], {})
+        q = self.roll({"system": {"plan": dict(plan)}}, "2027-01-05T15:00")[1]["sq-2027-01-05"]
+        self.assertGreaterEqual(q["reveal"], "15:15")
+
+    def test_a_rolled_quest_pays_and_reaches_the_board(self):
+        from datetime import date, datetime
+        state = {"system": {"plan": {"week": "2027-01-04", "days": ["2027-01-05"]}}}
+        gb, rolled = self.roll(state, "2027-01-05T07:00")
+        at = datetime.fromisoformat("2027-01-05T21:00").replace(tzinfo=gb.ET)
+        state["xp"] = 0
+        posts, notes = gb.system_quests(state, rolled, set(), at)
+        self.assertEqual(len(posts), 1)
+        gb.system_quests(state, rolled, {"sq-2027-01-05"}, at)
+        self.assertEqual(state["ledger"]["sq:sq-2027-01-05"]["amount"], rolled["sq-2027-01-05"]["reward"])
+        out = gb.system_board(state, date(2027, 1, 5), rolled)["rolled"]
+        self.assertEqual((out[0]["id"], out[0]["surprise"]), ("sq-2027-01-05", True))
+
+
+class FoodLine(unittest.TestCase):
+    def test_yesterdays_food_in_today(self):
+        gb = import_bot("game_bot")
+        self.assertIsNone(gb.food_line(None))
+        self.assertIsNone(gb.food_line({"steps": 9000}))
+        line = gb.food_line({"cal": 1800, "budget": 1900, "protein": 100, "fat": 60, "fiber": 12})
+        self.assertEqual(line, "✅ 1,800 of 1,900 cal · ❌ protein 100 g (140+) · ❌ fat 60 g (under 51) · ❌ fiber 12 g (30+)")
+        self.assertEqual(gb.food_line({"cal": 1500}), "1,500 cal")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -187,6 +187,24 @@ def boss_progress(state, monday, key):
     return got, BOSSES[key][3]
 
 
+def food_line(s):
+    """Yesterday's food against the goals, for hub_bot's #today post; None when nothing was logged."""
+    if not s or s.get("cal") is None:
+        return None
+    h, out = hits(s), []
+    n = lambda x: f"{x:,.0f}"
+    if s.get("budget") is not None:
+        out.append(f"{'✅' if h['cal'] else '❌'} {n(s['cal'])} of {n(s['budget'])} cal")
+    else:
+        out.append(f"{n(s['cal'])} cal")
+    for k, label, goal in (("protein", "protein", f"{GOALS['protein']}+"), ("fat", "fat", f"under {GOALS['fat']}"),
+                           ("sat_fat", "sat fat", f"under {GOALS['sat_fat']}"), ("carbs", "carbs", f"under {GOALS['carbs']}"),
+                           ("fiber", "fiber", f"{GOALS['fiber']}+")):
+        if s.get(k) is not None:
+            out.append(f"{'✅' if h[k] else '❌'} {label} {n(s[k])} g ({goal})")
+    return " · ".join(out)
+
+
 def streak(state, key, today):
     n, d = 0, today - timedelta(days=1)
     while True:
@@ -1175,7 +1193,7 @@ def hobby_quests(state, url):
 
 
 # ---------- The System: surprise quests (real money) + achievements (loot boxes) ----------
-# Surprise quests (Tim, Dec 5): the "Surprise quest roll" scheduled task (daily 6:52 AM ET) writes an all-day QUEST
+# Surprise quests (Tim, Dec 5): roll_quests() picks them (from Jan 4; before that a scheduled task wrote an all-day QUEST
 # event with {"surprise": true, "title", "note", "reward": 5-10, "penalty": 2, "xp", "reveal": "HH:MM", "due": "YYYY-MM-DDTHH:MM"}.
 # Once the reveal time passes the bot posts "[SYSTEM] A quest has arrived." The Day page's Mark done writes
 # DONE {"quest_<event id>": true}. Done before due -> +reward (capped at $30 of surprise wins per Mon-Sun week) and XP;
@@ -1295,6 +1313,63 @@ def read_system_events(url):
             if aid in ACH and ACH[aid].get("manual"):
                 ach.setdefault(aid, {"d": d.isoformat(), "note": str(j.get("note", ""))[:120]})
     return quests, done, ach
+
+
+# ---- Surprise quest roll (Dec 23: moved here from a Claude scheduled task) ----
+# Each Mon-Sun week gets 0-5 quest days. On a quest day the first run picks one quest from quest_pool.enc (a JSON list of
+# {"title", "note", "reward", "xp", "days"}, encrypted with GAME_STATE_KEY because this repo is public and quests stay
+# secret until their reveal). To change the pool: state_crypt.py's Fernet key, same format.
+# state["system"]["rolled"] = {quest id: quest} is never trimmed: system_quests undoes the result of a quest that's gone.
+ROLL_START = "2027-01-04"
+ROLL_WEIGHTS = (15, 35, 30, 12, 5, 3)   # chance (%) of 0, 1, 2, 3, 4, 5 quest days in a week
+ROLL_NO_REPEAT = 28                     # days before a title can come back
+QUEST_POOL = HERE / "quest_pool.enc"
+
+
+def load_quest_pool():
+    if os.environ.get("GAME_TEST_POOL"):  # local testing only
+        return json.loads(os.environ["GAME_TEST_POOL"])
+    key = os.environ.get("GAME_STATE_KEY", "").strip()
+    if not key or not QUEST_POOL.exists():
+        return []
+    from cryptography.fernet import Fernet
+    return json.loads(Fernet(key.encode()).decrypt(QUEST_POOL.read_bytes().strip()))
+
+
+def roll_quests(state, quests, now, rng=random):
+    """Plans this week's quest days and picks today's quest. `quests` = the ones already in the mailbox.
+    Returns every quest rolled so far, in read_system_events' format. Logs never name a quest (the log is public)."""
+    sysst = state.setdefault("system", {})
+    rolled = sysst.setdefault("rolled", {})
+    today = now.date()
+    if today.isoformat() < ROLL_START or paused(today):
+        return rolled
+    monday = week_start(today)
+    plan = sysst.get("plan") or {}
+    if plan.get("week") != monday.isoformat():
+        left = [d for d in (monday + timedelta(days=i) for i in range(7)) if d >= today and not paused(d)]
+        n = min(rng.choices(range(len(ROLL_WEIGHTS)), weights=ROLL_WEIGHTS)[0], len(left))
+        plan = sysst["plan"] = {"week": monday.isoformat(), "days": sorted(d.isoformat() for d in rng.sample(left, n))}
+        log("Game: surprise quest days planned for the week")
+    day = today.isoformat()
+    if day not in plan["days"] or any(q["date"] == day for q in [*quests.values(), *rolled.values()]):
+        return rolled
+    first = max(8 * 60, now.hour * 60 + now.minute + 15)   # reveal 8 AM-8 PM, never in the past
+    if first > 20 * 60:
+        return rolled
+    since = (today - timedelta(days=ROLL_NO_REPEAT)).isoformat()
+    used = {q["title"] for q in [*quests.values(), *rolled.values()] if q["date"] >= since}
+    pool = [q for q in load_quest_pool() if q["title"] not in used]
+    if not pool:
+        log("Game: no surprise quest to roll (quest pool missing or used up)")
+        return rolled
+    q, at = rng.choice(pool), rng.randint(first, 20 * 60)
+    due = today + timedelta(days=max(0, min(3, int(q.get("days", 0)))))
+    rolled["sq-" + day] = {"date": day, "title": str(q["title"])[:80], "note": str(q.get("note", ""))[:300],
+                           "reward": max(5, min(10, int(q["reward"]))), "penalty": 2, "xp": max(20, min(60, int(q["xp"]))),
+                           "reveal": f"{at // 60:02d}:{at % 60:02d}", "due": f"{due.isoformat()}T23:30"}
+    log("Game: surprise quest rolled for today")
+    return rolled
 
 
 def _sq_time(day_iso, hhmm):
@@ -1559,6 +1634,9 @@ def system_board(state, today, quests, fit_streaks=None):
     ach = {"got": got, "n": len(got), "total": len(ACH)}
     return {"cap": SQ_WEEK_CAP, "weekWon": won, "cleared": sum(1 for r in rec.values() if r["result"] == "won"),
             "results": {k: r["result"] for k, r in rec.items() if r["date"] >= (today - timedelta(days=14)).isoformat()},
+            # The bot's own quests, unrevealed ones too: the page (private) hides each until its reveal time.
+            "rolled": [dict(q, id=k, surprise=True) for k, q in sysst.get("rolled", {}).items()
+                       if q["date"] >= (today - timedelta(days=10)).isoformat()],
             "ach": ach}
 
 
@@ -1740,6 +1818,7 @@ def main():
     sys_posts, sq = [], {}
     try:  # The System: surprise quests + achievements; never allowed to break the game
         sq, sq_done, ach_manual = read_system_events(url)
+        sq = {**roll_quests(state, sq, now), **sq}
         sys_posts, sq_notes = system_quests(state, sq, sq_done, now, mailbox_fresh())
         notes += sq_notes
         sys_posts += achievements_check(state, stats, fit, today, ach_manual)
@@ -1842,6 +1921,7 @@ def main():
     (_, name), _ = level_of(state["xp"])
     state["todayLine"] = {
         "date": today.isoformat(),
+        "food": food_line(stats.get(y)),
         "level": f"{name} · {state['xp']:,} XP",
         "yesterday": state["days"][y]["xp"] if y in state["days"] else None,
         "workout": wk_line,
