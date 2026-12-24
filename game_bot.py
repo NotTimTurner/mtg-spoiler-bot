@@ -15,12 +15,15 @@ Input: a private Google Calendar ("Tim HQ Bot", secret iCal URL in GAME_ICS_URL)
   Since Dec 2026 the same events also live in Tim's Day's own database (so Claude writes them without a
   Google Calendar prompt). The Game sync task on Tim's PC copies them, encrypted with GAME_STATE_KEY, to
   mailbox.enc on the `mailbox` branch; the bot reads that file and the calendar together (see mailbox_cal).
+  Newer entries also come from Tim's private Google Sheet, through the script on it (see read_sheet).
   Older events stay on the calendar; the Day page removes one by writing a {"deleted": true} entry for it.
 
 Output (Discord webhooks): GAME_WEBHOOK_URL (#workouts: mission board edited in place, day payouts,
 weekly payday, reminders), MEALPLAN_WEBHOOK_URL, GUIDES_WEBHOOK_URL.
 State: game_state.json (hub_bot.py reads todayLine). Never fails the workflow. DRY_RUN=1 prints only.
 """
+import hashlib
+import hmac
 import json
 import random
 import os
@@ -31,7 +34,7 @@ import urllib.request
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from botkit import DISCORD_UA, HERE, beat, dry_run, get_bytes, load_json, log, post_webhook, save_json
+from botkit import DISCORD_UA, HERE, beat, dry_run, get_bytes, load_json, log, open_url, post_webhook, save_json
 
 ET = ZoneInfo("America/New_York")
 STATE_FILE = HERE / "game_state.json"
@@ -228,7 +231,7 @@ def get(url):
 MAILBOX_URL = "https://raw.githubusercontent.com/NotTimTurner/mtg-spoiler-bot/mailbox/mailbox.enc"
 MAILBOX_STALE = timedelta(hours=6)   # older than this: days missing data wait instead of settling
 MAILBOX_TYPES = ("STATS", "DONE", "MEALPLAN", "SPEND", "SAVED", "GUNPLA", "VIDEO", "QUEST", "SYSPLAN", "ACH")
-MAILBOX_INFO = {"found": False, "synced": None, "items": 0}
+MAILBOX_INFO = {"found": False, "synced": None, "items": 0, "sheet": None}   # sheet: rows read, None = not linked
 _CALS = {}
 
 
@@ -255,6 +258,94 @@ def read_mailbox_file():
     synced = datetime.fromisoformat(str(j["synced_at"]))
     synced = synced.replace(tzinfo=ET) if synced.tzinfo is None else synced.astimezone(ET)
     return [it for it in j.get("items", []) if isinstance(it, dict)], synced
+
+
+# ---- Tim's private Google Sheet: Day-page entries in, wallet numbers out ----
+# The script on the Sheet (a web app) answers only requests carrying a key made from GAME_STATE_KEY.
+SHEET_LINK = HERE / "sheet_link.enc"   # {"url": the web app's address}, encrypted with GAME_STATE_KEY
+
+
+class SheetError(Exception):
+    """The Sheet is linked but couldn't be used this run."""
+
+
+def sheet_link():
+    """(url, key) of the Sheet's script, or None while it isn't linked."""
+    secret = os.environ.get("GAME_STATE_KEY", "").strip()
+    if not secret or not SHEET_LINK.exists():
+        return None
+    from cryptography.fernet import Fernet
+    url = json.loads(Fernet(secret.encode()).decrypt(SHEET_LINK.read_bytes().strip()))["url"]
+    return url, hmac.new(secret.encode(), b"tims-day-sheet-v1", hashlib.sha256).hexdigest()
+
+
+def sheet_call(link, **body):
+    """One request to the Sheet's script. The address stays out of errors, so it never reaches the public log."""
+    url, key = link
+    data = json.dumps(dict(body, key=key), ensure_ascii=False).encode()
+    why = ""
+    for wait in (3, 8, 0):
+        try:
+            with open_url(url, data=data, headers={"User-Agent": UA, "Content-Type": "application/json"}, timeout=45) as r:
+                out = json.loads(r.read())
+            if out.get("ok"):
+                return out
+            why = str(out.get("error", "refused"))[:60]
+        except (OSError, ValueError) as ex:
+            why = f"{type(ex).__name__} {getattr(ex, 'code', '')}".strip()
+        time.sleep(wait)
+    raise SheetError(why)
+
+
+def read_sheet():
+    """({id: entry}, synced) from the Sheet, or None while it isn't linked. Raises SheetError when it can't be read."""
+    if os.environ.get("GAME_TEST_SHEET") is not None:  # local testing only
+        out = json.loads(os.environ["GAME_TEST_SHEET"])
+    else:
+        link = sheet_link()
+        if link is None:
+            return None
+        out = sheet_call(link)
+    items = {}
+    for row in out.get("rows", []):   # newest last, so a later row replaces an earlier one
+        try:
+            it = json.loads(row)
+            items[str(it["id"])] = it
+        except (ValueError, KeyError, TypeError):
+            log("Game: skipped a Sheet row that isn't a game entry")
+    return items, parse_when(out.get("synced"))
+
+
+def parse_when(text):
+    try:
+        t = datetime.fromisoformat(str(text or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t.replace(tzinfo=ET) if t.tzinfo is None else t.astimezone(ET)
+
+
+def merge_sheet(items, synced, sheet):
+    """mailbox.enc plus the Sheet. For an entry in both, the Sheet wins when its copy is the newer one."""
+    rows, sheet_synced = sheet
+    out = {str(it.get("id")): it for it in items or []}
+    for k, it in rows.items():
+        at = parse_when(it.get("at"))
+        if k not in out or synced is None or (sheet_synced and sheet_synced >= synced) or (at and at >= synced):
+            out[k] = it
+    return list(out.values()), max((t for t in (synced, sheet_synced) if t), default=None)
+
+
+def save_sheet_board(state, now):
+    """Sends the Day page its numbers. The page shows the older ones when this fails."""
+    link = sheet_link()
+    if link is None:
+        return
+    try:
+        state["board"]["at"] = now.isoformat(timespec="seconds")
+        sheet_call(link, board=json.dumps(state["board"], ensure_ascii=False))
+        log("Game: numbers sent to the Sheet")
+    except SheetError as ex:
+        log(f"Game: couldn't send the numbers to the Sheet ({ex})")
 
 
 def mailbox_events(items):
@@ -287,7 +378,11 @@ def mailbox_cal(url):
         import icalendar
         cal = icalendar.Calendar.from_ical(get(url))
         items, synced = read_mailbox_file()
-        MAILBOX_INFO.update(found=items is not None, synced=synced, items=len(items or []))
+        sheet = read_sheet()
+        if sheet is not None and items is not None:   # mailbox.enc holds the entries from before the Sheet
+            items, synced = merge_sheet(items, synced, sheet)
+        MAILBOX_INFO.update(found=items is not None, synced=synced, items=len(items or []),
+                            sheet=None if sheet is None else len(sheet[0]))
         # A removal on the Day page leaves a {"deleted": true} entry naming the event; it hides calendar events too.
         gone = {str(it.get("uid") or it.get("id") or "").split("@")[0] for it in items or [] if it.get("deleted")} - {""}
         if gone:
@@ -1723,7 +1818,19 @@ def main():
         stats, plans, moves = json.loads(os.environ["GAME_TEST_STATS"]), {}, json.loads(os.environ.get("GAME_TEST_MOVES", "[]"))
         flags = json.loads(os.environ.get("GAME_TEST_FLAGS", "{}"))
     else:
-        stats, plans, moves, flags = read_mailbox(url, date.fromisoformat(GAME_START) - timedelta(days=7))
+        try:
+            stats, plans, moves, flags = read_mailbox(url, date.fromisoformat(GAME_START) - timedelta(days=7))
+        except SheetError as ex:
+            # Same rule as a missing mailbox.enc below: playing without the newest entries would undo them.
+            log(f"Game: couldn't read the Sheet ({ex}); skipping this run so nothing gets undone")
+            beat("game", skip="Google Sheet not readable")
+            return
+        if MAILBOX_INFO["sheet"] is not None:
+            if MAILBOX_INFO["sheet"] < state.get("sheetRows", 0):   # entries are only ever added
+                log("Game: the Sheet lost entries; skipping this run so nothing gets undone")
+                beat("game", skip="Google Sheet lost entries")
+                return
+            state["sheetRows"] = MAILBOX_INFO["sheet"]
         if MAILBOX_INFO["found"]:
             state["mailboxSeen"] = True
             log(f"Game: database copy ok, {MAILBOX_INFO['items']} entries, synced {MAILBOX_INFO['synced']:%m-%d %H:%M}")
@@ -2009,6 +2116,7 @@ def main():
     except Exception as ex:
         log(f"Game: board extras failed ({type(ex).__name__}: {str(ex)[:120]})")
     if not DRY_RUN:
+        save_sheet_board(state, now)
         save_json(STATE_FILE, state)
     beat("game", ok=True)
 

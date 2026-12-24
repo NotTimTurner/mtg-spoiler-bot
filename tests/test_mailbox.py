@@ -55,7 +55,7 @@ TOMBSTONE = {"id": "cal-stats-1", "uid": "cal-stats-1", "type": "STATS", "date":
 def fresh_bot():
     gb = import_bot("game_bot")
     gb._CALS.clear()
-    gb.MAILBOX_INFO.update(found=False, synced=None, items=0)
+    gb.MAILBOX_INFO.update(found=False, synced=None, items=0, sheet=None)
     return gb
 
 
@@ -127,6 +127,48 @@ class MailboxFile(unittest.TestCase):
             gb.read_mailbox_file()
         with mock.patch.object(gb, "get_bytes", return_value=b"not encrypted"), self.assertRaises(Exception):
             gb.read_mailbox_file()
+
+
+class SheetMerge(unittest.TestCase):
+    """Entries from the Google Sheet on top of mailbox.enc."""
+    def setUp(self):
+        self.gb = fresh_bot()
+        self.t = datetime(2026, 12, 20, 12, 0, tzinfo=self.gb.ET)
+
+    def row(self, id, at, **kw):
+        return dict({"id": id, "type": "DONE", "date": "2026-12-20", "desc": "{}", "at": at}, **kw)
+
+    def test_newer_copy_wins_and_new_entries_are_added(self):
+        old = [self.row("a", "", desc="old"), self.row("b", "", desc="old")]
+        rows = {"a": self.row("a", "2026-12-20T18:00:00.000Z", desc="new"),    # changed after mailbox.enc was made
+                "b": self.row("b", "2026-12-20T10:00:00.000Z", desc="stale"),
+                "c": self.row("c", "2026-12-20T10:00:00.000Z", desc="added")}
+        items, synced = self.gb.merge_sheet(old, self.t, (rows, self.t - timedelta(hours=1)))
+        self.assertEqual({i["id"]: i["desc"] for i in items}, {"a": "new", "b": "old", "c": "added"})
+        self.assertEqual(synced, self.t)
+
+    def test_sheet_takes_over_once_its_copy_is_newer(self):
+        items, synced = self.gb.merge_sheet([self.row("b", "", desc="old")], self.t,
+                                            ({"b": self.row("b", "", desc="sheet")}, self.t + timedelta(hours=1)))
+        self.assertEqual(items[0]["desc"], "sheet")
+        self.assertEqual(synced, self.t + timedelta(hours=1))
+
+    def test_last_row_for_an_entry_counts_and_junk_is_skipped(self):
+        rows = [json.dumps(self.row("a", "", desc="1")), "junk", json.dumps(self.row("a", "", desc="2"))]
+        with mock.patch.dict(os.environ, {"GAME_TEST_SHEET": json.dumps({"rows": rows, "synced": "2026-12-20T17:00:00.000Z"})}):
+            items, synced = self.gb.read_sheet()
+        self.assertEqual(items["a"]["desc"], "2")
+        self.assertEqual(synced, self.t)
+
+    def test_not_linked_changes_nothing(self):
+        with mock.patch.object(self.gb, "sheet_link", return_value=None):
+            self.assertIsNone(self.gb.read_sheet())
+
+    def test_failure_raises_without_the_address(self):
+        with mock.patch.object(self.gb, "open_url", side_effect=urllib.error.URLError("https://secret.test/x")), \
+                mock.patch.object(self.gb.time, "sleep"), self.assertRaises(self.gb.SheetError) as e:
+            self.gb.sheet_call(("https://secret.test/x", "k"))
+        self.assertNotIn("secret", str(e.exception))
 
 
 class Freshness(unittest.TestCase):
