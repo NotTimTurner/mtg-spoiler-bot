@@ -3,10 +3,6 @@
   "price:daily": {
    "since": "2026-12-06T18:00:53+00:00",
    "text": "**Price alerts**: not done for Sun Dec 6 (due by 13:00 ET) (last skip: PRICE_ALERTS_WEBHOOK_URL isn't an https:// address)"
-  },
-  "trophies:ok": {
-   "since": "2026-12-20T06:15:50+00:00",
-   "text": "**PSN trophies**: no successful check in 3 h (expected every 3 h) (last skip: PSN sign-in failed (PSN_NPSSO expired?))"
   }
  },
  "bots": {
@@ -15,33 +11,33 @@
     "at": "2026-12-13T15:15:54+00:00",
     "type": "URLError"
    },
-   "last_ok": "2026-12-24T16:15:27+00:00",
+   "last_ok": "2026-12-24T16:30:31+00:00",
    "last_post": "2026-12-23T15:30:48+00:00",
    "last_post_count": 1,
-   "last_run": "2026-12-24T16:15:27+00:00",
+   "last_run": "2026-12-24T16:30:31+00:00",
    "posts_total": 22
   },
   "deals": {
-   "last_ok": "2026-12-24T16:15:27+00:00",
+   "last_ok": "2026-12-24T16:30:31+00:00",
    "last_post": "2026-12-07T23:45:29+00:00",
    "last_post_count": 1,
-   "last_run": "2026-12-24T16:15:27+00:00",
+   "last_run": "2026-12-24T16:30:31+00:00",
    "posts_total": 1
   },
   "free_games": {
-   "last_ok": "2026-12-24T16:15:28+00:00",
-   "last_post": "2026-12-23T16:30:36+00:00",
-   "last_post_count": 1,
-   "last_run": "2026-12-24T16:15:28+00:00",
-   "posts_total": 23
+   "last_ok": "2026-12-24T16:30:37+00:00",
+   "last_post": "2026-12-24T16:30:37+00:00",
+   "last_post_count": 2,
+   "last_run": "2026-12-24T16:30:37+00:00",
+   "posts_total": 25
   },
   "game": {
    "last_error": {
     "at": "2026-12-03T10:02:09+00:00",
     "type": "TimeoutError"
    },
-   "last_ok": "2026-12-24T16:15:43+00:00",
-   "last_run": "2026-12-24T16:15:43+00:00"
+   "last_ok": "2026-12-24T16:30:53+00:00",
+   "last_run": "2026-12-24T16:30:53+00:00"
   },
   "mtgcompare": {
    "last_ok": "2026-12-24T12:01:06+00:00",
@@ -51,10 +47,10 @@
    "posts_total": 131
   },
   "pogo": {
-   "last_ok": "2026-12-24T16:15:27+00:00",
+   "last_ok": "2026-12-24T16:30:32+00:00",
    "last_post": "2026-12-23T23:00:36+00:00",
    "last_post_count": 1,
-   "last_run": "2026-12-24T16:15:27+00:00",
+   "last_run": "2026-12-24T16:30:32+00:00",
    "posts_total": 25
   },
   "pogo_card": {
@@ -62,8 +58,8 @@
     "at": "2026-12-18T02:45:33+00:00",
     "type": "URLError"
    },
-   "last_ok": "2026-12-24T16:15:27+00:00",
-   "last_run": "2026-12-24T16:15:27+00:00"
+   "last_ok": "2026-12-24T16:30:32+00:00",
+   "last_run": "2026-12-24T16:30:32+00:00"
   },
   "price": {
    "last_error": {
@@ -71,21 +67,21 @@
     "type": "ValueError"
    },
    "last_ok": "2026-12-05T16:01:06+00:00",
-   "last_run": "2026-12-24T16:15:48+00:00",
+   "last_run": "2026-12-24T16:31:12+00:00",
    "last_skip": {
-    "at": "2026-12-24T16:15:48+00:00",
+    "at": "2026-12-24T16:31:12+00:00",
     "reason": "PRICE_ALERTS_WEBHOOK_URL isn't an https:// address"
    }
   },
   "releases": {
-   "last_ok": "2026-12-24T16:15:18+00:00",
-   "last_run": "2026-12-24T16:15:18+00:00"
+   "last_ok": "2026-12-24T16:30:23+00:00",
+   "last_run": "2026-12-24T16:30:23+00:00"
   },
   "rss": {
-   "last_ok": "2026-12-24T16:15:32+00:00",
+   "last_ok": "2026-12-24T16:30:42+00:00",
    "last_post": "2026-12-24T14:15:37+00:00",
    "last_post_count": 1,
-   "last_run": "2026-12-24T16:15:32+00:00",
+   "last_run": "2026-12-24T16:30:42+00:00",
    "last_skip": {
     "at": "2026-12-24T15:46:07+00:00",
     "reason": "PlayStation Blog: fetch/parse error (TimeoutError)"
@@ -97,10 +93,10 @@
     "at": "2026-12-17T03:45:32+00:00",
     "type": "HTTPError"
    },
-   "last_ok": "2026-12-24T16:15:25+00:00",
+   "last_ok": "2026-12-24T16:30:30+00:00",
    "last_post": "2026-12-14T17:45:27+00:00",
    "last_post_count": 1,
-   "last_run": "2026-12-24T16:15:25+00:00",
+   "last_run": "2026-12-24T16:30:30+00:00",
    "posts_total": 19
   },
   "today": {
@@ -111,15 +107,15 @@
    "posts_total": 22
   },
   "trophies": {
-   "last_ok": "2026-12-20T03:15:46+00:00",
-   "last_post": "2026-12-20T03:15:46+00:00",
-   "last_post_count": 36,
-   "last_run": "2026-12-24T15:30:59+00:00",
+   "last_ok": "2026-12-24T16:31:12+00:00",
+   "last_post": "2026-12-24T16:31:12+00:00",
+   "last_post_count": 1,
+   "last_run": "2026-12-24T16:31:12+00:00",
    "last_skip": {
     "at": "2026-12-24T15:30:59+00:00",
     "reason": "PSN sign-in failed (PSN_NPSSO expired?)"
    },
-   "posts_total": 38
+   "posts_total": 39
   }
  },
  "since": "2026-12-01T23:15:50+00:00"
