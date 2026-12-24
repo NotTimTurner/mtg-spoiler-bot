@@ -23,7 +23,7 @@ env:
   STATE_FILES: >-
     seen.json release_reminders.json posted_deals.json deals_thread.txt arena_seen.json arena_thread.txt
     pogo_seen.json pogo_card.json free_games_seen.json trophies_state.json rss_seen.json
-    slickdeals_thread.txt mtgcompare_seen.json mtgcompare_state.json hub_state.json bot_health.json
+    slickdeals_thread.txt mtgcompare_seen.json mtgcompare_state.json hub_state.json bot_health.json video_state.json
     game_state.enc
 
 jobs:
@@ -93,6 +93,15 @@ jobs:
         env:
           GAME_STATE_KEY: ${{ secrets.GAME_STATE_KEY }}
         run: python3 state_crypt.py unlock
+
+      - name: Post new videos
+        continue-on-error: true
+        env:
+          VIDEOS_WEBHOOK_URL: ${{ secrets.VIDEOS_WEBHOOK_URL }}
+          VIDEOS_ROLE_ID: "1585513030714658816"             # the opt-in "New videos" role
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}   # without it: the RSS feed, which has outages
+          GAME_STATE_KEY: ${{ secrets.GAME_STATE_KEY }}     # decrypts pack_results.enc
+        run: python3 video_bot.py
 
       - name: Note a skipped game (state not unlocked)
         if: ${{ !cancelled() && steps.unlock.outcome != 'success' }}
