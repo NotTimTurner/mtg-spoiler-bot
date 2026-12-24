@@ -9,6 +9,8 @@
 // State (last check time, titles) is kept in trophies_state.json.
 // Once a day it also saves Tim's whole trophy library (every game, counts, platinums)
 // as "library" in that file, so the full list can be read from the bot-state branch.
+// "missing" in that file holds the names of the trophies Tim hasn't earned yet, for the
+// games in ALWAYS_MISSING plus his most recently played unfinished games.
 // Never fails the workflow.
 //
 // Env vars: PSN_NPSSO, TROPHIES_WEBHOOK_URL, FORCE=1 (ignore the hourly limit)
@@ -24,6 +26,9 @@ const WEBHOOK = process.env.TROPHIES_WEBHOOK_URL || "";
 const RECAP_WEBHOOK = process.env.RECAP_WEBHOOK_URL || "";
 const NPSSO = process.env.PSN_NPSSO || "";
 const MAX_PER_TITLE = 8;
+// Games that always get a list of missing trophies, and how many recent unfinished games to add
+const ALWAYS_MISSING = /final fantasy vii (remake|rebirth)/i;
+const MISSING_RECENT = 10;
 const COLORS = { platinum: 0x8fb8de, gold: 0xd4af37, silver: 0xb4b4b4, bronze: 0xcd7f32 };
 const UA = "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)";
 
@@ -102,11 +107,18 @@ async function main() {
     console.log(`Trophies: library snapshot failed: ${e.message}`);
   }
 
+  let missing = state && state.missing;
+  try {
+    missing = await fetchMissing(auth, missing);
+  } catch (e) {
+    console.log(`Trophies: missing list failed: ${e.message}`);
+  }
+
   const week = (state && state.week) || [];
   const { trophyTitles } = await getUserTitles(auth, "me", { limit: 50 });
   if (!state) {
     const plats = trophyTitles.filter((t) => t.earnedTrophies.platinum > 0).length;
-    saveState({ lastCheck: runStart, authWarned: false, library });
+    saveState({ lastCheck: runStart, authWarned: false, library, missing });
     await post({ content: `Trophy feed connected. Watching ${trophyTitles.length} recent games (${plats} with platinums). New trophies will show up here.` });
     console.log("Trophies: first run, state saved");
     return;
@@ -165,7 +177,7 @@ async function main() {
       type: newest.trophyType, at: newest.earnedDateTime };
     for (const x of fresh) week.push({ game: t.trophyTitleName, type: x.trophyType, at: x.earnedDateTime });
     doneUntil[t.npCommunicationId] = newest.earnedDateTime;
-    saveState({ ...state, week, lastTrophy, doneUntil, lastAttempt: runStart, library });
+    saveState({ ...state, week, lastTrophy, doneUntil, lastAttempt: runStart, library, missing });
   }
   const recapDate = await weeklyRecap(week, state.lastRecap);
   let nowPlaying = { id: state.nowPlayingId, sig: state.nowPlayingSig };
@@ -178,7 +190,7 @@ async function main() {
   // the whole check finished: lastCheck moves to this run's start, so doneUntil is no longer needed
   saveState({ lastCheck: runStart, lastAttempt: runStart, authWarned: false, lastRecap: recapDate || state.lastRecap,
     week: week.filter((w) => new Date(w.at).getTime() > cutoff), lastTrophy,
-    nowPlayingId: nowPlaying.id, nowPlayingSig: nowPlaying.sig, library });
+    nowPlayingId: nowPlaying.id, nowPlayingSig: nowPlaying.sig, library, missing });
   console.log(`${count} trophy(s) posted`);
   beat({ ok: true, posted: count });
 }
@@ -190,14 +202,7 @@ async function fetchLibrary(auth, prev) {
   if (prev && prev.at && Date.now() - new Date(prev.at).getTime() < 20 * 3600e3 && process.env.LIBRARY !== "1") {
     return prev;
   }
-  const titles = [];
-  for (let offset = 0; ; ) {
-    const r = await getUserTitles(auth, "me", { limit: 800, offset });
-    const page = r.trophyTitles || [];
-    titles.push(...page);
-    offset += page.length;
-    if (!page.length || offset >= (r.totalItemCount || 0)) break;
-  }
+  const titles = await allTitles(auth);
   const counts = (o) => ["bronze", "silver", "gold", "platinum"].map((k) => (o && o[k]) || 0);
   const games = titles
     .sort((a, b) => new Date(b.lastUpdatedDateTime) - new Date(a.lastUpdatedDateTime))
@@ -209,6 +214,53 @@ async function fetchLibrary(auth, prev) {
   const total = games.reduce((a, g) => a.map((n, i) => n + g.earned[i]), [0, 0, 0, 0]);
   console.log(`Trophies: library snapshot, ${games.length} games, ${total[3]} platinums`);
   return { at: new Date().toISOString(), games: games.length, earned: total, list: games };
+}
+
+// Every title on the account, 800 per page.
+async function allTitles(auth) {
+  const titles = [];
+  for (let offset = 0; ; ) {
+    const r = await getUserTitles(auth, "me", { limit: 800, offset });
+    const page = r.trophyTitles || [];
+    titles.push(...page);
+    offset += page.length;
+    if (!page.length || offset >= (r.totalItemCount || 0)) return titles;
+  }
+}
+
+// Names of the trophies not earned yet, per game (key: npCommunicationId). A game is only
+// looked up again when its trophies changed, so most runs cost one PSN request.
+// A game that fails keeps its old entry; a finished game drops off the list.
+async function fetchMissing(auth, prev) {
+  const unfinished = (await allTitles(auth))
+    .filter((t) => t.progress < 100)
+    .sort((a, b) => new Date(b.lastUpdatedDateTime) - new Date(a.lastUpdatedDateTime));
+  const always = unfinished.filter((t) => ALWAYS_MISSING.test(t.trophyTitleName));
+  const recent = unfinished.filter((t) => !always.includes(t)).slice(0, MISSING_RECENT);
+  const out = {};
+  for (const t of [...always, ...recent]) {
+    const id = t.npCommunicationId;
+    const old = prev && prev[id];
+    if (old && old.last === t.lastUpdatedDateTime) { out[id] = old; continue; }
+    try {
+      const opts = { npServiceName: t.npServiceName };
+      const earned = await getUserTrophiesEarnedForTitle(auth, "me", id, "all", opts);
+      const info = await getTitleTrophies(auth, id, "all", opts);
+      const mine = new Map(earned.trophies.map((x) => [x.trophyId, x]));
+      out[id] = {
+        name: t.trophyTitleName, platform: t.trophyTitlePlatform, last: t.lastUpdatedDateTime,
+        list: info.trophies.filter((x) => !(mine.get(x.trophyId) || {}).earned).map((x) => ({
+          name: x.trophyName, type: x.trophyType, detail: x.trophyDetail,
+          rate: (mine.get(x.trophyId) || {}).trophyEarnedRate,
+        })),
+      };
+      await sleep(500);
+    } catch (e) {
+      console.log(`Trophies: no missing list for ${t.trophyTitleName}: ${e.message}`);
+      if (old) out[id] = old;
+    }
+  }
+  return out;
 }
 
 // "Now Playing" card in #trophies: one message the bot keeps editing (Tim pins it).
