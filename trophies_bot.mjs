@@ -27,7 +27,7 @@ const RECAP_WEBHOOK = process.env.RECAP_WEBHOOK_URL || "";
 const NPSSO = process.env.PSN_NPSSO || "";
 const MAX_PER_TITLE = 8;
 // Games that always get a list of missing trophies, and how many recent unfinished games to add
-const ALWAYS_MISSING = /final fantasy (vii (remake|rebirth)|xvi\b)/i;
+const ALWAYS_MISSING = /final fantasy (vii (remake|rebirth)|vi|ix|x|xii|Ⅻ|xiv|xv|xvi)(?![\w-])/i;
 const MISSING_RECENT = 10;
 const COLORS = { platinum: 0x8fb8de, gold: 0xd4af37, silver: 0xb4b4b4, bronze: 0xcd7f32 };
 const UA = "DiscordBot (https://github.com/NotTimTurner/mtg-spoiler-bot, 1.0)";
