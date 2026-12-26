@@ -1,6 +1,6 @@
 {
- "lastCheck": "2026-12-26T06:31:12.124Z",
- "lastAttempt": "2026-12-26T06:31:12.124Z",
+ "lastCheck": "2026-12-26T07:30:50.564Z",
+ "lastAttempt": "2026-12-26T07:30:50.564Z",
  "authWarned": false,
  "lastRecap": "2026-12-06",
  "week": [
@@ -2235,467 +2235,6 @@
     }
    ]
   },
-  "NPWR35316_00": {
-   "name": "FINAL FANTASY VII REBIRTH",
-   "platform": "PS5",
-   "last": "2024-04-22T03:43:49Z",
-   "list": [
-    {
-     "name": "The Planet's Hope",
-     "type": "platinum",
-     "detail": "Earn all FINAL FANTASY VII REBIRTH trophies.",
-     "rate": "2.6"
-    },
-    {
-     "name": "7-Star Hotel",
-     "type": "gold",
-     "detail": "Inform Johnny that you have donated all possible items to his treasure trove.",
-     "rate": "2.8"
-    },
-    {
-     "name": "Polygonal Prizefighter",
-     "type": "bronze",
-     "detail": "Defeat Sephiroth in 3D Brawler.",
-     "rate": "8.1"
-    },
-    {
-     "name": "Are You Not Entertained?",
-     "type": "bronze",
-     "detail": "Complete all bouts in the Musclehead Colosseum.",
-     "rate": "6.8"
-    },
-    {
-     "name": "My Job Here Is Done",
-     "type": "bronze",
-     "detail": "Complete all quests.",
-     "rate": "11.3"
-    },
-    {
-     "name": "Of Hardy Stock",
-     "type": "silver",
-     "detail": "Complete all chapters on Hard difficulty.",
-     "rate": "3.6"
-    },
-    {
-     "name": "Virtually Renowned",
-     "type": "silver",
-     "detail": "Complete all of Chadley's combat simulations.",
-     "rate": "3.4"
-    }
-   ]
-  },
-  "NPWR21085_00": {
-   "name": "Grand Theft Auto VI",
-   "platform": "PS5",
-   "last": "2026-12-23T02:11:30Z",
-   "list": [
-    {
-     "name": "Vice Got a Price!",
-     "type": "platinum",
-     "detail": "Congratulations! You're a Leonida Legend.",
-     "rate": "0.1"
-    },
-    {
-     "name": "Vice City, Baby!",
-     "type": "bronze",
-     "detail": "Complete Chapter 3.",
-     "rate": "30.2"
-    },
-    {
-     "name": "Top Of The World, Ma",
-     "type": "bronze",
-     "detail": "Complete Chapter 4.",
-     "rate": "14.8"
-    },
-    {
-     "name": "You Gotta Know When to Get Off",
-     "type": "gold",
-     "detail": "Complete the final mission.",
-     "rate": "12.4"
-    },
-    {
-     "name": "Break the Bank",
-     "type": "bronze",
-     "detail": "Complete The Cartel Heist.",
-     "rate": "30.4"
-    },
-    {
-     "name": "Family Matters",
-     "type": "bronze",
-     "detail": "Complete Child's Play.",
-     "rate": "20.2"
-    },
-    {
-     "name": "DWNFALL",
-     "type": "bronze",
-     "detail": "Complete Headliners.",
-     "rate": "17.0"
-    },
-    {
-     "name": "Hi-Jacked",
-     "type": "bronze",
-     "detail": "Complete VCIA Takedown.",
-     "rate": "16.7"
-    },
-    {
-     "name": "Snow Storm",
-     "type": "bronze",
-     "detail": "Complete Operation Savage Glory.",
-     "rate": "14.3"
-    },
-    {
-     "name": "A Long Road",
-     "type": "gold",
-     "detail": "Attain 100% Completion.",
-     "rate": "0.1"
-    },
-    {
-     "name": "Cunning Stunts",
-     "type": "silver",
-     "detail": "Complete 250 Stunts.",
-     "rate": "0.1"
-    },
-    {
-     "name": "Master of None",
-     "type": "bronze",
-     "detail": "Try each type of activity once.",
-     "rate": "0.7"
-    },
-    {
-     "name": "The Shootist",
-     "type": "silver",
-     "detail": "Earn a gold medal in all Shooting Range challenges.",
-     "rate": "0.9"
-    },
-    {
-     "name": "Top Fun",
-     "type": "bronze",
-     "detail": "Win a Top Fun Drone Race at every location.",
-     "rate": "0.4"
-    },
-    {
-     "name": "Earn Cash, Not Kudos",
-     "type": "bronze",
-     "detail": "Win 20 different races.",
-     "rate": "1.6"
-    },
-    {
-     "name": "Stick Fiddler",
-     "type": "bronze",
-     "detail": "Complete an arcade game.",
-     "rate": "1.6"
-    },
-    {
-     "name": "The Lone Rider",
-     "type": "bronze",
-     "detail": "Complete the final mission for Billy.",
-     "rate": "19.2"
-    },
-    {
-     "name": "Strangers & Freaks",
-     "type": "silver",
-     "detail": "Complete 8 mission strands for strangers across the state of Leonida.",
-     "rate": "1.8"
-    },
-    {
-     "name": "Supply & Demand",
-     "type": "bronze",
-     "detail": "Complete the final mission for Randy.",
-     "rate": "7.6"
-    },
-    {
-     "name": "Positive Mental Attitude",
-     "type": "bronze",
-     "detail": "Meditate at every spot across Leonida.",
-     "rate": "1.4"
-    },
-    {
-     "name": "Fair Game",
-     "type": "bronze",
-     "detail": "Hunt a unique animal for Bret.",
-     "rate": "2.2"
-    },
-    {
-     "name": "Don't Touch My Deck",
-     "type": "silver",
-     "detail": "Complete 3 Collectible Card sets.",
-     "rate": "0.2"
-    },
-    {
-     "name": "You WAiNKer!",
-     "type": "silver",
-     "detail": "WAiNK It at 100 locations.",
-     "rate": "0.2"
-    },
-    {
-     "name": "One Last Thing",
-     "type": "bronze",
-     "detail": "Complete 50 Challenges.",
-     "rate": "0.1"
-    },
-    {
-     "name": "Retail Therapy",
-     "type": "bronze",
-     "detail": "Rob 3 shops back-to-back with your partner without losing your Wanted Level.",
-     "rate": "3.2"
-    },
-    {
-     "name": "Gunslinger",
-     "type": "bronze",
-     "detail": "Take down 5 enemies in a single use of Combat Focus.",
-     "rate": "3.1"
-    },
-    {
-     "name": "Catch Me If You Can",
-     "type": "bronze",
-     "detail": "Make an unscheduled departure at VCIA.",
-     "rate": "2.8"
-    },
-    {
-     "name": "Challenging Tank",
-     "type": "bronze",
-     "detail": "Kinda hot in these Rhinos.",
-     "rate": "1.7"
-    },
-    {
-     "name": "Sneakthief",
-     "type": "bronze",
-     "detail": "Rob a jewelry store without being detected.",
-     "rate": "10.4"
-    },
-    {
-     "name": "Maximum Withdrawal",
-     "type": "silver",
-     "detail": "Rob 5 Bank Vaults and escape.",
-     "rate": "4.0"
-    },
-    {
-     "name": "A Classic Blitz Play",
-     "type": "bronze",
-     "detail": "Rob an Armored Truck and escape.",
-     "rate": "7.4"
-    },
-    {
-     "name": "The Goodtime State",
-     "type": "bronze",
-     "detail": "Explore all of Leonida.",
-     "rate": "1.2"
-    },
-    {
-     "name": "Pest Control",
-     "type": "bronze",
-     "detail": "Rob an Illegal Operation belonging to each gang.",
-     "rate": "7.9"
-    },
-    {
-     "name": "In The Beginning…",
-     "type": "bronze",
-     "detail": "Enjoy a cocktail with a view on Ocean Beach.",
-     "rate": "1.8"
-    },
-    {
-     "name": "Capital Offense",
-     "type": "bronze",
-     "detail": "Smash your way out of a vehicle showroom in classic style.",
-     "rate": "13.5"
-    },
-    {
-     "name": "Let’s Go Bowling",
-     "type": "bronze",
-     "detail": "Follow-through at the Kolt & Associates' bowling alley.",
-     "rate": "31.4"
-    },
-    {
-     "name": "Actions Speak Louder",
-     "type": "bronze",
-     "detail": "Choices made (for better or worse).",
-     "rate": "12.9"
-    },
-    {
-     "name": "Bad Luck, I Guess",
-     "type": "bronze",
-     "detail": "Second time's the charm.",
-     "rate": "3.2"
-    },
-    {
-     "name": "Ten Pin",
-     "type": "bronze",
-     "detail": "Bowl 'em over with a melee drive-by.",
-     "rate": "1.1"
-    },
-    {
-     "name": "Dime on the Dollar",
-     "type": "bronze",
-     "detail": "Earn $250,000 laundering Marked Bills through your contacts.",
-     "rate": "21.1"
-    },
-    {
-     "name": "On the Spot",
-     "type": "bronze",
-     "detail": "Register 10 vehicles to the Scooter Bros app.",
-     "rate": "16.7"
-    }
-   ]
-  },
-  "NPWR29738_00": {
-   "name": "Monster Hunter Wilds",
-   "platform": "PS5",
-   "last": "2026-11-17T00:42:24Z",
-   "list": [
-    {
-     "name": "Eastward Wings",
-     "type": "platinum",
-     "detail": "Obtained all other trophies.",
-     "rate": "5.2"
-    },
-    {
-     "name": "A-fish-ionado",
-     "type": "bronze",
-     "detail": "Reeled in 30 whoppers while fishing.",
-     "rate": "7.6"
-    },
-    {
-     "name": "Miniature Crown Master",
-     "type": "gold",
-     "detail": "Obtained a miniature crown for many monsters in the Hunting Log.",
-     "rate": "6.0"
-    },
-    {
-     "name": "Giant Crown Master",
-     "type": "gold",
-     "detail": "Obtained a gold crown for many monsters in the Hunting Log.",
-     "rate": "6.4"
-    }
-   ]
-  },
-  "NPWR36088_00": {
-   "name": "Baldur's Gate 3",
-   "platform": "PS5",
-   "last": "2026-11-16T23:54:49Z",
-   "list": [
-    {
-     "name": "Pride of Baldur's Gate",
-     "type": "platinum",
-     "detail": "Collect every trophy in Baldur's Gate III - no easy task.",
-     "rate": "0.8"
-    },
-    {
-     "name": "Absolute Power Corrupts",
-     "type": "silver",
-     "detail": "Reign with terror: take control of the Netherbrain and bend the world to your will.",
-     "rate": "4.3"
-    },
-    {
-     "name": "Sins of the Father",
-     "type": "silver",
-     "detail": "Claim your Throne of Blood: take control of the Netherbrain for Bhaal and break the world.",
-     "rate": "2.4"
-    },
-    {
-     "name": "Jack-of-all-Trades",
-     "type": "bronze",
-     "detail": "Multiclass into every class in one playthrough without asking Withers to change your character.",
-     "rate": "2.1"
-    },
-    {
-     "name": "Murder in Baldur's Gate",
-     "type": "bronze",
-     "detail": "Coat the streets of Baldur's Gate in blood - become an Unholy Assassin of Bhaal.",
-     "rate": "7.0"
-    },
-    {
-     "name": "Mind Blown",
-     "type": "bronze",
-     "detail": "Romance the Emperor.",
-     "rate": "10.1"
-    },
-    {
-     "name": "Busker",
-     "type": "bronze",
-     "detail": "Earn a hundred gold from playing sweet, sweet music in a single playthrough. ",
-     "rate": "1.7"
-    },
-    {
-     "name": "Non-invasive Procedure",
-     "type": "bronze",
-     "detail": "Kill the Surgeon before he performs surgery on you in combat.",
-     "rate": "17.8"
-    },
-    {
-     "name": "Fancy Footwork",
-     "type": "bronze",
-     "detail": "Defeat Gortash in Wyrm's Rock without activating any traps.",
-     "rate": "2.7"
-    },
-    {
-     "name": "Crash Landing",
-     "type": "bronze",
-     "detail": "In the Wyrmway, wait until the dragon is midflight, then knock it out of the sky - KAPOW.",
-     "rate": "5.2"
-    },
-    {
-     "name": "Bottoms Up",
-     "type": "bronze",
-     "detail": "Long Rest using only alcohol - a time-honoured dwarfish tradition. ",
-     "rate": "19.6"
-    },
-    {
-     "name": "Shove Off",
-     "type": "bronze",
-     "detail": "Kill a creature with falling damage.",
-     "rate": "33.5"
-    },
-    {
-     "name": "Punch Drunk",
-     "type": "bronze",
-     "detail": "Defeat twenty opponents while drunk - down them. ",
-     "rate": "1.9"
-    },
-    {
-     "name": "Embrace Your Urge",
-     "type": "bronze",
-     "detail": "Become Bhaal's ultimate weapon - become his Slayer.",
-     "rate": "5.2"
-    },
-    {
-     "name": "Critical Hit",
-     "type": "gold",
-     "detail": "Complete the game in Tactician mode.",
-     "rate": "2.9"
-    },
-    {
-     "name": "Foehammer",
-     "type": "gold",
-     "detail": "Complete the game in Honour mode.",
-     "rate": "1.2"
-    }
-   ]
-  },
-  "NPWR39867_00": {
-   "name": "OCTOPATH TRAVELER",
-   "platform": "PS5",
-   "last": "2026-10-27T15:54:28Z",
-   "list": [
-    {
-     "name": "A Story All Your Own",
-     "type": "platinum",
-     "detail": "Unlocked all trophies.",
-     "rate": "7.8"
-    },
-    {
-     "name": "Closure",
-     "type": "gold",
-     "detail": "Defeated the dark god Galdera and sealed the Gate of Finis once more.",
-     "rate": "9.4"
-    },
-    {
-     "name": "Worth the Detour",
-     "type": "gold",
-     "detail": "Resolved the troubles of everyone in the realm.",
-     "rate": "8.4"
-    }
-   ]
-  },
   "NPWR13486_00": {
    "name": "FINAL FANTASY IX",
    "platform": "PS4",
@@ -4253,6 +3792,1413 @@
     }
    ]
   },
+  "NPWR19955_00": {
+   "name": "FINAL FANTASY XVI",
+   "platform": "PS5",
+   "last": "2025-03-30T04:43:48Z",
+   "list": [
+    {
+     "name": "The Chronicler",
+     "type": "platinum",
+     "detail": "And thus did our journey end...",
+     "rate": "3.8"
+    },
+    {
+     "name": "You're Not the Boss of Me",
+     "type": "bronze",
+     "detail": "Defeat a boss without taking damage.",
+     "rate": "18.1"
+    },
+    {
+     "name": "Packing Heat",
+     "type": "bronze",
+     "detail": "Execute and land 2 Heatwave Counters in a single battle (excluding those in the Hall of Virtue).",
+     "rate": "13.8"
+    },
+    {
+     "name": "Fatal Attraction",
+     "type": "bronze",
+     "detail": "Defeat 5 enemies in the air after using Deadly Embrace (excluding battles in the Hall of Virtue).",
+     "rate": "21.3"
+    },
+    {
+     "name": "Never Coming Down",
+     "type": "bronze",
+     "detail": "Land Gouge, Wicked Wheel, and Rook's Gambit in midair before landing (excluding battles in the Hall of Virtue).",
+     "rate": "7.2"
+    },
+    {
+     "name": "I Am the Thunder",
+     "type": "bronze",
+     "detail": "Discharge 50 Blind Justice lightning balls (excluding battles in the Hall of Virtue).",
+     "rate": "56.4"
+    },
+    {
+     "name": "Such Dodge, So Mega",
+     "type": "bronze",
+     "detail": "Execute a Precision Dodge 3 times while charging a single Megaflare (excluding battles in the Hall of Virtue).",
+     "rate": "22.3"
+    },
+    {
+     "name": "Oh, Snap!",
+     "type": "bronze",
+     "detail": "Inflict Permafrost on 10 enemies by perfectly dodging attacks with Cold Snap (excluding battles in the Hall of Virtue).",
+     "rate": "18.6"
+    },
+    {
+     "name": "Cold-blooded",
+     "type": "bronze",
+     "detail": "Simultaneously defeat three or more enemies frozen using Frostbite, Permafrost, or Diamond Dust (excluding battles in the Hall of Virtue).",
+     "rate": "20.1"
+    },
+    {
+     "name": "Fistful of Steel",
+     "type": "bronze",
+     "detail": "Execute 3 Steel Counters in a single battle (excluding those in the Hall of Virtue).",
+     "rate": "11.0"
+    },
+    {
+     "name": "Trial Run",
+     "type": "bronze",
+     "detail": "Complete a chronolith trial.",
+     "rate": "16.0"
+    },
+    {
+     "name": "For the Hoard",
+     "type": "silver",
+     "detail": "Obtain all curiosities.",
+     "rate": "8.0"
+    },
+    {
+     "name": "You Can Pet the Dog",
+     "type": "bronze",
+     "detail": "Pet Torgal 5 times.",
+     "rate": "50.6"
+    },
+    {
+     "name": "Eureka",
+     "type": "bronze",
+     "detail": "Spend 36,000 gil at the Tub & Crown.",
+     "rate": "10.8"
+    },
+    {
+     "name": "Fantasy, Finally",
+     "type": "gold",
+     "detail": "Complete the game on \"Final Fantasy\" mode.",
+     "rate": "5.1"
+    },
+    {
+     "name": "Tideslinger",
+     "type": "bronze",
+     "detail": "Land 300 Tidal attacks combined (excluding battles in the Hall of Virtue).",
+     "rate": "6.5"
+    },
+    {
+     "name": "Supersoaker",
+     "type": "bronze",
+     "detail": "Strike three or more enemies with Tidal attacks while using unlimited ammunition following a Quick Refill.",
+     "rate": "3.1"
+    },
+    {
+     "name": "Still Breathing",
+     "type": "bronze",
+     "detail": "Complete the Trial by Water.",
+     "rate": "2.3"
+    },
+    {
+     "name": "Occasio Calva",
+     "type": "bronze",
+     "detail": "Complete Kairos Gate.",
+     "rate": "1.6"
+    }
+   ]
+  },
+  "NPWR35316_00": {
+   "name": "FINAL FANTASY VII REBIRTH",
+   "platform": "PS5",
+   "last": "2024-04-22T03:43:49Z",
+   "list": [
+    {
+     "name": "The Planet's Hope",
+     "type": "platinum",
+     "detail": "Earn all FINAL FANTASY VII REBIRTH trophies.",
+     "rate": "2.6"
+    },
+    {
+     "name": "7-Star Hotel",
+     "type": "gold",
+     "detail": "Inform Johnny that you have donated all possible items to his treasure trove.",
+     "rate": "2.8"
+    },
+    {
+     "name": "Polygonal Prizefighter",
+     "type": "bronze",
+     "detail": "Defeat Sephiroth in 3D Brawler.",
+     "rate": "8.1"
+    },
+    {
+     "name": "Are You Not Entertained?",
+     "type": "bronze",
+     "detail": "Complete all bouts in the Musclehead Colosseum.",
+     "rate": "6.8"
+    },
+    {
+     "name": "My Job Here Is Done",
+     "type": "bronze",
+     "detail": "Complete all quests.",
+     "rate": "11.3"
+    },
+    {
+     "name": "Of Hardy Stock",
+     "type": "silver",
+     "detail": "Complete all chapters on Hard difficulty.",
+     "rate": "3.6"
+    },
+    {
+     "name": "Virtually Renowned",
+     "type": "silver",
+     "detail": "Complete all of Chadley's combat simulations.",
+     "rate": "3.4"
+    }
+   ]
+  },
+  "NPWR11367_00": {
+   "name": "FINAL FANTASY Ⅻ THE ZODIAC AGE",
+   "platform": "PS4",
+   "last": "2023-04-16T23:23:31Z",
+   "list": [
+    {
+     "name": "Champion of Ivalice",
+     "type": "platinum",
+     "detail": "Collected all other trophies.",
+     "rate": "2.8"
+    },
+    {
+     "name": "Spellslinger",
+     "type": "bronze",
+     "detail": "Cast Magicks 200 times.",
+     "rate": "57.0"
+    },
+    {
+     "name": "Premier Prestidigitator",
+     "type": "bronze",
+     "detail": "Used Technicks 100 times.",
+     "rate": "49.3"
+    },
+    {
+     "name": "Master Thief",
+     "type": "bronze",
+     "detail": "Successfully stole 50 times.",
+     "rate": "37.0"
+    },
+    {
+     "name": "Blood Dancer",
+     "type": "bronze",
+     "detail": "Defeated 500 foes.",
+     "rate": "58.4"
+    },
+    {
+     "name": "The Unrelenting",
+     "type": "bronze",
+     "detail": "Completed a 50-chain in battle.",
+     "rate": "44.8"
+    },
+    {
+     "name": "Wayfarer",
+     "type": "bronze",
+     "detail": "Took 50,000 steps.",
+     "rate": "58.8"
+    },
+    {
+     "name": "Plunderer",
+     "type": "bronze",
+     "detail": "Acquired 100,000 gil.",
+     "rate": "50.7"
+    },
+    {
+     "name": "Record Breaker",
+     "type": "bronze",
+     "detail": "Obtained 500,000 Clan Points.",
+     "rate": "40.2"
+    },
+    {
+     "name": "Spendthrift",
+     "type": "bronze",
+     "detail": "Spent 1,000,000 gil.",
+     "rate": "22.8"
+    },
+    {
+     "name": "Privateer",
+     "type": "bronze",
+     "detail": "Sold 1,000 pieces of loot.",
+     "rate": "43.7"
+    },
+    {
+     "name": "Exemplar",
+     "type": "bronze",
+     "detail": "Raised your party's average level above 50.",
+     "rate": "25.1"
+    },
+    {
+     "name": "Conqueror",
+     "type": "bronze",
+     "detail": "Earned 48,000 License Points.",
+     "rate": "25.2"
+    },
+    {
+     "name": "Scrivener",
+     "type": "silver",
+     "detail": "Completed the Bestiary.",
+     "rate": "3.3"
+    },
+    {
+     "name": "Runeweaver",
+     "type": "silver",
+     "detail": "Learned every Magick.",
+     "rate": "6.7"
+    },
+    {
+     "name": "Jack-of-All-Trades",
+     "type": "silver",
+     "detail": "Learned every Technick.",
+     "rate": "6.3"
+    },
+    {
+     "name": "Collector",
+     "type": "bronze",
+     "detail": "Obtained a Morbid Urn.",
+     "rate": "16.6"
+    },
+    {
+     "name": "Cartographer",
+     "type": "silver",
+     "detail": "Fully explored every map.",
+     "rate": "5.3"
+    },
+    {
+     "name": "Mist Walker",
+     "type": "gold",
+     "detail": "Performed every Concurrence.",
+     "rate": "5.7"
+    },
+    {
+     "name": "Eagle Eye",
+     "type": "bronze",
+     "detail": "Defeated Deathgaze.",
+     "rate": "16.8"
+    },
+    {
+     "name": "Wyrmslayer",
+     "type": "bronze",
+     "detail": "Defeated Fafnir.",
+     "rate": "14.1"
+    },
+    {
+     "name": "Sharpshooter",
+     "type": "bronze",
+     "detail": "Defeated the Trickster.",
+     "rate": "25.8"
+    },
+    {
+     "name": "Freshmaker",
+     "type": "bronze",
+     "detail": "Defeated Carrot.",
+     "rate": "21.0"
+    },
+    {
+     "name": "Master Swordsman",
+     "type": "silver",
+     "detail": "Defeated Gilgamesh.",
+     "rate": "15.7"
+    },
+    {
+     "name": "Lord of the Kings",
+     "type": "silver",
+     "detail": "Defeated the Behemoth King.",
+     "rate": "11.4"
+    },
+    {
+     "name": "Hunter Extraordinaire",
+     "type": "gold",
+     "detail": "Defeated Yiazmat.",
+     "rate": "6.5"
+    },
+    {
+     "name": "Radiant Savior",
+     "type": "silver",
+     "detail": "Defeated the Hell Wyrm.",
+     "rate": "9.8"
+    },
+    {
+     "name": "Fell Angel",
+     "type": "silver",
+     "detail": "Defeated Ultima.",
+     "rate": "13.5"
+    },
+    {
+     "name": "Zodiac Knight",
+     "type": "silver",
+     "detail": "Defeated Zodiark.",
+     "rate": "9.6"
+    },
+    {
+     "name": "High Summoner",
+     "type": "gold",
+     "detail": "Obtained every Esper.",
+     "rate": "9.1"
+    },
+    {
+     "name": "A Traitor Redeemed",
+     "type": "bronze",
+     "detail": "Escaped from the Nalbina Dungeons.",
+     "rate": "64.0"
+    },
+    {
+     "name": "Fated Meeting",
+     "type": "bronze",
+     "detail": "Rescued the Princess of Dalmasca.",
+     "rate": "58.9"
+    },
+    {
+     "name": "The Mist Seethes",
+     "type": "bronze",
+     "detail": "Obtained the Dawn Shard.",
+     "rate": "52.7"
+    },
+    {
+     "name": "Visions of the Dreamer",
+     "type": "bronze",
+     "detail": "Set out from Mt Bur-Omisace.",
+     "rate": "43.8"
+    },
+    {
+     "name": "Reins of History",
+     "type": "bronze",
+     "detail": "Faced Doctor Cid.",
+     "rate": "37.1"
+    },
+    {
+     "name": "Wings of My Own",
+     "type": "silver",
+     "detail": "Restored peace to Ivalice.",
+     "rate": "20.5"
+    },
+    {
+     "name": "Judge Magister",
+     "type": "bronze",
+     "detail": "Completed the 50th trial.",
+     "rate": "11.7"
+    },
+    {
+     "name": "Imperator",
+     "type": "gold",
+     "detail": "Completed the 100th trial.",
+     "rate": "3.6"
+    }
+   ]
+  },
+  "NPWR10877_00": {
+   "name": "FINAL FANTASY XV",
+   "platform": "PS4",
+   "last": "2021-09-26T03:03:51Z",
+   "list": [
+    {
+     "name": "The World Wanderer",
+     "type": "platinum",
+     "detail": "Collected all trophies.",
+     "rate": "6.1"
+    },
+    {
+     "name": "Dark Clouds",
+     "type": "bronze",
+     "detail": "Completed Chapter 5.",
+     "rate": "45.9"
+    },
+    {
+     "name": "A Way Forward",
+     "type": "bronze",
+     "detail": "Completed Chapter 6.",
+     "rate": "43.1"
+    },
+    {
+     "name": "Party of Three",
+     "type": "bronze",
+     "detail": "Completed Chapter 7.",
+     "rate": "42.2"
+    },
+    {
+     "name": "Seaworthy",
+     "type": "bronze",
+     "detail": "Completed Chapter 8.",
+     "rate": "39.9"
+    },
+    {
+     "name": "Callings",
+     "type": "bronze",
+     "detail": "Completed Chapter 9.",
+     "rate": "38.5"
+    },
+    {
+     "name": "The Heart of a King",
+     "type": "bronze",
+     "detail": "Completed Chapter 10.",
+     "rate": "37.4"
+    },
+    {
+     "name": "In the Dark",
+     "type": "bronze",
+     "detail": "Completed Chapter 11.",
+     "rate": "37.3"
+    },
+    {
+     "name": "End of Days",
+     "type": "bronze",
+     "detail": "Completed Chapter 12.",
+     "rate": "36.8"
+    },
+    {
+     "name": "Redemption",
+     "type": "bronze",
+     "detail": "Completed Chapter 13.",
+     "rate": "35.4"
+    },
+    {
+     "name": "Homecoming",
+     "type": "silver",
+     "detail": "Completed Chapter 14.",
+     "rate": "31.9"
+    },
+    {
+     "name": "Chosen King",
+     "type": "gold",
+     "detail": "Defeated Ifrit on Normal difficulty.",
+     "rate": "27.6"
+    },
+    {
+     "name": "Regalia Pilot",
+     "type": "silver",
+     "detail": "Flew the Regalia Type-F.",
+     "rate": "18.2"
+    },
+    {
+     "name": "Faithful Heir",
+     "type": "silver",
+     "detail": "Collected thirteen royal arms.",
+     "rate": "15.3"
+    },
+    {
+     "name": "Self-Mastered",
+     "type": "gold",
+     "detail": "Activated 50 ability nodes.",
+     "rate": "26.8"
+    },
+    {
+     "name": "Angling Expert",
+     "type": "bronze",
+     "detail": "Reached maximum fishing level.",
+     "rate": "9.2"
+    },
+    {
+     "name": "Survival Expert",
+     "type": "bronze",
+     "detail": "Reached maximum survival level.",
+     "rate": "12.5"
+    },
+    {
+     "name": "Photo Expert",
+     "type": "bronze",
+     "detail": "Reached maximum photography level.",
+     "rate": "22.0"
+    },
+    {
+     "name": "Cooking Expert",
+     "type": "bronze",
+     "detail": "Reached maximum cooking level.",
+     "rate": "10.6"
+    },
+    {
+     "name": "Divine Intervention",
+     "type": "bronze",
+     "detail": "Summoned one of the Six for the first time.",
+     "rate": "39.5"
+    },
+    {
+     "name": "Immortal Photobomb",
+     "type": "bronze",
+     "detail": "Caught an image of Gentiana in a photo.",
+     "rate": "41.9"
+    },
+    {
+     "name": "Spinning a Yarn V",
+     "type": "bronze",
+     "detail": "Completed 40 sidequests.",
+     "rate": "31.6"
+    },
+    {
+     "name": "Weaving a Tapestry",
+     "type": "silver",
+     "detail": "Completed 80 sidequests.",
+     "rate": "19.3"
+    },
+    {
+     "name": "Tortoise Toppler",
+     "type": "gold",
+     "detail": "Defeated the adamantoise.",
+     "rate": "11.1"
+    },
+    {
+     "name": "Picker-Upper",
+     "type": "bronze",
+     "detail": "Picked up all items.",
+     "rate": "0.4"
+    },
+    {
+     "name": "Column Colossus",
+     "type": "bronze",
+     "detail": "Uprooted all columns.",
+     "rate": "0.9"
+    },
+    {
+     "name": "Master and Pupil",
+     "type": "bronze",
+     "detail": "Performed 5 link-strikes with Cor.",
+     "rate": "6.0"
+    },
+    {
+     "name": "Shield of the Chosen King",
+     "type": "bronze",
+     "detail": "Completed the trials on Normal.",
+     "rate": "6.5"
+    },
+    {
+     "name": "Transcendence",
+     "type": "silver",
+     "detail": "Defeated Cor.",
+     "rate": "1.0"
+    },
+    {
+     "name": "No Pain, No Gain",
+     "type": "bronze",
+     "detail": "Scored 500,000 or more points in Score Attack.",
+     "rate": "1.5"
+    },
+    {
+     "name": "A New Blademaster",
+     "type": "gold",
+     "detail": "Scored 1,000,000 or more points in Score Attack.",
+     "rate": "0.3"
+    },
+    {
+     "name": "Unseen Assassin",
+     "type": "bronze",
+     "detail": "Stealth-killed 3 enemies.",
+     "rate": "5.1"
+    },
+    {
+     "name": "Sharp Shooting",
+     "type": "bronze",
+     "detail": "Took down 30 enemies with crackshots.",
+     "rate": "1.2"
+    },
+    {
+     "name": "Field Photographer",
+     "type": "bronze",
+     "detail": "Took 10 photos mid-battle using Selfie Shot.",
+     "rate": "1.0"
+    },
+    {
+     "name": "Unbreakable Bonds",
+     "type": "bronze",
+     "detail": "Completed EPISODE PROMPTO on Normal.",
+     "rate": "5.1"
+    },
+    {
+     "name": "An Emperor Deposed",
+     "type": "silver",
+     "detail": "Defeated the kaiser behemoth.",
+     "rate": "0.9"
+    },
+    {
+     "name": "The Dragoonslayer",
+     "type": "bronze",
+     "detail": "Completed Aranea's intensive training.",
+     "rate": "1.0"
+    },
+    {
+     "name": "Dogged Rider",
+     "type": "gold",
+     "detail": "Earned the top ranking on all three Time Trial courses.",
+     "rate": "0.2"
+    },
+    {
+     "name": "Seize the Moment",
+     "type": "bronze",
+     "detail": "Performed 10 full-hit cross chains.",
+     "rate": "6.5"
+    },
+    {
+     "name": "Love Turned Tragic",
+     "type": "bronze",
+     "detail": "Defeated Melusine.",
+     "rate": "5.4"
+    },
+    {
+     "name": "Beacon of Hope",
+     "type": "bronze",
+     "detail": "Powered up all facilities in Lestallum.",
+     "rate": "3.3"
+    },
+    {
+     "name": "Kingly Blessing",
+     "type": "bronze",
+     "detail": "Received a Royal Sigil.",
+     "rate": "2.9"
+    },
+    {
+     "name": "One with Your Blade",
+     "type": "bronze",
+     "detail": "Crafted a weapon of Level 30 or higher.",
+     "rate": "2.4"
+    },
+    {
+     "name": "Come Back, Kenny!",
+     "type": "bronze",
+     "detail": "Met the owner of the Crow's Nest Diner.",
+     "rate": "1.5"
+    },
+    {
+     "name": "Royal Retinue Rumble",
+     "type": "bronze",
+     "detail": "Bested the Chosen King's companions.",
+     "rate": "0.9"
+    },
+    {
+     "name": "Cleaving a Path",
+     "type": "silver",
+     "detail": "Witnessed the awakening of King Noctis.",
+     "rate": "0.6"
+    },
+    {
+     "name": "Let There Be Light",
+     "type": "gold",
+     "detail": "Amassed an output of 999,999 kW.",
+     "rate": "0.2"
+    },
+    {
+     "name": "Hidden Power",
+     "type": "bronze",
+     "detail": "Took down 10 enemies using the spelldaggers.",
+     "rate": "6.0"
+    },
+    {
+     "name": "Swift Retaliation",
+     "type": "bronze",
+     "detail": "Took down 10 enemies with counterstrikes.",
+     "rate": "1.4"
+    },
+    {
+     "name": "Master of the Elements",
+     "type": "bronze",
+     "detail": "Took down 100 enemies using Total Clarity.",
+     "rate": "0.3"
+    },
+    {
+     "name": "A Noble Sacrifice",
+     "type": "bronze",
+     "detail": "Completed EPISODE IGNIS on Normal.",
+     "rate": "4.6"
+    },
+    {
+     "name": "Altissian Ambassador",
+     "type": "silver",
+     "detail": "Collected all documents.",
+     "rate": "0.4"
+    },
+    {
+     "name": "Another Path",
+     "type": "bronze",
+     "detail": "Defeated Ardyn in Chapter 3, Verse 2.",
+     "rate": "3.0"
+    },
+    {
+     "name": "A New Protagonist",
+     "type": "gold",
+     "detail": "Earned the top ranking in the Friendly Match.",
+     "rate": "0.3"
+    },
+    {
+     "name": "Maiden Voyage",
+     "type": "bronze",
+     "detail": "Captained the royal vessel.",
+     "rate": "3.9"
+    },
+    {
+     "name": "Narwhal Watching",
+     "type": "bronze",
+     "detail": "Encountered Bismarck.",
+     "rate": "2.1"
+    },
+    {
+     "name": "Pursuit of Knowledge",
+     "type": "bronze",
+     "detail": "Filled 80% of the Datalog.",
+     "rate": "0.3"
+    },
+    {
+     "name": "Speed Daemon",
+     "type": "bronze",
+     "detail": "Posted excellent times in all cross-country test drives.",
+     "rate": "1.1"
+    },
+    {
+     "name": "The Power Within",
+     "type": "silver",
+     "detail": "Awakened to the True Power of Kings.",
+     "rate": "2.0"
+    },
+    {
+     "name": "Tri-Headed Triumph",
+     "type": "bronze",
+     "detail": "Defeated Cerberus.",
+     "rate": "7.0"
+    },
+    {
+     "name": "Through the Dimensional Rift",
+     "type": "gold",
+     "detail": "Defeated Omega.",
+     "rate": "0.8"
+    },
+    {
+     "name": "Blessed by All",
+     "type": "bronze",
+     "detail": "Collected all the Royal Sigils.",
+     "rate": "0.1"
+    },
+    {
+     "name": "Chocobreeder",
+     "type": "bronze",
+     "detail": "Raised a chocobo to Level 99.",
+     "rate": "0.1"
+    },
+    {
+     "name": "Beacons of Hope",
+     "type": "bronze",
+     "detail": "Completed the Comrades quest with all four characters.",
+     "rate": "0.1"
+    },
+    {
+     "name": "Fallen Savior",
+     "type": "bronze",
+     "detail": "Unleashed a spectral assault 10 times.",
+     "rate": "1.8"
+    },
+    {
+     "name": "The Pyreburner's Keeper",
+     "type": "bronze",
+     "detail": "Used Ifrit's techniques 10 times.",
+     "rate": "2.1"
+    },
+    {
+     "name": "King of the Daemons",
+     "type": "bronze",
+     "detail": "Daemonified 100 enemies.",
+     "rate": "1.3"
+    },
+    {
+     "name": "The Nightmare Ends",
+     "type": "bronze",
+     "detail": "Completed EPISODE ARDYN on Normal.",
+     "rate": "1.8"
+    },
+    {
+     "name": "Mastering the Darkness",
+     "type": "silver",
+     "detail": "Unlocked all of Ardyn's abilities.",
+     "rate": "1.2"
+    },
+    {
+     "name": "Insomnia Insurgence",
+     "type": "bronze",
+     "detail": "Overtook all sectors of Insomnia.",
+     "rate": "1.7"
+    },
+    {
+     "name": "Return of the Founder King",
+     "type": "gold",
+     "detail": "Earned the top ranking.",
+     "rate": "0.1"
+    }
+   ]
+  },
+  "NPWR04915_00": {
+   "name": "FINAL FANTASY X HD Remaster",
+   "platform": "PS3,PSVITA,PS4",
+   "last": "2020-06-09T00:19:35Z",
+   "list": [
+    {
+     "name": "Completion",
+     "type": "platinum",
+     "detail": "Obtain all available trophies",
+     "rate": "2.7"
+    },
+    {
+     "name": "Teamwork!",
+     "type": "bronze",
+     "detail": "Win a blitzball match",
+     "rate": "36.8"
+    },
+    {
+     "name": "A Talent for Acquisition",
+     "type": "bronze",
+     "detail": "Steal successfully with Rikku 200 times",
+     "rate": "27.3"
+    },
+    {
+     "name": "Show Off!",
+     "type": "bronze",
+     "detail": "Win a blitzball tournament",
+     "rate": "18.9"
+    },
+    {
+     "name": "The Destination of Hatred",
+     "type": "bronze",
+     "detail": "Defeat Seymour Omnis",
+     "rate": "24.9"
+    },
+    {
+     "name": "Lightning Dancer",
+     "type": "bronze",
+     "detail": "Dodge 200 lightning strikes and obtain the reward",
+     "rate": "7.1"
+    },
+    {
+     "name": "Feel the Pain",
+     "type": "bronze",
+     "detail": "Obtain Anima",
+     "rate": "21.8"
+    },
+    {
+     "name": "It's All About the Money",
+     "type": "bronze",
+     "detail": "Obtain Yojimbo",
+     "rate": "31.4"
+    },
+    {
+     "name": "Delta Attack!",
+     "type": "bronze",
+     "detail": "Obtain Magus Sisters",
+     "rate": "19.9"
+    },
+    {
+     "name": "Theater Enthusiast",
+     "type": "bronze",
+     "detail": "Buy every sphere at the Luca Theater",
+     "rate": "5.9"
+    },
+    {
+     "name": "Under the Table",
+     "type": "bronze",
+     "detail": "Spend 100,000 gil or more in bribes",
+     "rate": "15.4"
+    },
+    {
+     "name": "Messenger from the Past",
+     "type": "bronze",
+     "detail": "Obtain all Jecht Spheres",
+     "rate": "8.0"
+    },
+    {
+     "name": "Mega Strike",
+     "type": "silver",
+     "detail": "Deal 99999 damage with one attack",
+     "rate": "17.0"
+    },
+    {
+     "name": "Chocobo Master",
+     "type": "silver",
+     "detail": "Get 5 treasure chests during the Chocobo Race at Remiem Temple and win the race",
+     "rate": "6.2"
+    },
+    {
+     "name": "Sphere Master",
+     "type": "silver",
+     "detail": "Complete a Sphere Grid for one character",
+     "rate": "4.1"
+    },
+    {
+     "name": "Blitzball Master",
+     "type": "silver",
+     "detail": "Unlock all slot reels",
+     "rate": "10.7"
+    },
+    {
+     "name": "Learning!",
+     "type": "silver",
+     "detail": "Learn to use all enemy abilities",
+     "rate": "7.5"
+    },
+    {
+     "name": "Summon Master",
+     "type": "silver",
+     "detail": "Obtain all Aeons",
+     "rate": "19.9"
+    },
+    {
+     "name": "Weapon Master",
+     "type": "silver",
+     "detail": "Obtain all Celestial Weapons",
+     "rate": "10.4"
+    },
+    {
+     "name": "Master Linguist",
+     "type": "gold",
+     "detail": "Find all 26 Al Bhed Primers",
+     "rate": "10.0"
+    },
+    {
+     "name": "Perfect Sphere Master",
+     "type": "gold",
+     "detail": "Complete the Sphere Grids for all main characters",
+     "rate": "3.2"
+    },
+    {
+     "name": "Perseverance",
+     "type": "gold",
+     "detail": "Defeat Penance",
+     "rate": "4.3"
+    },
+    {
+     "name": "Overcoming the Nemesis",
+     "type": "gold",
+     "detail": "Defeat Nemesis",
+     "rate": "5.2"
+    },
+    {
+     "name": "The Eternal Calm",
+     "type": "gold",
+     "detail": "Defeat Yu Yevon",
+     "rate": "20.1"
+    },
+    {
+     "name": "A Journey's Catalyst",
+     "type": "silver",
+     "detail": "View \"Eternal Calm\"",
+     "rate": "28.9"
+    }
+   ]
+  },
+  "NPWR21085_00": {
+   "name": "Grand Theft Auto VI",
+   "platform": "PS5",
+   "last": "2026-12-23T02:11:30Z",
+   "list": [
+    {
+     "name": "Vice Got a Price!",
+     "type": "platinum",
+     "detail": "Congratulations! You're a Leonida Legend.",
+     "rate": "0.1"
+    },
+    {
+     "name": "Vice City, Baby!",
+     "type": "bronze",
+     "detail": "Complete Chapter 3.",
+     "rate": "30.2"
+    },
+    {
+     "name": "Top Of The World, Ma",
+     "type": "bronze",
+     "detail": "Complete Chapter 4.",
+     "rate": "14.8"
+    },
+    {
+     "name": "You Gotta Know When to Get Off",
+     "type": "gold",
+     "detail": "Complete the final mission.",
+     "rate": "12.4"
+    },
+    {
+     "name": "Break the Bank",
+     "type": "bronze",
+     "detail": "Complete The Cartel Heist.",
+     "rate": "30.4"
+    },
+    {
+     "name": "Family Matters",
+     "type": "bronze",
+     "detail": "Complete Child's Play.",
+     "rate": "20.2"
+    },
+    {
+     "name": "DWNFALL",
+     "type": "bronze",
+     "detail": "Complete Headliners.",
+     "rate": "17.0"
+    },
+    {
+     "name": "Hi-Jacked",
+     "type": "bronze",
+     "detail": "Complete VCIA Takedown.",
+     "rate": "16.7"
+    },
+    {
+     "name": "Snow Storm",
+     "type": "bronze",
+     "detail": "Complete Operation Savage Glory.",
+     "rate": "14.3"
+    },
+    {
+     "name": "A Long Road",
+     "type": "gold",
+     "detail": "Attain 100% Completion.",
+     "rate": "0.1"
+    },
+    {
+     "name": "Cunning Stunts",
+     "type": "silver",
+     "detail": "Complete 250 Stunts.",
+     "rate": "0.1"
+    },
+    {
+     "name": "Master of None",
+     "type": "bronze",
+     "detail": "Try each type of activity once.",
+     "rate": "0.7"
+    },
+    {
+     "name": "The Shootist",
+     "type": "silver",
+     "detail": "Earn a gold medal in all Shooting Range challenges.",
+     "rate": "0.9"
+    },
+    {
+     "name": "Top Fun",
+     "type": "bronze",
+     "detail": "Win a Top Fun Drone Race at every location.",
+     "rate": "0.4"
+    },
+    {
+     "name": "Earn Cash, Not Kudos",
+     "type": "bronze",
+     "detail": "Win 20 different races.",
+     "rate": "1.6"
+    },
+    {
+     "name": "Stick Fiddler",
+     "type": "bronze",
+     "detail": "Complete an arcade game.",
+     "rate": "1.6"
+    },
+    {
+     "name": "The Lone Rider",
+     "type": "bronze",
+     "detail": "Complete the final mission for Billy.",
+     "rate": "19.2"
+    },
+    {
+     "name": "Strangers & Freaks",
+     "type": "silver",
+     "detail": "Complete 8 mission strands for strangers across the state of Leonida.",
+     "rate": "1.8"
+    },
+    {
+     "name": "Supply & Demand",
+     "type": "bronze",
+     "detail": "Complete the final mission for Randy.",
+     "rate": "7.6"
+    },
+    {
+     "name": "Positive Mental Attitude",
+     "type": "bronze",
+     "detail": "Meditate at every spot across Leonida.",
+     "rate": "1.4"
+    },
+    {
+     "name": "Fair Game",
+     "type": "bronze",
+     "detail": "Hunt a unique animal for Bret.",
+     "rate": "2.2"
+    },
+    {
+     "name": "Don't Touch My Deck",
+     "type": "silver",
+     "detail": "Complete 3 Collectible Card sets.",
+     "rate": "0.2"
+    },
+    {
+     "name": "You WAiNKer!",
+     "type": "silver",
+     "detail": "WAiNK It at 100 locations.",
+     "rate": "0.2"
+    },
+    {
+     "name": "One Last Thing",
+     "type": "bronze",
+     "detail": "Complete 50 Challenges.",
+     "rate": "0.1"
+    },
+    {
+     "name": "Retail Therapy",
+     "type": "bronze",
+     "detail": "Rob 3 shops back-to-back with your partner without losing your Wanted Level.",
+     "rate": "3.2"
+    },
+    {
+     "name": "Gunslinger",
+     "type": "bronze",
+     "detail": "Take down 5 enemies in a single use of Combat Focus.",
+     "rate": "3.1"
+    },
+    {
+     "name": "Catch Me If You Can",
+     "type": "bronze",
+     "detail": "Make an unscheduled departure at VCIA.",
+     "rate": "2.8"
+    },
+    {
+     "name": "Challenging Tank",
+     "type": "bronze",
+     "detail": "Kinda hot in these Rhinos.",
+     "rate": "1.7"
+    },
+    {
+     "name": "Sneakthief",
+     "type": "bronze",
+     "detail": "Rob a jewelry store without being detected.",
+     "rate": "10.4"
+    },
+    {
+     "name": "Maximum Withdrawal",
+     "type": "silver",
+     "detail": "Rob 5 Bank Vaults and escape.",
+     "rate": "4.0"
+    },
+    {
+     "name": "A Classic Blitz Play",
+     "type": "bronze",
+     "detail": "Rob an Armored Truck and escape.",
+     "rate": "7.4"
+    },
+    {
+     "name": "The Goodtime State",
+     "type": "bronze",
+     "detail": "Explore all of Leonida.",
+     "rate": "1.2"
+    },
+    {
+     "name": "Pest Control",
+     "type": "bronze",
+     "detail": "Rob an Illegal Operation belonging to each gang.",
+     "rate": "7.9"
+    },
+    {
+     "name": "In The Beginning…",
+     "type": "bronze",
+     "detail": "Enjoy a cocktail with a view on Ocean Beach.",
+     "rate": "1.8"
+    },
+    {
+     "name": "Capital Offense",
+     "type": "bronze",
+     "detail": "Smash your way out of a vehicle showroom in classic style.",
+     "rate": "13.5"
+    },
+    {
+     "name": "Let’s Go Bowling",
+     "type": "bronze",
+     "detail": "Follow-through at the Kolt & Associates' bowling alley.",
+     "rate": "31.4"
+    },
+    {
+     "name": "Actions Speak Louder",
+     "type": "bronze",
+     "detail": "Choices made (for better or worse).",
+     "rate": "12.9"
+    },
+    {
+     "name": "Bad Luck, I Guess",
+     "type": "bronze",
+     "detail": "Second time's the charm.",
+     "rate": "3.2"
+    },
+    {
+     "name": "Ten Pin",
+     "type": "bronze",
+     "detail": "Bowl 'em over with a melee drive-by.",
+     "rate": "1.1"
+    },
+    {
+     "name": "Dime on the Dollar",
+     "type": "bronze",
+     "detail": "Earn $250,000 laundering Marked Bills through your contacts.",
+     "rate": "21.1"
+    },
+    {
+     "name": "On the Spot",
+     "type": "bronze",
+     "detail": "Register 10 vehicles to the Scooter Bros app.",
+     "rate": "16.7"
+    }
+   ]
+  },
+  "NPWR29738_00": {
+   "name": "Monster Hunter Wilds",
+   "platform": "PS5",
+   "last": "2026-11-17T00:42:24Z",
+   "list": [
+    {
+     "name": "Eastward Wings",
+     "type": "platinum",
+     "detail": "Obtained all other trophies.",
+     "rate": "5.2"
+    },
+    {
+     "name": "A-fish-ionado",
+     "type": "bronze",
+     "detail": "Reeled in 30 whoppers while fishing.",
+     "rate": "7.6"
+    },
+    {
+     "name": "Miniature Crown Master",
+     "type": "gold",
+     "detail": "Obtained a miniature crown for many monsters in the Hunting Log.",
+     "rate": "6.0"
+    },
+    {
+     "name": "Giant Crown Master",
+     "type": "gold",
+     "detail": "Obtained a gold crown for many monsters in the Hunting Log.",
+     "rate": "6.4"
+    }
+   ]
+  },
+  "NPWR36088_00": {
+   "name": "Baldur's Gate 3",
+   "platform": "PS5",
+   "last": "2026-11-16T23:54:49Z",
+   "list": [
+    {
+     "name": "Pride of Baldur's Gate",
+     "type": "platinum",
+     "detail": "Collect every trophy in Baldur's Gate III - no easy task.",
+     "rate": "0.8"
+    },
+    {
+     "name": "Absolute Power Corrupts",
+     "type": "silver",
+     "detail": "Reign with terror: take control of the Netherbrain and bend the world to your will.",
+     "rate": "4.3"
+    },
+    {
+     "name": "Sins of the Father",
+     "type": "silver",
+     "detail": "Claim your Throne of Blood: take control of the Netherbrain for Bhaal and break the world.",
+     "rate": "2.4"
+    },
+    {
+     "name": "Jack-of-all-Trades",
+     "type": "bronze",
+     "detail": "Multiclass into every class in one playthrough without asking Withers to change your character.",
+     "rate": "2.1"
+    },
+    {
+     "name": "Murder in Baldur's Gate",
+     "type": "bronze",
+     "detail": "Coat the streets of Baldur's Gate in blood - become an Unholy Assassin of Bhaal.",
+     "rate": "7.0"
+    },
+    {
+     "name": "Mind Blown",
+     "type": "bronze",
+     "detail": "Romance the Emperor.",
+     "rate": "10.1"
+    },
+    {
+     "name": "Busker",
+     "type": "bronze",
+     "detail": "Earn a hundred gold from playing sweet, sweet music in a single playthrough. ",
+     "rate": "1.7"
+    },
+    {
+     "name": "Non-invasive Procedure",
+     "type": "bronze",
+     "detail": "Kill the Surgeon before he performs surgery on you in combat.",
+     "rate": "17.8"
+    },
+    {
+     "name": "Fancy Footwork",
+     "type": "bronze",
+     "detail": "Defeat Gortash in Wyrm's Rock without activating any traps.",
+     "rate": "2.7"
+    },
+    {
+     "name": "Crash Landing",
+     "type": "bronze",
+     "detail": "In the Wyrmway, wait until the dragon is midflight, then knock it out of the sky - KAPOW.",
+     "rate": "5.2"
+    },
+    {
+     "name": "Bottoms Up",
+     "type": "bronze",
+     "detail": "Long Rest using only alcohol - a time-honoured dwarfish tradition. ",
+     "rate": "19.6"
+    },
+    {
+     "name": "Shove Off",
+     "type": "bronze",
+     "detail": "Kill a creature with falling damage.",
+     "rate": "33.5"
+    },
+    {
+     "name": "Punch Drunk",
+     "type": "bronze",
+     "detail": "Defeat twenty opponents while drunk - down them. ",
+     "rate": "1.9"
+    },
+    {
+     "name": "Embrace Your Urge",
+     "type": "bronze",
+     "detail": "Become Bhaal's ultimate weapon - become his Slayer.",
+     "rate": "5.2"
+    },
+    {
+     "name": "Critical Hit",
+     "type": "gold",
+     "detail": "Complete the game in Tactician mode.",
+     "rate": "2.9"
+    },
+    {
+     "name": "Foehammer",
+     "type": "gold",
+     "detail": "Complete the game in Honour mode.",
+     "rate": "1.2"
+    }
+   ]
+  },
+  "NPWR39867_00": {
+   "name": "OCTOPATH TRAVELER",
+   "platform": "PS5",
+   "last": "2026-10-27T15:54:28Z",
+   "list": [
+    {
+     "name": "A Story All Your Own",
+     "type": "platinum",
+     "detail": "Unlocked all trophies.",
+     "rate": "7.8"
+    },
+    {
+     "name": "Closure",
+     "type": "gold",
+     "detail": "Defeated the dark god Galdera and sealed the Gate of Finis once more.",
+     "rate": "9.4"
+    },
+    {
+     "name": "Worth the Detour",
+     "type": "gold",
+     "detail": "Resolved the troubles of everyone in the realm.",
+     "rate": "8.4"
+    }
+   ]
+  },
   "NPWR54382_00": {
    "name": "Red Dead Redemption",
    "platform": "PS5",
@@ -5039,6 +5985,141 @@
      "type": "silver",
      "detail": "Defeat Crossbreed Priscilla, the Lifehunter.",
      "rate": "40.2"
+    }
+   ]
+  },
+  "NPWR31606_00": {
+   "name": "Split Fiction",
+   "platform": "PS5",
+   "last": "2025-10-03T00:54:39Z",
+   "list": [
+    {
+     "name": "It Took Two",
+     "type": "platinum",
+     "detail": "Unlock all trophies",
+     "rate": "2.9"
+    },
+    {
+     "name": "Potion Chef",
+     "type": "silver",
+     "detail": "I need your strongest potions",
+     "rate": "18.0"
+    },
+    {
+     "name": "Chair the Load",
+     "type": "bronze",
+     "detail": "Get off me...",
+     "rate": "14.2"
+    },
+    {
+     "name": "You Are Not a Robot",
+     "type": "gold",
+     "detail": "Completely Automated Public Turing test to tell Computers and Humans Apart",
+     "rate": "4.1"
+    },
+    {
+     "name": "Sisters: A Tale Of Two Besties",
+     "type": "gold",
+     "detail": "Relax on all 6 benches",
+     "rate": "5.1"
+    },
+    {
+     "name": "One Bird, Three Stones",
+     "type": "bronze",
+     "detail": "You couldn't have known",
+     "rate": "14.8"
+    },
+    {
+     "name": "Cold Potato",
+     "type": "gold",
+     "detail": "Complete the Gameshow without the bomb exploding",
+     "rate": "3.2"
+    },
+    {
+     "name": "Tazed and Confused",
+     "type": "bronze",
+     "detail": "Adding insult to injury",
+     "rate": "23.2"
+    },
+    {
+     "name": "Robot Revolution",
+     "type": "silver",
+     "detail": "Hasta la vista, baby",
+     "rate": "40.2"
+    },
+    {
+     "name": "A Friendly Push",
+     "type": "bronze",
+     "detail": "Monkey strong",
+     "rate": "7.7"
+    },
+    {
+     "name": "Are We the Baddies?",
+     "type": "silver",
+     "detail": "No worries, it's just a simulation",
+     "rate": "11.3"
+    },
+    {
+     "name": "Snaaaaaaaaake",
+     "type": "gold",
+     "detail": "Could friendship bloom on the battlefield",
+     "rate": "4.0"
+    },
+    {
+     "name": "Goin' Whole Hog",
+     "type": "silver",
+     "detail": "Let it rip",
+     "rate": "11.7"
+    }
+   ]
+  },
+  "NPWR05818_00": {
+   "name": "Bloodborne",
+   "platform": "PS4",
+   "last": "2025-10-01T19:15:21Z",
+   "list": [
+    {
+     "name": "Bloodborne",
+     "type": "platinum",
+     "detail": "All trophies acquired. Hats off!",
+     "rate": "6.9"
+    },
+    {
+     "name": "Yharnam Sunrise",
+     "type": "gold",
+     "detail": "You lived through the hunt, and saw another day.",
+     "rate": "11.5"
+    },
+    {
+     "name": "Honouring Wishes",
+     "type": "gold",
+     "detail": "Captivated by the moon presence,\nyou pledge to watch over the hunter's dream.",
+     "rate": "14.7"
+    },
+    {
+     "name": "Yharnam, Pthumerian Queen",
+     "type": "gold",
+     "detail": "Defeat Yharnam, Blood Queen of the Old Labyrinth.",
+     "rate": "8.2"
+    },
+    {
+     "name": "Hunter's Essence",
+     "type": "gold",
+     "detail": "Acquire all hunter weapons.",
+     "rate": "8.2"
+    }
+   ]
+  },
+  "NPWR42633_00": {
+   "name": "The Elder Scrolls IV: Oblivion Remastered",
+   "platform": "PS5",
+   "last": "2025-07-28T23:09:54Z",
+   "list": [
+    {
+     "name": "Duke Mania, Shivering Isles",
+     "type": "silver",
+     "detail": "Reached Duke of Mania Rank in the Court of Madness",
+     "rate": "6.1"
     }
    ]
   }
