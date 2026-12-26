@@ -1,9 +1,12 @@
 """Every bot end to end, offline: fixtures in, fake webhooks out, state files checked."""
+import gzip
 import json
 import unittest
+from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 import scenarios
-from harness import Resp, http_error, import_bot, run_bot, serve
+from harness import NOW, Resp, http_error, import_bot, run_bot, serve
 
 
 def run(name, dry=False, files=None, delete=None, **discord_opts):
@@ -400,6 +403,59 @@ class PriceAlerts(unittest.TestCase):
         rec = r.state("bot_health.json")["bots"]["price"]
         self.assertNotIn("last_ok", rec)                         # healthcheck sees the failure
         self.assertEqual(rec["last_error"]["type"], "ValueError")
+
+    def _history(self, days, alerted=None):
+        """Scenario with one snapshot per {days ago: prices}, and alerted.json if given."""
+        sc = scenarios.price()
+        today = NOW.astimezone(ZoneInfo("America/New_York")).date()
+        files = {f"price_history/prices-{today - timedelta(days=n)}.json.gz": gzip.compress(json.dumps(p).encode())
+                 for n, p in days.items()}
+        if alerted is not None:
+            files["price_history/alerted.json"] = json.dumps(
+                {k: {"price": p, "last": str(today - timedelta(days=n))} for k, (p, n) in alerted.items()}).encode()
+        return run_bot(sc["script"], sc["routes"], sc["env"], extra_files=files)
+
+    BASE = {"p1:n": 5.00, "p1:f": 29.00, "p2:n": 4.90, "p6:f": 2.00}
+
+    def test_alerted_prices_are_remembered(self):
+        alerted = run("price").state("price_history/alerted.json")
+        self.assertEqual({k: v["price"] for k, v in alerted.items()}, {"p1:n": 12.00, "p6:f": 8.00})
+
+    def test_same_spike_is_not_posted_again(self):
+        r = self._history({3: self.BASE}, alerted={"p1:n": (12.00, 1), "p6:f": (7.50, 1)})
+        self.assertEqual(r.posts, [])
+        rec = r.state("bot_health.json")["bots"]["price"]
+        self.assertIn("last_ok", rec)                            # a quiet day is still a good check
+        self.assertNotIn("last_error", rec)
+
+    def test_only_new_spikes_are_listed(self):
+        r = self._history({3: self.BASE}, alerted={"p1:n": (12.00, 1)})
+        desc = r.posts[0].json["embeds"][0]["description"]
+        self.assertIn("Foil Jump", desc)
+        self.assertNotIn("Spiky Card", desc)
+
+    def test_another_full_jump_alerts_again(self):
+        r = self._history({3: self.BASE}, alerted={"p1:n": (7.60, 1), "p6:f": (8.00, 1)})
+        desc = r.posts[0].json["embeds"][0]["description"]
+        self.assertIn("Spiky Card", desc)                        # $7.60 alerted, now $12.00
+        self.assertNotIn("Foil Jump", desc)
+
+    def test_old_alert_is_forgotten_once_its_jump_left_the_window(self):
+        r = self._history({3: self.BASE}, alerted={"p1:n": (12.00, 4), "p6:f": (8.00, 1)})
+        self.assertIn("Spiky Card", r.posts[0].json["embeds"][0]["description"])
+
+    def test_posts_from_before_the_memory_existed_count_as_alerted(self):
+        # Spiky Card went out yesterday; Foil Jump only jumped today. No alerted.json yet.
+        r = self._history({2: self.BASE, 1: {**self.BASE, "p1:n": 12.00}})
+        desc = r.posts[0].json["embeds"][0]["description"]
+        self.assertIn("Foil Jump", desc)
+        self.assertNotIn("Spiky Card", desc)
+
+    def test_failed_post_is_not_remembered(self):
+        sc = scenarios.price()
+        routes = sc["routes"][:-1] + [("discord.com", lambda req: (_ for _ in ()).throw(ValueError("boom")))]
+        r = run_bot(sc["script"], routes, sc["env"], extra_files=sc["extra_files"])
+        self.assertNotIn("price_history/alerted.json", r.files)
 
     def test_malformed_webhook_skips_with_a_clear_reason(self):
         sc = scenarios.price()

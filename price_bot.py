@@ -10,6 +10,11 @@ MIN_JUMP_PCT percent and at least MIN_JUMP_USD dollars. Nonfoil and foil are che
 separately. Snapshots live in price_history/ (kept between runs with the GitHub
 Actions cache, not committed). Never fails the workflow.
 
+No repeats: one jump stays inside the LOOKBACK_DAYS window for several days, so
+price_history/alerted.json remembers the price each printing was last alerted at. It is
+listed again only after another full jump (same percent and dollar minimums) on top of
+that price, or once its old jump has left the window and it spikes afresh.
+
 Env vars:
   PRICE_ALERTS_WEBHOOK_URL  webhook in #price-alerts
   FORCE=1                   ignore the once-a-day / 11 AM gate
@@ -17,12 +22,13 @@ Env vars:
 """
 import gzip
 import json
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from botkit import HERE, beat, dry_run, env, log, open_url, post_webhook
+from botkit import HERE, beat, dry_run, env, load_json, log, open_url, post_webhook, save_json
 
 HIST = HERE / "price_history"
+ALERTED = HIST / "alerted.json"   # {"card id:kind": {"price": last alerted, "last": day it last counted as a spike}}
 ET = ZoneInfo("America/New_York")
 LOOKBACK_DAYS = 3
 KEEP_DAYS = 8
@@ -73,6 +79,62 @@ def snapshot():
     return snap
 
 
+def is_jump(new, old):
+    return new - old >= MIN_JUMP_USD and (new - old) / old * 100 >= MIN_JUMP_PCT
+
+
+def find_spikes(prices, base):
+    """{key: old price} for every printing that jumped since `base`."""
+    return {k: base[k] for k, new in prices.items()
+            if base.get(k) and base[k] >= MIN_OLD and new >= MIN_PRICE and is_jump(new, base[k])}
+
+
+def top_cards(spikes, prices, snap):
+    """Biggest jump first, one group per card name and finish: [[key, more printings...], ...]"""
+    groups = {}
+    for k in sorted(spikes, key=lambda k: (prices[k] - spikes[k]) / spikes[k], reverse=True):
+        groups.setdefault((snap[k][1], k.endswith(":f")), []).append(k)
+    return list(groups.values())
+
+
+def pick_base(older, day):
+    """The snapshot from LOOKBACK_DAYS before `day` (or the newest before that, else the oldest kept)."""
+    target = f"prices-{day - timedelta(days=LOOKBACK_DAYS)}.json.gz"
+    return next((f for f in reversed(older) if f.name <= target), older[0])
+
+
+def read_prices(path):
+    with gzip.open(path, "rt") as f:
+        return json.load(f)
+
+
+def keep_current(alerted, spikes, day):
+    """Forget alerts whose jump left the window, then note which of the rest still count as spikes."""
+    kept = {k: v for k, v in alerted.items() if (day - date.fromisoformat(v["last"])).days <= LOOKBACK_DAYS}
+    for k in kept.keys() & spikes.keys():
+        kept[k]["last"] = str(day)
+    return kept
+
+
+def mark(alerted, groups, prices, day):
+    for group in groups[:MAX_POSTS]:   # the "…and N more" cards were never named, so they can still come up
+        for k in group:
+            alerted[k] = {"price": prices[k], "last": str(day)}
+
+
+def rebuild_alerted(older, snap):
+    """No alerted.json yet: work out what the earlier posts listed from the kept snapshots,
+    so nothing already posted goes out again."""
+    alerted = {}
+    for i, f in enumerate(older[1:], 1):
+        day = date.fromisoformat(f.name[7:17])
+        prices = {k: p for k, p in read_prices(f).items() if k in snap}
+        spikes = find_spikes(prices, read_prices(pick_base(older[:i], day)))
+        alerted = keep_current(alerted, spikes, day)
+        mark(alerted, top_cards(spikes, prices, snap), prices, day)
+    return alerted
+
+
 def main():
     if not WEBHOOK and not DRY_RUN:
         log("PRICE_ALERTS_WEBHOOK_URL not set; skipping price alerts")
@@ -99,7 +161,6 @@ def main():
         json.dump({k: v[0] for k, v in snap.items()}, f)
     (HIST / "UPDATED").write_text(today)
 
-    target = (now - timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%d")
     older = [f for f in files if f.name < f"prices-{today}.json.gz"]
     for f in older:  # prune
         if f.name < (now - timedelta(days=KEEP_DAYS)).strftime("prices-%Y-%m-%d"):
@@ -109,32 +170,31 @@ def main():
         log("Price alerts: first snapshot saved; alerts start tomorrow")
         beat("price", ok=True)
         return
-    base_file = next((f for f in reversed(older) if f.name <= f"prices-{target}.json.gz"), older[0])
-    with gzip.open(base_file, "rt") as f:
-        base = json.load(f)
+    day = now.date()
+    base_file = pick_base(older, day)
     base_day = base_file.name[7:17]
-
-    spikes = []
-    for key, (new, name, set_code, num, uri) in snap.items():
-        old = base.get(key)
-        if not old or old < MIN_OLD or new < MIN_PRICE:
-            continue
-        pct = (new - old) / old * 100
-        if pct >= MIN_JUMP_PCT and new - old >= MIN_JUMP_USD:
-            spikes.append((pct, new, old, name, set_code, num, uri, key.endswith(":f")))
-    spikes.sort(reverse=True)
-    # one line per card name (keep its biggest jump)
-    seen, top = set(), []
-    for s in spikes:
-        if (s[3], s[7]) not in seen:
-            seen.add((s[3], s[7]))
-            top.append(s)
-    log(f"Price alerts: {len(top)} cards up {MIN_JUMP_PCT}%+ since {base_day}")
+    prices = {k: v[0] for k, v in snap.items()}
+    spikes = find_spikes(prices, read_prices(base_file))
+    alerted = load_json(ALERTED, None)
+    if alerted is None:
+        alerted = rebuild_alerted(older, snap)
+    alerted = keep_current(alerted, spikes, day)
+    fresh = {k: old for k, old in spikes.items() if k not in alerted or is_jump(prices[k], alerted[k]["price"])}
+    top = top_cards(fresh, prices, snap)
+    log(f"Price alerts: {len(top)} new cards up {MIN_JUMP_PCT}%+ since {base_day} "
+        f"({len(spikes) - len(fresh)} prices already alerted)")
     if not top:
+        if not DRY_RUN:
+            save_json(ALERTED, alerted)
         beat("price", ok=True)
         return
-    lines = [f"**[{n}]({u})** ({s} #{c}{', foil' if foil else ''}): ${o:.2f} → **${p:.2f}** (+{pct:.0f}%)"
-             for pct, p, o, n, s, c, u, foil in top[:MAX_POSTS]]
+    lines = []
+    for key, *_ in top[:MAX_POSTS]:
+        new, name, set_code, num, uri = snap[key]
+        old = spikes[key]
+        foil = ", foil" if key.endswith(":f") else ""
+        lines.append(f"**[{name}]({uri})** ({set_code} #{num}{foil}): ${old:.2f} → **${new:.2f}** "
+                     f"(+{(new - old) / old * 100:.0f}%)")
     more = f"\n…and {len(top) - MAX_POSTS} more" if len(top) > MAX_POSTS else ""
     embed = {
         "title": f"Price spikes since {base_day}",
@@ -147,6 +207,8 @@ def main():
         beat("price", ok=True)
     else:
         post_webhook(WEBHOOK, {"username": "Price Alerts", "embeds": [embed], "allowed_mentions": {"parse": []}})
+        mark(alerted, top, prices, day)
+        save_json(ALERTED, alerted)        # only after the post: a failed one is tried again tomorrow
         beat("price", ok=True, posted=1)   # a good check only once the alerts are out
 
 
