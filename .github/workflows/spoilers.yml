@@ -23,7 +23,7 @@ env:
   STATE_FILES: >-
     seen.json release_reminders.json posted_deals.json deals_thread.txt arena_seen.json arena_thread.txt
     pogo_seen.json pogo_card.json free_games_seen.json trophies_state.json rss_seen.json
-    slickdeals_thread.txt mtgcompare_seen.json mtgcompare_state.json hub_state.json bot_health.json video_state.json
+    slickdeals_thread.txt slickdeals_sealed_thread.txt mtgcompare_seen.json mtgcompare_state.json hub_state.json bot_health.json video_state.json
     game_state.enc
 
 jobs:
