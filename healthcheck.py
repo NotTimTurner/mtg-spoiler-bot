@@ -44,6 +44,8 @@ LIMITS = {
     "rss":        ("News feeds",            {"ok_within": 2, "post_within": 2 * 24}),
     "game":       ("Quest Log",             {"ok_within": 2, "error_now": True}),   # money and XP: say so on the first failed run
     "today":      ("#today morning post",   {"daily_by": "07:30"}),
+    "reminders":  ("#reminders morning post", {"daily_by": "07:30"}),
+    "videos":     ("New videos",            {"ok_within": 3}),             # posts only when a video goes up
     "trophies":   ("PSN trophies",          {"ok_within": 3}),             # checks hourly
     "price":      ("Price alerts",          {"daily_by": "13:00", "error_now": True}),   # daily after 11 AM ET; one try a day
 }
