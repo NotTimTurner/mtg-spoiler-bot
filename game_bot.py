@@ -26,6 +26,7 @@ import hashlib
 import hmac
 import json
 import random
+import re
 import os
 import time
 import urllib.error
@@ -177,7 +178,10 @@ def pick_boss(state, monday):
     if not prev:
         return "fat" if swap else "sat_fat"
     rates = {}
-    for k in [b for b in BOSSES if b != ("sat_fat" if swap else "fat")]:  # sat fat boss -> fat boss from FAT_SWAP
+    skip = {"sat_fat" if swap else "fat"}  # sat fat boss -> fat boss from FAT_SWAP
+    if any(on_break(monday + timedelta(days=i)) for i in range(-7, 7)):  # no lift boss during an exercise break or the week after
+        skip.add("lift")
+    for k in [b for b in BOSSES if b not in skip]:
         vals = [state["days"][d]["hits"].get(k) for d in prev]
         vals = [v for v in vals if v is not None]
         rates[k] = (sum(vals) / len(vals)) if vals else 1.0
@@ -211,10 +215,11 @@ def food_line(s):
 def streak(state, key, today):
     n, d = 0, today - timedelta(days=1)
     while True:
-        if paused(d):  # skipped: neither adds to a streak nor breaks it
+        rec = state["days"].get(d.isoformat())
+        rested = key in EXERCISE_KEYS and on_break(d) and not (rec and rec["hits"].get(key))
+        if paused(d) or rested:  # skipped: neither adds to a streak nor breaks it
             d -= timedelta(days=1)
             continue
-        rec = state["days"].get(d.isoformat())
         if not rec or not rec["hits"].get(key):
             break
         n += 1
@@ -760,7 +765,7 @@ def fit_walk(f):
 # ---------- posts ----------
 def day_post(day, s, xp, h, lines):
     def mark(k, label, val, unit=""):
-        if h.get(k) is None:
+        if h.get(k) is None or (not h[k] and k in EXERCISE_KEYS and on_break(day)):
             return None
         return f"{'✅' if h[k] else '❌'} {label} {val}{unit}"
     parts = [mark("cal", "calories", f"{s.get('cal')}/{s.get('budget')}"),
@@ -820,6 +825,18 @@ PENALTY_START = "2026-11-30"  # misses cost $0 before this (grace week Nov 23-29
 # quests or reminders, and doesn't break a streak. In a week with paused days: no perfect-week or weight money, a balance
 # under $0 doesn't bust, and each paused day covers one missing lift (it was a day the lift could still have been done).
 PAUSES = [("2026-12-24", "2027-01-03")]
+# Exercise breaks: (first day, last day), both included. Food missions and everything else score as usual, but on these days
+# a missed exercise mission (steps, Saturday walk) is left out instead of charged, there are no exercise reminders or
+# exercise quests, and a miss doesn't break an exercise streak. Each day covers one missing lift and none of it costs the
+# perfect-week bonus. Exercise that does get done still pays. Like PAUSES, an old break has to stay in this list.
+EXERCISE_BREAKS = [("2026-12-28", "2027-01-10")]
+EXERCISE_KEYS = ("steps", "lift", "pedal")   # state["days"] hits
+EXERCISE_FACTS = ("steps", "lift", "pedal", "active_min")   # ach_facts fields
+EXERCISE_WORDS = re.compile(   # a surprise quest that asks for exercise, by its title and note
+    r"\b(exercis|work[- ]?out|lift|step|walk|stroll|hik(e|ing)|jog|run(s|ning)?\b|sprint|march|stair|pedal|bik(e|ing)|cycl|row(s|ing|er)?\b|treadmill"
+    r"|push[- ]?up|sit[- ]?up|pull[- ]?up|crunch|squat|lunge|plank|burpee|jump|glute|bridge|dead ?bug|core\b|curl|press(es)?\b|carr(y|ies)"
+    r"|dumbbell|barbell|weights|bench|reps?\b|sets? of|cardio|stretch|yoga|mobility|foam roll|danc(e|ing)|swim|sport|gym|fitbit|active"
+    r"|shovel|rake|mow|haul|vacuum|basement|laps?\b|outside|outdoors)", re.I)
 DAILY = [  # key, label, pay, miss
     ("log", "log food", 1, 1),
     ("cal", "calories ≤ budget", 1, 1),
@@ -839,19 +856,26 @@ BUST_MULT = 2                # negative at week close -> move 2x the debt to sav
 BUST_CAP = 100               # most a single bust can cost
 FORFEIT_AFTER = 3            # this many busted weeks in a row cancels the next level-up reward
 
-# reminders: (weekdays, "HH:MM" ET, text). Tim works from home 9-5 M-F, lunch hour at noon.
+# reminders: (weekdays, "HH:MM" ET, text, text on an exercise break or None for no reminder then).
+# Tim works from home 9-5 M-F, lunch hour at noon.
 REMINDERS = [
-    ((0, 1, 2, 3, 4), "12:00", "🍽️ Lunch hour: log breakfast + lunch in Lose It, aim for 40 g protein, take a 10-min walk."),
-    ((0,), "17:00", "🏋️ Work's done. **Lift A: Full body** when Daisy's home (~5:30). +$3 (3 lifts a week, any day)"),
-    ((1,), "17:00", "🚶 Work's done. Daisy's home ~7:30: take a walk for steps."),
-    ((2,), "17:00", "🏋️ Work's done. **Lift B: Full body** tonight (+$3; 3 lifts a week, any day), and **cook extra** so Daisy has Thursday lunch (+$1 / −$1)."),
-    ((3,), "17:00", "🚶 Work's done. Daisy's home ~6:30: take a walk for steps."),
-    ((4,), "17:00", "🏋️ Work's done. **Lift C: Full body** (Daisy's home from ~4). +$3 (3 lifts a week, any day)"),
-    ((5,), "09:00", "🌳 Fun day: long walk or an activity with Daisy (+$3), then lunch or dinner out. Log it in Lose It."),
-    ((6,), "10:00", "🥡 Meal prep day: Mon/Tue lunches for you and Daisy. +$3 / −$3"),
-    ((5, 6), "17:00", ""),  # weekend: just the 5 PM step check
-    ((0, 1, 2, 3, 4, 5, 6), "21:00", "📝 Log the rest of today in Lose It before bed (logging is +$1, and no log costs every food mission)."),
-    ((6, 0, 1, 2, 3), "22:45", "😴 45 minutes to lights out: asleep by 11:30 PM is +5 XP, and 7+ hours is +10."),  # Work nights (Sun-Thu)
+    ((0, 1, 2, 3, 4), "12:00", "🍽️ Lunch hour: log breakfast + lunch in Lose It, aim for 40 g protein, take a 10-min walk.",
+     "🍽️ Lunch hour: log breakfast + lunch in Lose It, aim for 40 g protein."),
+    ((0,), "17:00", "🏋️ Work's done. **Lift A: Full body** when Daisy's home (~5:30). +$3 (3 lifts a week, any day)", None),
+    ((1,), "17:00", "🚶 Work's done. Daisy's home ~7:30: take a walk for steps.", None),
+    ((2,), "17:00", "🏋️ Work's done. **Lift B: Full body** tonight (+$3; 3 lifts a week, any day), and **cook extra** so Daisy has Thursday lunch (+$1 / −$1).",
+     "🍽️ Work's done. **Cook extra** tonight so Daisy has Thursday lunch (+$1 / −$1)."),
+    ((3,), "17:00", "🚶 Work's done. Daisy's home ~6:30: take a walk for steps.", None),
+    ((4,), "17:00", "🏋️ Work's done. **Lift C: Full body** (Daisy's home from ~4). +$3 (3 lifts a week, any day)", None),
+    ((5,), "09:00", "🌳 Fun day: long walk or an activity with Daisy (+$3), then lunch or dinner out. Log it in Lose It.",
+     "🌳 Fun day with Daisy: lunch or dinner out. Log it in Lose It."),
+    ((6,), "10:00", "🥡 Meal prep day: Mon/Tue lunches for you and Daisy. +$3 / −$3",
+     "🥡 Meal prep day: Mon/Tue lunches for you and Daisy. +$3 / −$3"),
+    ((5, 6), "17:00", "", None),  # weekend: just the 5 PM step check
+    ((0, 1, 2, 3, 4, 5, 6), "21:00", "📝 Log the rest of today in Lose It before bed (logging is +$1, and no log costs every food mission).",
+     "📝 Log the rest of today in Lose It before bed (logging is +$1, and no log costs every food mission)."),
+    ((6, 0, 1, 2, 3), "22:45", "😴 45 minutes to lights out: asleep by 11:30 PM is +5 XP, and 7+ hours is +10.",
+     "😴 45 minutes to lights out: asleep by 11:30 PM is +5 XP, and 7+ hours is +10."),  # Work nights (Sun-Thu)
 ]
 
 
@@ -889,6 +913,27 @@ def resumes(p):
 
 def week_paused_days(monday):
     return sum(bool(paused(monday + timedelta(days=i))) for i in range(7))
+
+
+def on_break(d):
+    """The exercise break covering that day as (first, last) iso dates, or None. d = a date or an iso string."""
+    k = d if isinstance(d, str) else d.isoformat()
+    return next((b for b in EXERCISE_BREAKS if b[0] <= k <= b[1]), None)
+
+
+def week_no_lift_days(monday):
+    """Days that week that each cover one missing lift: paused ones and exercise-break ones."""
+    return sum(bool(paused(d) or on_break(d)) for d in (monday + timedelta(days=i) for i in range(7)))
+
+
+def is_exercise(q):
+    """Does this surprise quest ask for exercise? Errs on the side of yes."""
+    return bool(EXERCISE_WORDS.search(f"{q.get('title', '')} {q.get('note', '')}"))
+
+
+def on_break_quest(q):
+    """An exercise quest given or due on an exercise break: never rolled, never failed."""
+    return bool(on_break(q["date"]) or on_break(str(q.get("due", ""))[:10])) and is_exercise(q)
 
 
 def daily_for(day):
@@ -947,11 +992,14 @@ def day_missions(day, s, doubled=False, f=None, rank=None):
     out = []
     steps = f["steps"] if f and "steps" in f else (s or {}).get("steps")
     fl = (f or {}).get("flags", {})
+    rest = on_break(day)   # a missed exercise mission is left out
 
     def m(label, ok, pay, miss):
         out.append((label, ok, pay if ok else (-miss * mult if day.isoformat() >= PENALTY_START else 0)))
     for key, label, pay, miss in daily_for(day):
         if key == "steps":
+            if rest and (steps or 0) < GOALS["steps"]:
+                continue
             m(label + (" ⌚" if f and "steps" in f else ""), (steps or 0) >= GOALS["steps"], pay, miss)
         else:
             m(label, s is not None if key == "log" else h.get(key) is True, pay, miss)
@@ -968,7 +1016,8 @@ def day_missions(day, s, doubled=False, f=None, rank=None):
         m("cook extra for Thursday", bool((s or {}).get("cook_extra") or fl.get("cook_extra")), *COOK_EXTRA_PAY)
     if wd == 5:
         ok = bool((s or {}).get("activity") or fl.get("activity")) or (steps or 0) >= SAT_STEPS or fit_walk(f)
-        out.append(("Saturday walk/activity" + (" ⌚" if fit_walk(f) else ""), ok, SAT_ACTIVITY_PAY if ok else 0))
+        if ok or not rest:
+            out.append(("Saturday walk/activity" + (" ⌚" if fit_walk(f) else ""), ok, SAT_ACTIVITY_PAY if ok else 0))
     if wd == 6:
         m("meal prep", bool((s or {}).get("meal_prep") or fl.get("meal_prep")), *MEAL_PREP_PAY)
     return out
@@ -1025,17 +1074,17 @@ def settle(state, stats, today, fit=None):
             # Week penalties double if Tim was busted on that week's Sunday, not "at settle time" (a bust paid on Monday
             # morning still doubles the week it covered; a bust made by this close starts after it).
             mult = BUST_MULT if is_busted_on(state, sun.isoformat()) else 1
-            off = week_paused_days(w)
+            off, no_lift = week_paused_days(w), week_no_lift_days(w)
             perfect = not off and all(k in stats and all(ok for _, ok, _ in day_missions(date.fromisoformat(k), stats[k], False, fit.get(k)))
                           for k in days)
             if wk >= LIFT_ANYDAY:  # Lifts settle weekly (3 a week, any day)
                 n_l = len(week_lift_days(w, stats, fit))
                 if n_l < LIFTS_PER_WEEK:
-                    perfect = False
-                    short = max(0, LIFTS_PER_WEEK - n_l - off)  # a paused day was a chance to lift
+                    short = max(0, LIFTS_PER_WEEK - n_l - no_lift)  # a paused day was a chance to lift
+                    perfect = perfect and not short
                     pen = short * LIFT_PAY[1] * mult
                     amt -= pen
-                    lines.append(f"🏋️ Lifts: {n_l} of {LIFTS_PER_WEEK} this week " + (fmt(-pen) if pen else "(no charge, game paused)"))
+                    lines.append(f"🏋️ Lifts: {n_l} of {LIFTS_PER_WEEK} this week " + (fmt(-pen) if pen else "(no charge, game paused)" if off else "(no charge, exercise break)"))
                 else:
                     lines.append(f"🏋️ Lifts: {n_l} of {LIFTS_PER_WEEK} this week ✅ (paid as you went)")
             if perfect:
@@ -1140,8 +1189,10 @@ def board(state, today):
                f"{date.fromisoformat(b['due']).day}\nNo Magic spending · penalties doubled\n" + top)
     mult = (BUST_MULT if busted_now(state) else 1) if today.isoformat() >= PENALTY_START else 0
     todays = []
-    pause = paused(today)
-    for _, label, pay, miss in [] if pause else daily_for(today):
+    pause, rest = paused(today), on_break(today)
+    for key, label, pay, miss in [] if pause else daily_for(today):
+        if rest and key == "steps":
+            continue
         todays.append(f"⬜ {label} `+${pay}/−${miss * mult}`")
     wd = today.weekday()
     # Lifts any day, 3 a week
@@ -1149,17 +1200,20 @@ def board(state, today):
     if pause:
         todays.append(f"⏸️ **Game paused.** Back on {resumes(pause):%a %b} {resumes(pause).day}. No missions, money or penalties until then.")
         wd = None
+    elif rest:
+        end = date.fromisoformat(rest[1])
+        todays.append(f"⏸️ **Exercise break** through {end:%a %b} {end.day}. No lift or step charges.")
     else:
         todays.append(f"✅ lifts this week: {n_l}/{LIFTS_PER_WEEK}" if n_l >= LIFTS_PER_WEEK else
                       f"⬜ **lift (any day)**: {n_l}/{LIFTS_PER_WEEK} this week `+${LIFT_PAY[0]} each · −${LIFT_PAY[1] * mult} per lift short on Sunday`")
     if wd == 2:
         todays.append(f"⬜ cook extra for Daisy's Thursday lunch `+${COOK_EXTRA_PAY[0]}/−${COOK_EXTRA_PAY[1] * mult}`")
-    if wd == 5:
+    if wd == 5 and not rest:
         todays.append(f"⬜ long walk or activity `+${SAT_ACTIVITY_PAY}`")
     if wd == 6:
         todays.append(f"⬜ meal prep (Mon/Tue lunches) `+${MEAL_PREP_PAY[0]}/−${MEAL_PREP_PAY[1] * mult}`")
     fsteps = state.get("fitbit", {}).get("today_steps")
-    if fsteps is not None:
+    if fsteps is not None and (pause or not rest):
         todays.append(f"⌚ steps so far: **{fsteps:,}** / {GOALS['steps']:,}")
     y = (today - timedelta(days=1)).isoformat()
     ye = state["ledger"].get("day:" + y)
@@ -1454,7 +1508,7 @@ def roll_quests(state, quests, now, rng=random):
         return rolled
     since = (today - timedelta(days=ROLL_NO_REPEAT)).isoformat()
     used = {q["title"] for q in [*quests.values(), *rolled.values()] if q["date"] >= since}
-    pool = [q for q in load_quest_pool() if q["title"] not in used]
+    pool = [q for q in load_quest_pool() if q["title"] not in used and not (on_break(today) and is_exercise(q))]
     if not pool:
         log("Game: no surprise quest to roll (quest pool missing or used up)")
         return rolled
@@ -1520,7 +1574,7 @@ def system_quests(state, quests, done, now, fresh=None):
             rec[qid] = {"result": "won", "amount": pay, "xp": q["xp"], "date": q["date"], "title": q["title"]}
             notes.append(f"⚔️ [SYSTEM] Quest cleared: **{q['title']}** {fmt(pay)} · +{q['xp']} XP"
                          + ("" if pay == q["reward"] else f" (weekly ${SQ_WEEK_CAP} cap)"))
-        elif paused(due.date()):  # due in a pause: it can still be won, but never failed
+        elif paused(due.date()) or on_break_quest(q):  # due in a pause: it can still be won, but never failed
             continue
         elif now >= due + timedelta(minutes=30) and (fresh is None or fresh >= due):  # only once taps are synced past the deadline
             pen = q["penalty"] * (BUST_MULT if is_busted_on(state, due.date().isoformat()) else 1)
@@ -1575,7 +1629,7 @@ def achievements_check(state, stats, fit, today, manual):
             full_weeks += 1
             if full_weeks >= 4:
                 found.setdefault("iron_habit", min(today, mon + timedelta(days=6)).isoformat())
-        elif not week_paused_days(mon):
+        elif not week_no_lift_days(mon):
             full_weeks = 0
         mon += timedelta(days=7)
     wins = sorted(r["date"] for r in sysst.get("quests", {}).values() if r["result"] == "won")
@@ -1688,7 +1742,7 @@ def ach_rules(state, stats, fit, today, n_got):
         elif k in ("streak", "count"):
             hit, run = None, 0
             for d, x in facts:
-                if k == "streak" and paused(d):
+                if k == "streak" and (paused(d) or on_break(d) and any(c[0] in EXERCISE_FACTS for c in w) and not _ach_ok(x, w)):
                     continue
                 run = run + 1 if _ach_ok(x, w) else (run if k == "count" else 0)
                 if run >= n:
@@ -1965,13 +2019,17 @@ def main():
                               "color": 0xFFD54F}]})
         # reminders (first run inside a 2-hour window after the time)
         sent = state.setdefault("reminded", [])
-        for i, (days, hhmm, text) in enumerate(REMINDERS):
+        for i, (days, hhmm, text, break_text) in enumerate(REMINDERS):
+            if on_break(today):
+                if break_text is None:
+                    continue
+                text = break_text
             hh, mm = map(int, hhmm.split(":"))
             at = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
             key = f"{today}|{i}"
             if not paused(today) and today.weekday() in days and at <= now < at + timedelta(hours=2) and key not in sent:
                 msg = text
-                if hhmm == "17:00":  # 5 PM step check decides tonight's pedal time
+                if hhmm == "17:00" and not on_break(today):  # 5 PM step check decides tonight's pedal time
                     msg = (text + "\n" if text else "") + pedal_line(fit.get(today.isoformat(), {}).get("steps") if fit else None)
                 if hhmm == "22:45":  # bedtime nudge: this sleep week's count (tonight's night counts toward tomorrow's week)
                     msg += "\n" + bedtime_line(state, today)
@@ -2023,6 +2081,9 @@ def main():
     else:
         wk_line = (f"{'' if today.weekday() in LIFT_DAYS else 'Next up, any day: '}{WORKOUTS[wk][0]}: "
                    + " · ".join(WORKOUTS[wk][1]) + f" ({len(lifted)}/{LIFTS_PER_WEEK} this week)")
+    if on_break(today) and today.isoformat() not in lifted:
+        back = resumes(on_break(today))
+        wk_line = f"Exercise break, back on {back:%a %b} {back.day}"
     if paused(today):
         wk_line = f"Game paused, back on {resumes(paused(today)):%a %b} {resumes(paused(today)).day}"
     (_, name), _ = level_of(state["xp"])
@@ -2048,6 +2109,7 @@ def main():
         "week": sum(e["amount"] for k, e in state["ledger"].items() if k.startswith("day:") and e["date"] in wk_days),
         "yesterday": yl["amount"] if yl else None,
         "pauses": [list(p) for p in PAUSES],  # the Day page hides missions, quests and money on these days
+        "breaks": [list(b) for b in EXERCISE_BREAKS],  # and exercise missions and nudges on these
         "busted": busted_now(state), "owed": owed(state),
         "due": (date.fromisoformat(due).strftime("%a %b ") + str(date.fromisoformat(due).day)) if due else "",
         "level": lname, "xp": state["xp"], "next": nx[1] if nx else None,
@@ -2055,7 +2117,7 @@ def main():
         "nextReward": LEVEL_REWARD.get(nx[1]) if nx else None,
         "boss": state["todayLine"]["boss"], "steps": state.get("fitbit", {}).get("today_steps"),
         "stepsAt": state.get("fitbit", {}).get("checked", "")[11:16],
-        "stepTarget": STEP_TARGET, "fitWalk": fit_walk(fit.get(today.isoformat())), "fitLift": fit_lift(fit.get(today.isoformat())), "pedalMin": pedal_minutes(state.get("fitbit", {}).get("today_steps")),
+        "stepTarget": STEP_TARGET, "fitWalk": fit_walk(fit.get(today.isoformat())), "fitLift": fit_lift(fit.get(today.isoformat())), "pedalMin": 0 if on_break(today) else pedal_minutes(state.get("fitbit", {}).get("today_steps")),
         "history": [{"d": dd, "amt": (state["ledger"].get("day:" + dd) or {}).get("amount")}
                     for dd in [(today - timedelta(days=i)).isoformat() for i in range(28, 0, -1)]],
         "weights": [{"d": k, "lb": v} for k, v in state.get("weightLog", {}).items() if k >= (today - timedelta(days=60)).isoformat()],

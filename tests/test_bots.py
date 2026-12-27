@@ -667,6 +667,7 @@ class Pause(unittest.TestCase):
         from datetime import date, timedelta
         gb = import_bot("game_bot")
         self.assertIn(self.PAUSE, gb.PAUSES)
+        gb.EXERCISE_BREAKS[:] = []  # the pause alone
         state = {"xp": 0, "days": {}, "ledger": {"week:pre": {"amount": 100, "date": "2026-12-20"}}, "busts": []}
         d = date.fromisoformat(gb.MONEY_START)
         while d < date(2026, 12, 21):  # everything before the pause's first week is settled already
@@ -753,11 +754,113 @@ class Pause(unittest.TestCase):
             state = r.state("game_state.json")
             self.assertNotIn("2026-12-27", state["days"])
             self.assertEqual(state["board"]["pauses"][0], list(self.PAUSE))
-        env["GAME_TEST_NOW"] = "2027-01-04T17:30:00"
+        env["GAME_TEST_NOW"] = "2027-01-04T21:10:00"
         r = run_bot(sc["script"], sc["routes"], env, sc["files"])
         sent = json.dumps([c.json for c in r.posts], ensure_ascii=False)
         self.assertIn("📟", sent)
         self.assertNotIn("Game paused", sent)
+
+
+class ExerciseBreak(unittest.TestCase):
+    """EXERCISE_BREAKS: food still scores, but missed lifts, steps and the Saturday walk never cost anything."""
+    FOOD = {"cal": 1800, "budget": 1848, "protein": 150, "fat": 40, "steps": 3000}
+
+    def close(self, stats, until=(2027, 1, 20), fit=None):
+        from datetime import date, timedelta
+        gb = import_bot("game_bot")
+        self.assertIn(("2026-12-28", "2027-01-10"), gb.EXERCISE_BREAKS)
+        gb.MONEY_START = "2027-01-04"
+        state = {"xp": 0, "days": {}, "ledger": {"week:pre": {"amount": 100, "date": "2027-01-03"}}, "busts": []}
+        msgs, d = [], date(2027, 1, 5)
+        while d <= date(*until):   # once a day, long past the end: old days are re-scored every run
+            msgs += gb.settle(state, stats, d, fit)
+            d += timedelta(days=1)
+        return gb, {k: e["amount"] for k, e in state["ledger"].items()}, msgs
+
+    def week(self, **extra):
+        return {f"2027-01-{i:02d}": {**self.FOOD, **extra.get(f"d{i}", {})} for i in range(4, 11)}
+
+    def test_only_food_counts(self):
+        stats = self.week(d5={"protein": 90}, d6={"cook_extra": True}, d10={"meal_prep": True})
+        _, led, msgs = self.close(stats)
+        self.assertEqual([led[f"day:2027-01-{i:02d}"] for i in range(4, 11)], [4, 2, 5, 4, 4, 4, 7])
+        self.assertEqual(led["week:2027-01-04"], 0)
+        lines = next(p[2] for kind, p in msgs if kind == "week")
+        self.assertEqual(lines, ["🏋️ Lifts: 0 of 3 this week (no charge, exercise break)"])
+        self.assertEqual((led["day:2027-01-11"], led["week:2027-01-11"]), (-5, -9))   # the day after: everything is back
+
+    def test_missed_food_still_costs(self):
+        _, led, _ = self.close({})
+        self.assertEqual(led["day:2027-01-04"], -4)
+        self.assertEqual(led["day:2027-01-06"], -5)    # and cook extra
+        self.assertEqual(led["day:2027-01-09"], -4)
+        self.assertEqual(led["day:2027-01-10"], -7)    # and meal prep
+        self.assertEqual(led["week:2027-01-04"], 0)
+
+    def test_perfect_week_and_done_exercise_still_pay(self):
+        stats = self.week(d6={"cook_extra": True}, d10={"meal_prep": True})
+        self.assertEqual(self.close(stats)[1]["week:2027-01-04"], 5)
+        stats["2027-01-09"].update(steps=12500, workout="A")
+        self.assertEqual(self.close(stats)[1]["day:2027-01-09"], 4 + 1 + 3 + 3)
+
+    def test_streaks(self):
+        from datetime import date
+        gb = import_bot("game_bot")
+        good = {"logged": True, "steps": True}
+        state = {"days": {"2026-12-23": {"hits": good}, "2027-01-05": {"hits": good}, "2027-01-11": {"hits": good},
+                          **{f"2027-01-{i:02d}": {"hits": {"logged": True, "steps": False}} for i in (4, 6, 8, 9, 10)}}}
+        self.assertEqual(gb.streak(state, "steps", date(2027, 1, 12)), 3)
+        self.assertEqual(gb.streak(state, "steps", date(2027, 1, 13)), 0)
+        self.assertEqual(gb.streak(state, "logged", date(2027, 1, 12)), 4)   # Jan 7 not logged: a food streak still breaks
+
+    def test_quests(self):
+        import os
+        import random
+        from datetime import datetime
+        from unittest import mock
+        gb = import_bot("game_bot")
+        at = lambda s: datetime.fromisoformat(s).replace(tzinfo=gb.ET)
+        asks = ["Take a 20-minute walk", "Knee push-ups x 15", "Row 2,000 m", "Stretch for 10 minutes", "Hold a plank", "Go up the stairs 5 times"]
+        fine = ["Drink water with dinner", "Tidy your desk", "Read a chapter", "Sort a box of cards", "Try a new vegetable", "Return a library book"]
+        self.assertEqual([gb.is_exercise({"title": t}) for t in asks + fine], [True] * 6 + [False] * 6)
+        self.assertTrue(gb.is_exercise({"title": "Fresh air", "note": "Go for a walk"}))
+        pool = [{"title": t, "note": "", "reward": 5, "xp": 30} for t in asks + fine[:1]]
+        with mock.patch.dict(os.environ, {"GAME_TEST_POOL": json.dumps(pool)}):
+            for seed in range(20):
+                state = {"system": {"plan": {"week": "2027-01-04", "days": ["2027-01-05"]}}}
+                self.assertEqual(gb.roll_quests(state, {}, at("2027-01-05T06:30"), random.Random(seed))["sq-2027-01-05"]["title"], fine[0])
+        q = {"title": asks[0], "note": "", "reward": 5, "penalty": 2, "xp": 20, "reveal": "08:00", "date": "2027-01-10", "due": "2027-01-10T20:00"}
+        state = {"xp": 0, "ledger": {}}
+        gb.system_quests(state, {"walk": q, "food": {**q, "title": fine[0]}}, set(), at("2027-01-12T09:00"))
+        self.assertEqual({k: r["result"] for k, r in state["system"]["quests"].items()}, {"food": "failed"})
+
+    def test_no_lift_boss(self):
+        from datetime import date
+        gb = import_bot("game_bot")
+        for monday, days, boss in ((date(2027, 1, 11), range(4, 11), False), (date(2027, 1, 18), range(11, 18), True)):
+            state = {"days": {f"2027-01-{i:02d}": {"hits": {"lift": False, "cal": True}} for i in days}}
+            self.assertEqual(gb.pick_boss(state, monday) == "lift", boss)
+
+    def test_no_exercise_nudges(self):
+        sc = scenarios.game()
+        words = ("Lift A", "Lift B", "Lift C", "walk", "🚲", "pedal", "10k steps", "Couldn't read your Fitbit")
+        for day, hhmm in ((4, "12:10"), (4, "17:30"), (5, "17:30"), (6, "17:30"), (7, "17:30"), (8, "17:30"), (9, "09:10"), (9, "17:30"), (10, "17:30"), (10, "21:10")):
+            with self.subTest(day=day, at=hhmm):
+                env = {**sc["env"], "GAME_TEST_NOW": f"2027-01-{day:02d}T{hhmm}:00", "GAME_TEST_FIT": "{}", "GAME_TEST_STATS": json.dumps({"2027-01-04": self.FOOD})}
+                r = run_bot(sc["script"], sc["routes"], env, sc["files"])
+                self.assertEqual(r.raised, "")
+                said = [c.json["content"] for c in r.posts if str(c.json.get("content", "")).startswith("📟")]
+                board = json.dumps([c.json for c in r.posts if "Mission board" in json.dumps(c.json)], ensure_ascii=False)
+                self.assertIn("Exercise break", board)
+                self.assertIn("log food", board)
+                self.assertNotIn("❌ steps", json.dumps([c.json for c in r.posts if "Mon Jan 4" in json.dumps(c.json)], ensure_ascii=False))
+                for w in words:
+                    self.assertNotIn(w, " ".join(said) + board)
+                self.assertEqual(len(said), 0 if hhmm == "17:30" and day != 6 else 1, said)
+                state = r.state("game_state.json")
+                self.assertEqual(state["board"]["pedalMin"], 0)
+                self.assertIn(["2026-12-28", "2027-01-10"], state["board"]["breaks"])
+                self.assertEqual(state["todayLine"]["workout"], "Exercise break, back on Mon Jan 11")
 
 
 class TodayWorkout(unittest.TestCase):

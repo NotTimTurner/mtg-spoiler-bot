@@ -314,7 +314,8 @@ def quest_lines(today):
         out.append(f"🎮 {g['level']}" + (f" · yesterday **+{y} XP**" if y is not None else " · yesterday not logged"))
         out.append(f"🏋️ {g['workout']}")
         out.append(f"{g['boss']} this week")
-    out.append("🚶 Steps 8k (10k = bonus XP) · pedal 20+ min")
+    if not (g and g.get("date") == today.isoformat() and str(g.get("workout", "")).startswith("Exercise break")):
+        out.append("🚶 Steps 8k (10k = bonus XP) · pedal 20+ min")
     return out
 
 def food_lines(today):
