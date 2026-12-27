@@ -360,9 +360,19 @@ class News(unittest.TestCase):
     def test_feeds_and_slickdeals_dedupe(self):
         r = run("rss")
         thread_posts = [c for c in r.posts if "thread_id=5550001" in c.url]
-        self.assertEqual(len(thread_posts), 2)  # same 2 Magic deals found by 4 searches: posted once
+        self.assertEqual(len(thread_posts), 2)  # same 2 Magic deals found by 6 searches: posted once
+        self.assertFalse([c for c in r.posts if "thread_id=1572958099801899080" in c.url])
         self.assertNotIn("Kitchen Knife", " ".join(embed_titles(r)))
         self.assertNotIn("Very old story", " ".join(embed_titles(r)))
+
+    def test_broad_slickdeals_searches_go_to_the_sealed_thread(self):
+        sc = scenarios.rss()
+        only_broad = [("slickdeals.net/newsearch.php?q=magic", serve("rss_slickdeals.xml")),
+                      ("slickdeals.net", lambda req: Resp(b"<rss><channel></channel></rss>"))]
+        routes = [x for r in sc["routes"] for x in (only_broad if r[0] == "slickdeals.net" else [r])]
+        r = run_bot(sc["script"], routes, sc["env"], sc["files"])
+        self.assertEqual(len([c for c in r.posts if "thread_id=1572958099801899080" in c.url]), 2)
+        self.assertFalse([c for c in r.posts if "thread_id=5550001" in c.url])
 
     def test_playstation_blog_goes_to_gaming_news(self):
         r = run("rss")

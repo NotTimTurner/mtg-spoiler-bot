@@ -29,26 +29,34 @@ FEEDS = [
     ("PlayStation Blog", "https://blog.playstation.com/feed/", "GAMING_NEWS_WEBHOOK_URL", 0x0070D1),
     ("Gundam Kits Collection", "https://www.gundamkitscollection.com/feeds/posts/default?alt=rss",
      "GUNPLA_NEWS_WEBHOOK_URL", 0xF57C00),
-    # dormant until the MTG_NEWS_WEBHOOK_URL secret exists (MonitoRSS still posts MTG Rocks until then)
     ("MTG Rocks", "https://mtgrocks.com/feed/", "MTG_NEWS_WEBHOOK_URL", 0x8E24AA),
     # Lodestone "topics" only: events, Live Letters, sales. Maintenance notices are in news.xml, left out on purpose.
     ("FFXIV Lodestone", "https://na.finalfantasyxiv.com/lodestone/news/topics.xml", "FF14_NEWS_WEBHOOK_URL", 0x3F6FB5),
 ]
 
-# Slickdeals searches posted into their own #deals forum thread (Tim, Nov 28 2026).
-# MonitoRSS (3-feed free tier) already covers "magic the gathering booster" and
-# "magic the gathering" into the "Slickdeals: MTG Sealed" thread; these add more.
+# Slickdeals searches posted into two #deals forum threads: the narrow searches into
+# DEAL_THREAD, then whatever is left from the broad ones into SEALED_THREAD, the thread
+# MonitoRSS posted them in until Dec 27, 2026.
 SLICKDEALS = "https://slickdeals.net/newsearch.php?q={}&searcharea=deals&searchin=first&rss=1"
 DEAL_THREAD = {
-    "key": "thread:slickdeals_extra",         # shared seen list, so a deal found by 2 searches posts once
+    "key": "thread:slickdeals_extra",         # seen list shared by all searches, so a deal posts once
     "name": "Slickdeals: Secret Lair, Collector & Commander",
     "file": HERE / "slickdeals_thread.txt",
     "tags": ["1572361864002666497", "1572361916251377806"],   # Sealed, Secret Lair (same IDs as deals_bot.py)
     "title_re": re.compile(r"magic|\bmtg\b|secret lair|commander deck|collector booster", re.I),
 }
-for _q in ("secret lair", "collector booster", "commander deck", "mtg"):
+SEALED_THREAD = {
+    **DEAL_THREAD,
+    "name": "Slickdeals: MTG Sealed",
+    "file": HERE / "slickdeals_sealed_thread.txt",
+    "default": "1572958099801899080",
+    "tags": ["1572361864002666497"],          # Sealed
+}
+for _q, _thread in (("secret lair", DEAL_THREAD), ("collector booster", DEAL_THREAD),
+                    ("commander deck", DEAL_THREAD), ("mtg", DEAL_THREAD),
+                    ("magic the gathering booster", SEALED_THREAD), ("magic the gathering", SEALED_THREAD)):
     FEEDS.append((f"Slickdeals: {_q}", SLICKDEALS.format(_q.replace(" ", "+")),
-                  "DEALS_DISCORD_WEBHOOK_URL", 0x1E88E5, DEAL_THREAD))
+                  "DEALS_DISCORD_WEBHOOK_URL", 0x1E88E5, _thread))
 # Feed posts whose title matches get a label and, when the article gives them, its release
 # date and price (Gundam Kits Collection writes "Release Date: January 2027 Price: 26,400 yen").
 # No stable P-Bandai or Gunpla release-calendar feed exists (checked Dec 5, 2026), so
@@ -143,7 +151,8 @@ def fetch(url):
 
 def thread_post(webhook, payload, thread):
     """Post into the feed's forum thread; start the thread (and save its id) if it's missing."""
-    _, started = post_in_thread(webhook, payload, thread["file"], new_thread=thread, log_prefix="RSS: ", ua=UA)
+    _, started = post_in_thread(webhook, payload, thread["file"], thread.get("default", ""), new_thread=thread,
+                                log_prefix="RSS: ", ua=UA)
     if started:
         log(f"RSS: started thread {thread['name']!r}")
 

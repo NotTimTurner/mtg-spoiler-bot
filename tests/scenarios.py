@@ -10,7 +10,8 @@ from zoneinfo import ZoneInfo
 from harness import NOW, Resp, discord, hook, serve
 
 ALL_RSS_FEEDS = ["Gematsu", "PlayStation Blog", "Gundam Kits Collection", "MTG Rocks", "Slickdeals: secret lair",
-                 "Slickdeals: collector booster", "Slickdeals: commander deck", "Slickdeals: mtg"]
+                 "Slickdeals: collector booster", "Slickdeals: commander deck", "Slickdeals: mtg",
+                 "Slickdeals: magic the gathering booster", "Slickdeals: magic the gathering"]
 
 
 def spoiler(**discord_opts):
