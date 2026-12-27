@@ -374,6 +374,15 @@ class News(unittest.TestCase):
         self.assertEqual(len([c for c in r.posts if "thread_id=1572958099801899080" in c.url]), 2)
         self.assertFalse([c for c in r.posts if "thread_id=5550001" in c.url])
 
+    def test_slickdeals_titles_that_only_say_magic(self):
+        wanted = import_bot("rss_bot").DEAL_THREAD["title_re"].search
+        for title in ("12-Count Mr. Clean Magic Eraser (Upgraded Version) $7.07", "Apple Magic Keyboard bundle",
+                      "Kids' Magic Show Tickets"):
+            self.assertFalse(wanted(title), title)
+        for title in ("Magic: The Gathering Play Booster Box", "Magic the Gathering starter kit", "Magic Avatar Bundle",
+                      "MTG Foundations $99"):
+            self.assertTrue(wanted(title), title)
+
     def test_playstation_blog_goes_to_gaming_news(self):
         r = run("rss")
         ps = [c for c in r.posts if c.json["username"] == "PlayStation Blog"]

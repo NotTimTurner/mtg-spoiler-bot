@@ -43,7 +43,9 @@ DEAL_THREAD = {
     "name": "Slickdeals: Secret Lair, Collector & Commander",
     "file": HERE / "slickdeals_thread.txt",
     "tags": ["1572361864002666497", "1572361916251377806"],   # Sealed, Secret Lair (same IDs as deals_bot.py)
-    "title_re": re.compile(r"magic|\bmtg\b|secret lair|commander deck|collector booster", re.I),
+    # "magic" alone also finds Magic Erasers and Magic Keyboards
+    "title_re": re.compile(r"\bmagic\b(?! (?:eraser|keyboard|mouse|trackpad|bullet)).*?(?:gathering|booster|deck|bundle|commander)"
+                           r"|\bmtg\b|secret lair|commander deck|collector booster", re.I),
 }
 SEALED_THREAD = {
     **DEAL_THREAD,
