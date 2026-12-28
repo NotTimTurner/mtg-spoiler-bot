@@ -74,7 +74,7 @@ class MailboxMerge(unittest.TestCase):
         self.assertTrue(gb.MAILBOX_INFO["found"])
         self.assertEqual(gb.MAILBOX_INFO["synced"].hour, 12)
         state = {}
-        gb.apply_moves(state, moves)
+        gb.apply_moves(state, moves, gb.date(2026, 12, 13))
         self.assertEqual(sum(e["amount"] for e in state["ledger"].values()), -20)
 
     def test_deleted_entry_hides_a_calendar_event(self):
