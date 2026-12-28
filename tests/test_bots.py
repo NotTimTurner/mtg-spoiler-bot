@@ -221,7 +221,8 @@ class Arena(unittest.TestCase):
         self.assertTrue(post.headers["Content-type"].startswith("multipart/form-data"))
         self.assertIn(b"arena-deals.jpg", post.body)
         body = post.json
-        self.assertTrue(body["content"].startswith("<@&1224726052044275795>"))
+        self.assertTrue(body["content"].startswith("<@&1587138235396661480>"))
+        self.assertEqual(body["allowed_mentions"], {"roles": ["1587138235396661480"]})      # only the opt-in role
         self.assertEqual(body["embeds"][0]["image"], {"url": "attachment://arena-deals.jpg"})
         self.assertEqual(set(r.state("arena_seen.json")),
                          {"at://did:plc:test/app.bsky.feed.post/today1", "at://did:plc:test/app.bsky.feed.post/old1"})

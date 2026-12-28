@@ -34,7 +34,7 @@ ARENA_TAG = "1572361945103990885"   # "Arena" tag in the #deals forum
 THREAD_FILE = HERE / "arena_thread.txt"
 DEFAULT_THREAD = "1572653988241739797"  # "Arena Daily Deals" post in #deals
 THREAD_NAME = "Arena Daily Deals"
-MTG_ROLE = "1224726052044275795"   # @Member-MTG: pinged when Gold or Gems are on sale
+ARENA_ROLE = "1587138235396661480"   # @Arena deals: opt-in (Channels & Roles), pinged when Gold or Gems are on sale
 SITE_DAY = "https://mtgadailydeals.com/day/{}"
 MAX_AGE = timedelta(days=2)
 MAX_POSTS = 3
@@ -136,8 +136,8 @@ def main():
         day = created.astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
         currency = currency_deals(text, day)
         if currency:
-            base_extra = {"content": f"<@&{MTG_ROLE}> 💰 Gold/Gems deal today: " + ", ".join(currency),
-                          "allowed_mentions": {"roles": [MTG_ROLE]}}
+            base_extra = {"content": f"<@&{ARENA_ROLE}> 💰 Gold/Gems deal today: " + ", ".join(currency),
+                          "allowed_mentions": {"roles": [ARENA_ROLE]}}
             log("Gold/Gems on sale:", ", ".join(currency))
         else:
             base_extra = {}
