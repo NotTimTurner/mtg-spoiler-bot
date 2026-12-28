@@ -1739,6 +1739,8 @@ def achievements_check(state, stats, fit, today, manual):
             full_weeks += 1
             if full_weeks >= 4:
                 found.setdefault("iron_habit", min(today, mon + timedelta(days=6)).isoformat())
+            if full_weeks >= 8:
+                found.setdefault("lift_weeks_8", min(today, mon + timedelta(days=6)).isoformat())
         elif not week_no_lift_days(mon):
             full_weeks = 0
         mon += timedelta(days=7)
@@ -1812,6 +1814,10 @@ def ach_facts(state, stats, fit, today):
             x[key] = num(f.get(key))
         x["lift"] = int(bool(h.get("lift") or s.get("workout") or f.get("flags", {}).get("workout") or fit_lift(f)))
         x["pedal"] = num(s.get("pedal_min")) or num(f.get("flags", {}).get("pedal_min"))
+        for key in ("cook_extra", "meal_prep"):
+            x[key] = int(bool(s.get(key) or f.get("flags", {}).get(key)))
+        x["activity"] = int(d.weekday() == 5 and bool(s.get("activity") or f.get("flags", {}).get("activity")
+                                                      or (x["steps"] or 0) >= SAT_STEPS or fit_walk(f)))
         x["dow"] = d.weekday()
         x["xp"] = rec["xp"] if rec else None
         x["logged"] = int(bool(rec and h.get("logged")))
@@ -1833,6 +1839,51 @@ def _ach_ok(x, conds):
     return True
 
 
+def ach_counters(state):
+    """Counters for "state" rules that come from the hobby lists, quest results, closed weeks and the trophy library."""
+    hob, led = state.get("hobby", {}), state.get("ledger", {})
+    videos, trophies, builds = (hob.get(k, {}) for k in ("videos", "trophies", "builds"))
+    out = {"packs": sum(1 for xp in videos.values() if xp == VIDEO_XP["pack"]),
+           "lores": sum(1 for xp in videos.values() if xp == VIDEO_XP["lore"]),
+           "decal_sections": sum(1 for k in builds if "|section|" in k),
+           "topcoats": sum(1 for k in builds if k.endswith("|topcoat"))}
+    per_day, gold = {}, 0
+    for key in trophies:  # "game|type|2026-12-21T00:18:34Z"
+        typ, at = key.split("|")[-2:]
+        gold += typ == "gold"
+        try:
+            d = datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone(ET).date()
+        except ValueError:
+            continue
+        per_day[d] = per_day.get(d, 0) + 1
+    out["trophy_gold"], out["trophy_best_day"] = gold, max(per_day.values(), default=0)
+    run = best = 0
+    for q in sorted(state.get("system", {}).get("quests", {}).values(), key=lambda q: q["date"]):
+        if q["result"] in ("won", "failed"):
+            run = run + 1 if q["result"] == "won" else 0
+            best = max(best, run)
+    out["quest_streak"] = best
+    run = best = 0  # closed weeks in a row above $0; a fully paused week neither counts nor breaks it
+    totals = []
+    for wk in sorted(k[5:] for k in led if k.startswith("week:")):
+        w = date.fromisoformat(wk)
+        if week_paused_days(w) >= 7:
+            continue
+        days = {(w + timedelta(days=i)).isoformat() for i in range(7)}
+        totals.append(led["week:" + wk]["amount"] + sum(e["amount"] for k, e in led.items() if k.startswith("day:") and e["date"] in days))
+        run = run + 1 if totals[-1] > 0 else 0
+        best = max(best, run)
+    out["green_week_streak"], out["best_week"] = best, max(totals, default=0)
+    try:  # trophy % per game (PS5 versions; the PS4 Remake is already at 100%)
+        games = json.loads((HERE / "trophies_state.json").read_text())["library"]["list"]
+        pct = {g["name"].upper(): g["progress"] for g in games if g.get("platform") == "PS5"}
+        out["lib_ff7_remake"] = pct.get("FINAL FANTASY VII REMAKE")
+        out["lib_ff7_rebirth"] = pct.get("FINAL FANTASY VII REBIRTH")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass  # no library this run: those two just wait
+    return out
+
+
 def ach_rules(state, stats, fit, today, n_got):
     """First date each catalog rule was met: {id: "YYYY-MM-DD"}."""
     facts = ach_facts(state, stats, fit, today)
@@ -1843,10 +1894,15 @@ def ach_rules(state, stats, fit, today, n_got):
             "bosses_won": sum(1 for b in state.get("bossLog", []) if b.get("won")),
             "quests_won": sum(1 for r in qs if r["result"] == "won"), "quests_failed": sum(1 for r in qs if r["result"] == "failed"),
             "builds": len(hob.get("builds", {})), "videos": len(hob.get("videos", {})), "trophies": len(hob.get("trophies", {}))}
-    found, later = {}, []
+    try:
+        nums.update(ach_counters(state))
+    except Exception as ex:  # the older rules still run
+        log(f"Game: achievement counters failed ({type(ex).__name__}: {str(ex)[:120]})")
+    all_facts, found, later = facts, {}, []
     for aid, e in ACH.items():
         r = e.get("rule") or {}
         k, w, n = r.get("k"), r.get("w", []), r.get("n", 1)
+        facts = [f for f in all_facts if f[0] >= r["from"]] if r.get("from") else all_facts  # "from": first date that counts
         if k == "day":
             hit = next((d for d, x in facts if _ach_ok(x, w)), None)
         elif k in ("streak", "count"):

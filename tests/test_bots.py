@@ -1041,6 +1041,74 @@ class Dec27Rules(unittest.TestCase):
         self.assertTrue(r.state("game_state.json")["board"]["freeDay"] is False)
 
 
+class AchievementCounters(unittest.TestCase):
+    """Batch 3 (Dec 27): the counters, the new day facts and the "from" start date."""
+    def setUp(self):
+        import json as j
+        self.gb = import_bot("game_bot")
+        self.cat = j.loads((self.gb.HERE / "achievements.json").read_text())["ach"]
+        self.today = self.gb.date(2027, 2, 20)
+
+    def state(self, **kw):
+        return {"xp": 0, "ledger": {}, "days": {}, **kw}
+
+    def test_catalog_is_sound(self):
+        ids = [a["id"] for a in self.cat]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(ids), len({a["name"].lower() for a in self.cat}))
+        known = set(self.gb.ach_counters(self.state())) | {"xp", "balance", "level_idx", "bosses_won", "quests_won",
+                "quests_failed", "builds", "videos", "trophies", "ach_count", "lib_ff7_remake", "lib_ff7_rebirth"}
+        facts = set(self.gb.ach_facts(self.state(), {}, {}, self.today)[0][1])
+        for a in self.cat:
+            r = a.get("rule") or {}
+            self.assertTrue(r or a.get("manual"), a["id"])
+            if r.get("k") == "state":
+                self.assertIn(r["s"], known, a["id"])
+            for f in [c[0] for c in r.get("w", [])] + ([r["f"]] if "f" in r else []):
+                self.assertIn(f, facts, a["id"])
+
+    def test_counters(self):
+        st = self.state(
+            hobby={"videos": {"a": 20, "b": 20, "c": 40}, "builds": {"k|section|arm": 5, "k|topcoat": 15, "k|built": 40},
+                   # 11 PM and 1 AM New York time are two different days
+                   "trophies": {"G|gold|2026-12-21T04:00:00Z": 1, "G|bronze|2026-12-21T04:30:00Z": 1, "G|bronze|2026-12-21T06:00:00Z": 1}},
+            system={"quests": {str(i): {"date": f"2027-01-{i + 10}", "result": r} for i, r in enumerate(["won", "won", "failed", "won"])}},
+            ledger={"week:2026-11-30": {"amount": 4, "date": "2026-12-06"}, "day:2026-12-01": {"amount": 3, "date": "2026-12-01"},
+                    "week:2026-12-07": {"amount": 1, "date": "2026-12-13"}, "week:2026-12-28": {"amount": 0, "date": "2027-01-03"},
+                    "week:2027-01-04": {"amount": 2, "date": "2027-01-10"}, "week:2027-01-11": {"amount": -2, "date": "2027-01-17"}})
+        c = self.gb.ach_counters(st)
+        self.assertEqual((c["packs"], c["lores"], c["decal_sections"], c["topcoats"]), (2, 1, 1, 1))
+        self.assertEqual((c["trophy_gold"], c["trophy_best_day"], c["quest_streak"]), (1, 2, 2))
+        self.assertEqual((c["best_week"], c["green_week_streak"]), (7, 3))   # the fully paused week is skipped
+
+    def test_exercise_achievements_start_jan_11(self):
+        days = [self.gb.date(2026, 12, 1) + timedelta(days=i) for i in range(81)]
+        fit = {d.isoformat(): {"steps": 9000, "exercises": []} for d in days}
+        stats = {"2026-12-02": {"workout": "A"}}
+        got = self.gb.ach_rules(self.state(), stats, fit, self.today, 0)
+        self.assertNotIn("back_lift", got)
+        self.assertEqual(got["floor_7500_10"], "2027-01-20")
+        self.assertEqual(got["floor_5k_30"], "2027-02-09")
+        stats["2027-01-12"] = {"workout": "B"}
+        self.assertEqual(self.gb.ach_rules(self.state(), stats, fit, self.today, 0)["back_lift"], "2027-01-12")
+        for a in self.cat[464:]:
+            r = a.get("rule") or {}
+            if {c[0] for c in r.get("w", [])} & {*self.gb.EXERCISE_FACTS, "activity"} or r.get("f") in self.gb.EXERCISE_FACTS:
+                self.assertEqual(r.get("from"), "2027-01-11", a["id"])
+
+    def test_cook_extra_and_prep_count(self):
+        stats = {}
+        for i in range(12):
+            stats[(self.gb.date(2026, 11, 25) + timedelta(days=7 * i)).isoformat()] = {"cook_extra": True}
+            stats[(self.gb.date(2026, 11, 29) + timedelta(days=7 * i)).isoformat()] = {"meal_prep": True}
+        got = self.gb.ach_rules(self.state(), stats, {}, self.today, 0)
+        self.assertEqual((got["cook_extra_12"], got["prep_12"]), ("2027-02-10", "2027-02-14"))
+
+    def test_a_bad_counter_never_stops_the_older_rules(self):
+        self.gb.ach_counters = lambda st: 1 / 0
+        self.assertIn("xp_1000", self.gb.ach_rules(self.state(xp=1200), {}, {}, self.today, 0))
+
+
 class TodayWorkout(unittest.TestCase):
     """#today's workout line now that lifts count on any day (no more "Rest day" on Tue/Thu/Sat/Sun)."""
     STATS = {"2026-11-30": {"cal": 1800, "workout": "A"}, "2026-12-01": {"cal": 1800}, "2026-12-02": {"cal": 1800}}

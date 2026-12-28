@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-07",
+  "updated": "2026-12-27",
   "tiers": {
     "participation": {
       "name": "Participation",
@@ -6597,6 +6597,1816 @@
       "tier": "participation",
       "text": "Cleaned the basement gym. The cat box is still there, but less loud.",
       "hint": "Clean the basement gym (Claude awards it)",
+      "manual": true
+    },
+    {
+      "id": "pad_50",
+      "name": "Fifty Wrappers",
+      "tier": "bronze",
+      "text": "50 Pack a Day videos. The recycling bin knows your schedule.",
+      "hint": "50 Pack a Day videos",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "packs",
+        "op": ">=",
+        "n": 50
+      }
+    },
+    {
+      "id": "pad_100",
+      "name": "Hundred-Pack Habit",
+      "tier": "silver",
+      "text": "100 Pack a Day videos. Most people stop at one box.",
+      "hint": "100 Pack a Day videos",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "packs",
+        "op": ">=",
+        "n": 100
+      }
+    },
+    {
+      "id": "pad_200",
+      "name": "Two Hundred and Counting",
+      "tier": "gold",
+      "text": "200 Pack a Day videos. Somewhere a Wizards accountant smiled.",
+      "hint": "200 Pack a Day videos",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "packs",
+        "op": ">=",
+        "n": 200
+      }
+    },
+    {
+      "id": "pad_260",
+      "name": "Five a Week, All Year",
+      "tier": "legendary",
+      "text": "260 Pack a Day videos. Fifty-two weeks of packs. You actually did it.",
+      "hint": "260 Pack a Day videos",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "packs",
+        "op": ">=",
+        "n": 260
+      }
+    },
+    {
+      "id": "video_200",
+      "name": "Two Hundred Thumbnails",
+      "tier": "silver",
+      "text": "200 videos logged. That's 200 covers with no thumb in frame. Mostly.",
+      "hint": "200 videos",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "videos",
+        "op": ">=",
+        "n": 200
+      }
+    },
+    {
+      "id": "posted_200",
+      "name": "Unskippable",
+      "tier": "gold",
+      "text": "A video every day for 200 days. Even the ads are impressed.",
+      "hint": "Post a video 200 days running (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "profit_1",
+      "name": "In the Green",
+      "tier": "participation",
+      "text": "A Pack a Day pack beat its price. Quick, act like this is normal.",
+      "hint": "Open a PROFIT pack (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "profit_5",
+      "name": "Five Green Packs",
+      "tier": "bronze",
+      "text": "Five PROFIT packs. Do not calculate the other ones.",
+      "hint": "Open 5 PROFIT packs (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "profit_15",
+      "name": "Statistically Suspicious",
+      "tier": "silver",
+      "text": "Fifteen PROFIT packs. The booster box would like a word with its lawyer.",
+      "hint": "Open 15 PROFIT packs (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "profit_3_row",
+      "name": "Heater",
+      "tier": "bronze",
+      "text": "Three PROFIT packs in a row. That's a streak. That's also luck.",
+      "hint": "Open 3 PROFIT packs in a row (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "down_5_row",
+      "name": "Charitable Giving",
+      "tier": "participation",
+      "text": "Five DOWN packs in a row. Wizards of the Coast thanks you for your donation.",
+      "hint": "Five DOWN packs in a row. Wizards of the Coast thanks you for your donation. (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "two_rares",
+      "name": "Two for One",
+      "tier": "participation",
+      "text": "Two rares or better in one pack. The slot machine blinked first.",
+      "hint": "Pull two rares or mythics in one pack (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "mythic_10",
+      "name": "Mythic Regular",
+      "tier": "bronze",
+      "text": "Ten mythics pulled on Pack a Day. They know you by name.",
+      "hint": "Pull 10 mythics on Pack a Day (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "box_1_done",
+      "name": "Box Closed",
+      "tier": "bronze",
+      "text": "Opened every pack in a box on the show. The tracker hit zero.",
+      "hint": "Finish a full box on Pack a Day (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "box_3_done",
+      "name": "Full Rotation",
+      "tier": "silver",
+      "text": "Marvel, Reality Fracture and Star Trek boxes all finished. Three empty boxes, one tidy shelf.",
+      "hint": "Finish the Marvel, Reality Fracture and Star Trek boxes (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "box_profit",
+      "name": "The Box Paid for Itself",
+      "tier": "gold",
+      "text": "A whole box pulled more than it cost. Frame the receipt.",
+      "hint": "Finish a box worth more than you paid (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "month_green",
+      "name": "Green Month",
+      "tier": "silver",
+      "text": "A calendar month of packs ended above what they cost. Screenshot it before next month.",
+      "hint": "End a month of packs in PROFIT (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "set_week",
+      "name": "New Set Smell",
+      "tier": "bronze",
+      "text": "A new set got its own full week of packs. Still warm from the printer.",
+      "hint": "Post a full week of packs from one new set (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "value_500",
+      "name": "Cardboard Portfolio",
+      "tier": "bronze",
+      "text": "$500 in cards pulled on Pack a Day. Past performance does not guarantee future rares.",
+      "hint": "Pull $500 in total card value (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "lore_10",
+      "name": "Loremaster's Apprentice",
+      "tier": "bronze",
+      "text": "Ten lore videos. You now explain planeswalkers at parties.",
+      "hint": "10 lore videos",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "lores",
+        "op": ">=",
+        "n": 10
+      }
+    },
+    {
+      "id": "lore_25",
+      "name": "Loremaster",
+      "tier": "silver",
+      "text": "25 lore videos. The wiki is citing you. Probably.",
+      "hint": "25 lore videos",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "lores",
+        "op": ">=",
+        "n": 25
+      }
+    },
+    {
+      "id": "lore_50",
+      "name": "Keeper of the Canon",
+      "tier": "gold",
+      "text": "50 lore videos. You remember more of this story than the people who wrote it.",
+      "hint": "50 lore videos",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "lores",
+        "op": ">=",
+        "n": 50
+      }
+    },
+    {
+      "id": "lore_85",
+      "name": "The Whole Saga",
+      "tier": "legendary",
+      "text": "85 lore videos, Origins to now. The main story is told.",
+      "hint": "85 lore videos",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "lores",
+        "op": ">=",
+        "n": 85
+      }
+    },
+    {
+      "id": "lore_origins_5",
+      "name": "Five Sparks",
+      "tier": "bronze",
+      "text": "Gideon, Jace, Liliana, Chandra and Nissa all posted. Magic Origins, done.",
+      "hint": "Post all five Magic Origins videos (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "lore_bfz_done",
+      "name": "Titan Slayer",
+      "tier": "silver",
+      "text": "All of Battle for Zendikar posted. Two titans down, one narrator hoarse.",
+      "hint": "Post every Battle for Zendikar part (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "lore_soi_done",
+      "name": "The Promised End",
+      "tier": "silver",
+      "text": "All of Shadows over Innistrad posted. The moon looks different now.",
+      "hint": "Post every Shadows over Innistrad part (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "lore_kaladesh_1",
+      "name": "Inventor's Fair",
+      "tier": "participation",
+      "text": "The Kaladesh story has started. Please keep your hands inside the thopter.",
+      "hint": "Post Kaladesh, Part 1 (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "longform_1",
+      "name": "Director's Cut",
+      "tier": "bronze",
+      "text": "First full-length lore video is live. The Shorts had a family reunion.",
+      "hint": "Post a full-length lore video (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "longform_3",
+      "name": "Feature Presentation",
+      "tier": "silver",
+      "text": "Three full-length lore videos. Someone is falling asleep to your voice. That's a compliment.",
+      "hint": "Post 3 full-length lore videos (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "lore_linked",
+      "name": "Cross-Reference",
+      "tier": "participation",
+      "text": "Every lore Short in an arc links to its full video. Tidy.",
+      "hint": "Link a whole arc's Shorts to its full video (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "lore_tight_5",
+      "name": "Too Long; Did Trim",
+      "tier": "bronze",
+      "text": "Five lore videos in a row at 2:30 or less. The TL;DR finally means it.",
+      "hint": "5 lore videos in a row at 2:30 or under (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "lore_side_story",
+      "name": "Side Story",
+      "tier": "participation",
+      "text": "Told a side story the main plot skipped. The deep cut crowd nodded.",
+      "hint": "Post a side-story lore video (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "vo_25",
+      "name": "Warm Pipes",
+      "tier": "bronze",
+      "text": "25 voiceover sessions. The mic stopped flinching.",
+      "hint": "25 voiceover sessions (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "vo_75",
+      "name": "Golden Throat",
+      "tier": "silver",
+      "text": "75 voiceover sessions. That voice you didn't like is the channel's voice.",
+      "hint": "75 voiceover sessions (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "vo_bursts",
+      "name": "Short Bursts",
+      "tier": "participation",
+      "text": "Recorded a whole lore script a few lines at a time. Work smarter, breathe more.",
+      "hint": "Record a lore script in short bursts (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "vo_batch_5",
+      "name": "Assembly Line",
+      "tier": "bronze",
+      "text": "Five voiceovers in one sitting. Hydration not sponsored.",
+      "hint": "Record 5 voiceovers in one session (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "vo_no_pickups",
+      "name": "No Pickups Needed",
+      "tier": "bronze",
+      "text": "A lore voiceover with zero re-recorded lines. The editor wept with joy. The editor is Claude.",
+      "hint": "Finish a lore voiceover with no pickup lines (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "vo_signoff",
+      "name": "Nice and Slow",
+      "tier": "participation",
+      "text": "Said the sign-off at normal human speed. We could hear every word.",
+      "hint": "Record a sign-off that isn't rushed (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "check_clean_10",
+      "name": "Quality Control",
+      "tier": "bronze",
+      "text": "Ten finals in a row passed the video check with no fails. The checker is bored.",
+      "hint": "10 finals in a row with no fails (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "bank_7",
+      "name": "Week in the Bank",
+      "tier": "bronze",
+      "text": "Seven videos scheduled ahead. Next week's Tim just relaxed.",
+      "hint": "Have 7 days of videos scheduled ahead (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "bank_month",
+      "name": "Month Locked",
+      "tier": "gold",
+      "text": "A whole month finished before it began. Who even are you?",
+      "hint": "Finish a month of videos before the month starts (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "total_10k",
+      "name": "Ten Thousand Eyeballs",
+      "tier": "bronze",
+      "text": "10,000 views across the channel. Roughly 5,000 people, assuming two eyes each.",
+      "hint": "10,000 total views (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "total_250k",
+      "name": "Quarter Million",
+      "tier": "gold",
+      "text": "250,000 total views. All because of small rectangles.",
+      "hint": "250,000 total views (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "total_1m",
+      "name": "Seven Digits",
+      "tier": "legendary",
+      "text": "1,000,000 total views. Print the graph. Frame the graph.",
+      "hint": "1,000,000 total views (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "views_50k",
+      "name": "Actually Viral",
+      "tier": "gold",
+      "text": "50,000 views on one video. Your phone is warm.",
+      "hint": "50,000 views on one video (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "subs_500",
+      "name": "Half a Thousand",
+      "tier": "silver",
+      "text": "500 subscribers on one platform. Halfway to the big one.",
+      "hint": "500 subscribers on one platform (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "three_front",
+      "name": "Three-Front War",
+      "tier": "silver",
+      "text": "100 followers each on YouTube, TikTok and Instagram.",
+      "hint": "100 followers on all three platforms (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "comment_1",
+      "name": "A Stranger Speaks",
+      "tier": "participation",
+      "text": "First comment from someone you don't know. They came. They watched. They typed.",
+      "hint": "Get a comment from a stranger (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "comment_25",
+      "name": "Comment Section",
+      "tier": "bronze",
+      "text": "25 comments on one video. Do not argue with number 17.",
+      "hint": "25 comments on one video (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "reply_10",
+      "name": "Actually Replies",
+      "tier": "participation",
+      "text": "Answered ten comments. People remember that.",
+      "hint": "Reply to 10 comments (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "viewer_pick",
+      "name": "By Popular Demand",
+      "tier": "bronze",
+      "text": "Made a video because a viewer asked for it. The council has spoken.",
+      "hint": "Post a video a viewer asked for (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "discord_viewer",
+      "name": "From Short to Server",
+      "tier": "participation",
+      "text": "A viewer joined the Discord. Act natural.",
+      "hint": "Have a viewer join the Discord (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "pay_day_1",
+      "name": "Three for Three",
+      "tier": "participation",
+      "text": "Calories, protein and fat all hit in one day. Every food dollar collected.",
+      "hint": "Hit calories, protein and fat on one day",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "over",
+            "<=",
+            0
+          ],
+          [
+            "protein",
+            ">=",
+            140
+          ],
+          [
+            "fat",
+            "<",
+            51
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pay_day_25",
+      "name": "Salaried Position",
+      "tier": "silver",
+      "text": "All three paying food goals on 25 days. You have benefits now.",
+      "hint": "Hit calories, protein and fat on 25 days",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 25,
+        "w": [
+          [
+            "over",
+            "<=",
+            0
+          ],
+          [
+            "protein",
+            ">=",
+            140
+          ],
+          [
+            "fat",
+            "<",
+            51
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pay_day_75",
+      "name": "Tenure",
+      "tier": "gold",
+      "text": "All three paying food goals on 75 days. They can't fire you.",
+      "hint": "Hit calories, protein and fat on 75 days",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 75,
+        "w": [
+          [
+            "over",
+            "<=",
+            0
+          ],
+          [
+            "protein",
+            ">=",
+            140
+          ],
+          [
+            "fat",
+            "<",
+            51
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pay_streak_7",
+      "name": "Full Pay Period",
+      "tier": "gold",
+      "text": "All three paying food goals, seven days running. Not one dollar left on the table.",
+      "hint": "Hit calories, protein and fat 7 days running",
+      "hidden": true,
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "over",
+            "<=",
+            0
+          ],
+          [
+            "protein",
+            ">=",
+            140
+          ],
+          [
+            "fat",
+            "<",
+            51
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "two_dollar_40",
+      "name": "The Usual",
+      "tier": "silver",
+      "text": "Calories and protein together on 40 days. They start making it when you walk in.",
+      "hint": "Hit calories and protein on 40 days",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 40,
+        "w": [
+          [
+            "over",
+            "<=",
+            0
+          ],
+          [
+            "protein",
+            ">=",
+            140
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_160_lean",
+      "name": "Heavy Hitter, Light Eater",
+      "tier": "bronze",
+      "text": "160 g+ of protein and still under budget. That takes planning.",
+      "hint": "160 g+ protein at or under budget",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "protein",
+            ">=",
+            160
+          ],
+          [
+            "over",
+            "<=",
+            0
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "satfat_20_days",
+      "name": "Butter Boundaries",
+      "tier": "bronze",
+      "text": "20 days under 15 g of sat fat. You and butter are just friends now.",
+      "hint": "Sat fat under 15 g on 20 days",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 20,
+        "w": [
+          [
+            "sat_fat",
+            "<",
+            15
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "five_of_six_30",
+      "name": "Dean's List",
+      "tier": "silver",
+      "text": "Five or more food goals on 30 days. Mom would put this on the fridge.",
+      "hint": "5+ food goals on 30 days",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 30,
+        "w": [
+          [
+            "food_hits",
+            ">=",
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weekend_payday",
+      "name": "Weekend Rates",
+      "tier": "silver",
+      "text": "All three paying food goals on a Saturday and the Sunday after. The hardest two days in the game.",
+      "hint": "Hit calories, protein and fat on a Saturday and the Sunday after",
+      "hidden": true,
+      "rule": {
+        "k": "streak",
+        "n": 2,
+        "w": [
+          [
+            "dow",
+            ">=",
+            5
+          ],
+          [
+            "over",
+            "<=",
+            0
+          ],
+          [
+            "protein",
+            ">=",
+            140
+          ],
+          [
+            "fat",
+            "<",
+            51
+          ],
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "log_streak_200",
+      "name": "Unblinking Eye",
+      "tier": "gold",
+      "text": "200 days of food logged in a row. Not one snack escaped.",
+      "hint": "Log food 200 days running",
+      "hidden": true,
+      "rule": {
+        "k": "streak",
+        "n": 200,
+        "w": [
+          [
+            "logged",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pills_200",
+      "name": "Two Hundred Handfuls",
+      "tier": "silver",
+      "text": "All 4 pills on 200 days. The bottle is on a subscription.",
+      "hint": "All 4 pills on 200 days",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 200,
+        "w": [
+          [
+            "pills",
+            ">=",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pills_streak_60",
+      "name": "No Dose Left Behind",
+      "tier": "gold",
+      "text": "All 4 pills, 60 days running.",
+      "hint": "All 4 pills 60 days running",
+      "hidden": true,
+      "rule": {
+        "k": "streak",
+        "n": 60,
+        "w": [
+          [
+            "pills",
+            ">=",
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_120_nights",
+      "name": "Dream Career",
+      "tier": "silver",
+      "text": "120 nights of 7+ hours. Found your calling. It's lying down.",
+      "hint": "7+ hours on 120 nights",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 120,
+        "w": [
+          [
+            "sleep",
+            ">=",
+            420
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_8_10",
+      "name": "Eight Is Enough",
+      "tier": "bronze",
+      "text": "Ten nights of 8+ hours. Allegedly no longer.",
+      "hint": "8+ hours on 10 nights",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 10,
+        "w": [
+          [
+            "sleep",
+            ">=",
+            480
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_total_1000h",
+      "name": "A Thousand Hours Under",
+      "tier": "silver",
+      "text": "1,000 total hours asleep. Your most consistent hobby.",
+      "hint": "1,000 total hours asleep",
+      "hidden": true,
+      "rule": {
+        "k": "total",
+        "f": "sleep",
+        "n": 60000
+      }
+    },
+    {
+      "id": "bed_1130_40",
+      "name": "Bedtime Is a Lifestyle",
+      "tier": "bronze",
+      "text": "Asleep by 11:30 PM on 40 nights.",
+      "hint": "Asleep by 11:30 PM on 40 nights",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 40,
+        "w": [
+          [
+            "asleep_h",
+            "<=",
+            23.5
+          ],
+          [
+            "asleep_h",
+            ">",
+            15
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hrv_70_streak",
+      "name": "Unbothered",
+      "tier": "bronze",
+      "text": "HRV 70+ three days running. Nothing can hurt you. Nothing has tried yet.",
+      "hint": "HRV 70+ 3 days running",
+      "hidden": true,
+      "rule": {
+        "k": "streak",
+        "n": 3,
+        "w": [
+          [
+            "hrv",
+            ">=",
+            70
+          ]
+        ]
+      }
+    },
+    {
+      "id": "weighin_200",
+      "name": "Data Point Machine",
+      "tier": "silver",
+      "text": "200 weigh-ins. The trend line has a trend line.",
+      "hint": "200 weigh-ins",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 200,
+        "w": [
+          [
+            "weight",
+            ">",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "boring_week",
+      "name": "Aggressively Boring",
+      "tier": "silver",
+      "text": "Food, pills and sleep, seven days running. Boring wins championships.",
+      "hint": "Food logged, 4 pills and 7+ hours sleep 7 days running",
+      "hidden": true,
+      "rule": {
+        "k": "streak",
+        "n": 7,
+        "w": [
+          [
+            "logged",
+            "==",
+            1
+          ],
+          [
+            "pills",
+            ">=",
+            4
+          ],
+          [
+            "sleep",
+            ">=",
+            420
+          ]
+        ]
+      }
+    },
+    {
+      "id": "trophy_150",
+      "name": "Ding!",
+      "tier": "bronze",
+      "text": "150 PlayStation trophies. You hear that sound in your dreams.",
+      "hint": "150 PlayStation trophies",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "trophies",
+        "op": ">=",
+        "n": 150
+      }
+    },
+    {
+      "id": "trophy_gold_5",
+      "name": "Good as Gold",
+      "tier": "bronze",
+      "text": "Five gold trophies during the game.",
+      "hint": "5 gold PlayStation trophies",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "trophy_gold",
+        "op": ">=",
+        "n": 5
+      }
+    },
+    {
+      "id": "trophy_day_5",
+      "name": "Popping Off",
+      "tier": "participation",
+      "text": "Five trophies in one day. The notification never left the screen.",
+      "hint": "5 PlayStation trophies in one day",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "trophy_best_day",
+        "op": ">=",
+        "n": 5
+      }
+    },
+    {
+      "id": "remake_hard_done",
+      "name": "Midgar, Again, Harder",
+      "tier": "bronze",
+      "text": "Finished the FF7 Remake hard run. Twice. By choice.",
+      "hint": "Finish the FF7 Remake hard run (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "remake_100",
+      "name": "The Last Three Percent",
+      "tier": "silver",
+      "text": "FF7 Remake at 100%. Weiss is down and the list is empty.",
+      "hint": "FF7 Remake trophies at 100%",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "lib_ff7_remake",
+        "op": ">=",
+        "n": 100
+      }
+    },
+    {
+      "id": "rebirth_ch12",
+      "name": "New Personal Best",
+      "tier": "bronze",
+      "text": "Past chapter 11 on Rebirth hard. Farther than last time.",
+      "hint": "Reach chapter 12 on Rebirth hard mode (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "rebirth_hard",
+      "name": "Of Hardy Stock",
+      "tier": "silver",
+      "text": "Beat Rebirth on hard. No items. No mercy. Some yelling.",
+      "hint": "Beat FF7 Rebirth on hard mode (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "rebirth_johnny",
+      "name": "Seven Stars for Johnny",
+      "tier": "gold",
+      "text": "Johnny's hotel hit seven stars. All 88 souvenirs. He'll never know what it cost you.",
+      "hint": "Earn the 7-Star Hotel trophy in Rebirth (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "rebirth_vr",
+      "name": "Virtually Unbearable",
+      "tier": "silver",
+      "text": "Cleared Chadley's hardest fights. He has more data now. He always has more data.",
+      "hint": "Earn the Virtually Renowned trophy in Rebirth (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "rebirth_100",
+      "name": "Nothing Left to Find",
+      "tier": "legendary",
+      "text": "FF7 Rebirth at 100%. Chadley has run out of errands.",
+      "hint": "FF7 Rebirth trophies at 100%",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "lib_ff7_rebirth",
+        "op": ">=",
+        "n": 100
+      }
+    },
+    {
+      "id": "ready_for_revelation",
+      "name": "Ready for the Finale",
+      "tier": "silver",
+      "text": "Remake and Rebirth hard runs both finished before Revelation came out.",
+      "hint": "Finish both FF7 hard runs before April 8 (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "revelation_day",
+      "name": "Been Waiting Since 1997",
+      "tier": "participation",
+      "text": "Played FF7 Revelation on release day. Work can wait. (Don't quote the System on that.)",
+      "hint": "Play FF7 Revelation on release day (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "revelation_done",
+      "name": "The Trilogy, Complete",
+      "tier": "bronze",
+      "text": "Finished FF7 Revelation. Remake, Rebirth, Revelation. Sit with it a minute.",
+      "hint": "Finish FF7 Revelation (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "ff_backlog",
+      "name": "Fantasy, Finalized",
+      "tier": "silver",
+      "text": "Took an unfinished Final Fantasy to 100%. It said Final on the box and you made it true.",
+      "hint": "Bring any unfinished Final Fantasy to 100% (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "arena_3000",
+      "name": "Three Thousand Matches",
+      "tier": "bronze",
+      "text": "3,000 matches on Arena. You were at 2,831 when this was written.",
+      "hint": "3,000 all-time Arena matches (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "arena_2000w",
+      "name": "Two Thousand Wins",
+      "tier": "silver",
+      "text": "2,000 wins on Arena. That's a lot of people who said Good Game and didn't mean it.",
+      "hint": "2,000 all-time Arena wins (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "arena_win_5",
+      "name": "On a Roll",
+      "tier": "participation",
+      "text": "Five Arena wins in a row. Stop here. You won't, but stop here.",
+      "hint": "Win 5 Arena matches in a row (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "arena_mythic",
+      "name": "Mythic, Literally",
+      "tier": "gold",
+      "text": "Hit Mythic rank on Arena. The pack finally opened you.",
+      "hint": "Reach Mythic rank on Arena (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "draft_7",
+      "name": "Trophy Draft",
+      "tier": "silver",
+      "text": "Seven wins in a Premier Draft. First pick, last laugh.",
+      "hint": "Get 7 wins in a Premier Draft (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "rotation_ready",
+      "name": "Rotation Survivor",
+      "tier": "bronze",
+      "text": "Won with a Standard deck built after the January rotation. Out with the old cardboard.",
+      "hint": "Win with a new Standard deck after rotation (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "reanimator_10",
+      "name": "Back From the Bin",
+      "tier": "bronze",
+      "text": "Ten wins with a graveyard deck. Your best cards were dead all along.",
+      "hint": "Win 10 matches with a reanimator deck (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "azorius_10",
+      "name": "No, Actually",
+      "tier": "bronze",
+      "text": "Ten wins with blue-white control. Your opponents had fun once.",
+      "hint": "Win 10 matches with a blue-white control deck (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "brawl_10",
+      "name": "Brawl Tax Paid",
+      "tier": "bronze",
+      "text": "Ten Brawl wins. Your weakest format is slightly less weak.",
+      "hint": "Win 10 Brawl matches (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "commander_night",
+      "name": "Politics at the Table",
+      "tier": "participation",
+      "text": "Commander night with friends. Nobody was the threat. Everybody was the threat.",
+      "hint": "Play a Commander night with friends (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "commander_win",
+      "name": "Archenemy",
+      "tier": "bronze",
+      "text": "Won a Commander game. They let you live. Mistake.",
+      "hint": "Win a Commander game in person (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "rcq_play",
+      "name": "Qualified to Qualify",
+      "tier": "bronze",
+      "text": "Played in a Regional Championship Qualifier. Decklist and everything.",
+      "hint": "Play in a Pioneer RCQ (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "rcq_top8",
+      "name": "Top Eight",
+      "tier": "legendary",
+      "text": "Top 8 at a Regional Championship Qualifier. Sit up straight, there may be photos.",
+      "hint": "Make top 8 at a Pioneer RCQ (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "decals_10",
+      "name": "Warning Label Warning",
+      "tier": "bronze",
+      "text": "Ten decal sections finished. Every tiny label says caution and you read them all.",
+      "hint": "Finish 10 decal sections",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "decal_sections",
+        "op": ">=",
+        "n": 10
+      }
+    },
+    {
+      "id": "topcoat_1",
+      "name": "Matte Finish",
+      "tier": "participation",
+      "text": "Sealed a kit with top coat. Fingerprints, begone.",
+      "hint": "Top coat a kit",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "topcoats",
+        "op": ">=",
+        "n": 1
+      }
+    },
+    {
+      "id": "one_at_a_time",
+      "name": "Monogamous Builder",
+      "tier": "bronze",
+      "text": "Finished a kit before opening the next one. The backlog respects you now.",
+      "hint": "Finish a kit before starting another (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "three_kits",
+      "name": "Three-Ship Formation",
+      "tier": "silver",
+      "text": "Three kits finished during the game.",
+      "hint": "Finish 3 Gunpla kits (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "shiny_day_3",
+      "name": "Lucky Day",
+      "tier": "participation",
+      "text": "Three missing shinies in one day. Buy a booster pack. Actually, don't.",
+      "hint": "Catch 3 missing shinies in one day (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "cook_extra_12",
+      "name": "Lunch Subscription",
+      "tier": "silver",
+      "text": "Cooked extra for Daisy on twelve Wednesdays. Cancel anytime. You won't.",
+      "hint": "Cook extra for Daisy on 12 Wednesdays",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 12,
+        "w": [
+          [
+            "cook_extra",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "prep_12",
+      "name": "Prep School Graduate",
+      "tier": "silver",
+      "text": "Twelve Sunday meal preps. Future Tim sent flowers.",
+      "hint": "Do Sunday meal prep 12 times",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 12,
+        "w": [
+          [
+            "meal_prep",
+            "==",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "repeat_hit",
+      "name": "By Request",
+      "tier": "participation",
+      "text": "Daisy asked for that one again. Highest rating available.",
+      "hint": "Cook a dinner Daisy asks for again (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "bee_honey",
+      "name": "Honey, I'm Home",
+      "tier": "participation",
+      "text": "Cooked with honey from Daisy's dad's bees. The supply chain is one guy and a lot of bees.",
+      "hint": "Cook with the family honey (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "no_waste_week",
+      "name": "Nothing Wasted",
+      "tier": "bronze",
+      "text": "A whole week and no food thrown out. The trash can feels neglected.",
+      "hint": "Go a Mon–Sun week with no food thrown out (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "gta_coop",
+      "name": "Partners in Crime",
+      "tier": "participation",
+      "text": "Played GTA 6 with Daisy. Someone hit a mailbox immediately.",
+      "hint": "Play GTA 6 with Daisy (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "gta_done",
+      "name": "Getaway Drivers",
+      "tier": "bronze",
+      "text": "Finished the GTA 6 story with Daisy. The mailbox count is classified.",
+      "hint": "Finish the GTA 6 story with Daisy (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "anniversary",
+      "name": "Co-op Campaign, Year Whatever",
+      "tier": "bronze",
+      "text": "Celebrated your anniversary with Daisy. Best save file you've got.",
+      "hint": "Celebrate your anniversary on November 12 (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "ach_500",
+      "name": "Half a Thousand Little Boxes",
+      "tier": "gold",
+      "text": "500 achievements. There were 464 in the whole game once.",
+      "hint": "Unlock 500 achievements",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "ach_count",
+        "op": ">=",
+        "n": 500
+      }
+    },
+    {
+      "id": "ach_600",
+      "name": "Completionist (Terminal)",
+      "tier": "legendary",
+      "text": "600 achievements. The System has asked you to go outside.",
+      "hint": "Unlock 600 achievements",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "ach_count",
+        "op": ">=",
+        "n": 600
+      }
+    },
+    {
+      "id": "quest_run_3",
+      "name": "Three Quests, No Misses",
+      "tier": "bronze",
+      "text": "Cleared three surprise quests in a row. Suspiciously reliable.",
+      "hint": "Clear 3 surprise quests in a row",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "quest_streak",
+        "op": ">=",
+        "n": 3
+      }
+    },
+    {
+      "id": "quest_run_7",
+      "name": "Untouchable",
+      "tier": "gold",
+      "text": "Cleared seven surprise quests in a row. The System blinked.",
+      "hint": "Clear 7 surprise quests in a row",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "quest_streak",
+        "op": ">=",
+        "n": 7
+      }
+    },
+    {
+      "id": "week_20",
+      "name": "Twenty-Dollar Week",
+      "tier": "bronze",
+      "text": "Made $20 or more in one week. By eating chicken and going to bed.",
+      "hint": "Earn $20+ in one week",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "best_week",
+        "op": ">=",
+        "n": 20
+      }
+    },
+    {
+      "id": "week_40",
+      "name": "Forty-Dollar Week",
+      "tier": "silver",
+      "text": "Made $40 or more in one week. That's a Commander deck, technically.",
+      "hint": "Earn $40+ in one week",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "best_week",
+        "op": ">=",
+        "n": 40
+      }
+    },
+    {
+      "id": "weeks_green_4",
+      "name": "Four Green Weeks",
+      "tier": "gold",
+      "text": "Four scored weeks in a row above zero. The wallet has a personality now.",
+      "hint": "End 4 scored weeks in a row above $0",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "green_week_streak",
+        "op": ">=",
+        "n": 4
+      }
+    },
+    {
+      "id": "respawn",
+      "name": "Respawn",
+      "tier": "participation",
+      "text": "First scored day back after a break. Same save file, full health bar.",
+      "hint": "Hit a paying mission on your first day back from a pause (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "back_lift",
+      "name": "Back in the Basement",
+      "tier": "participation",
+      "text": "First lift back. Light weights, same old ceiling.",
+      "hint": "Log a lift on or after Jan 11",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 1,
+        "w": [
+          [
+            "lift",
+            "==",
+            1
+          ]
+        ],
+        "from": "2027-01-11"
+      }
+    },
+    {
+      "id": "back_abc",
+      "name": "A, B, C, Easy as",
+      "tier": "bronze",
+      "text": "Did all three workouts, A, B and C, since coming back. The full alphabet of soreness.",
+      "hint": "Do workouts A, B and C once each (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "floor_5k_30",
+      "name": "The Floor Is Five Thousand",
+      "tier": "silver",
+      "text": "5,000+ steps, 30 days running. No zeros. That's the trick.",
+      "hint": "5,000+ steps 30 days running",
+      "hidden": true,
+      "rule": {
+        "k": "streak",
+        "n": 30,
+        "w": [
+          [
+            "steps",
+            ">=",
+            5000
+          ]
+        ],
+        "from": "2027-01-11"
+      }
+    },
+    {
+      "id": "floor_7500_10",
+      "name": "Seventy-Five Hundred Club",
+      "tier": "participation",
+      "text": "7,500+ steps on ten days.",
+      "hint": "7,500+ steps on 10 days",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 10,
+        "w": [
+          [
+            "steps",
+            ">=",
+            7500
+          ]
+        ],
+        "from": "2027-01-11"
+      }
+    },
+    {
+      "id": "lift_weeks_8",
+      "name": "Two Months, No Missed Lifts",
+      "tier": "gold",
+      "text": "Three lifts a week, eight weeks in a row. Iron Habit has a big brother.",
+      "hint": "3 lifts a week for 8 weeks in a row",
+      "hidden": true,
+      "rule": {
+        "k": "code"
+      }
+    },
+    {
+      "id": "pedal_2000",
+      "name": "Two Thousand Minutes, Going Nowhere",
+      "tier": "silver",
+      "text": "2,000 pedal minutes since Jan 11. Distance covered: none.",
+      "hint": "2,000 pedal minutes since Jan 11",
+      "hidden": true,
+      "rule": {
+        "k": "total",
+        "f": "pedal",
+        "n": 2000,
+        "from": "2027-01-11"
+      }
+    },
+    {
+      "id": "active_30_days",
+      "name": "Card-Carrying Mover",
+      "tier": "bronze",
+      "text": "30+ active minutes on 30 days.",
+      "hint": "30+ active minutes on 30 days",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 30,
+        "w": [
+          [
+            "active_min",
+            ">=",
+            30
+          ]
+        ],
+        "from": "2027-01-11"
+      }
+    },
+    {
+      "id": "sat_walk_5",
+      "name": "Saturday Regulars",
+      "tier": "bronze",
+      "text": "Five Saturday walks or activities. The trail recognizes you.",
+      "hint": "Do 5 Saturday walks or activities",
+      "hidden": true,
+      "rule": {
+        "k": "count",
+        "n": 5,
+        "w": [
+          [
+            "activity",
+            "==",
+            1
+          ]
+        ],
+        "from": "2027-01-11"
+      }
+    },
+    {
+      "id": "daisy_pr",
+      "name": "Spotter's Pride",
+      "tier": "participation",
+      "text": "Daisy set a lift PR and you were there. Best kind of assist.",
+      "hint": "Be there when Daisy sets a lift PR (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "nice_fat",
+      "name": "Nice.",
+      "tier": "participation",
+      "text": "Exactly 69 g of fat. The System has no further comment.",
+      "hint": "Exactly 69 g of fat. The System has no further comment.",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "fat",
+            ">=",
+            69
+          ],
+          [
+            "fat",
+            "<",
+            70
+          ]
+        ]
+      }
+    },
+    {
+      "id": "protein_123",
+      "name": "Easy as One-Two-Three",
+      "tier": "participation",
+      "text": "123 g of protein. Not the goal, but look at it.",
+      "hint": "123 g of protein. Not the goal, but look at it.",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "protein",
+            ">=",
+            123
+          ],
+          [
+            "protein",
+            "<",
+            124
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cal_1234",
+      "name": "Password Is 1-2-3-4",
+      "tier": "participation",
+      "text": "Logged exactly 1,234 calories. That's the kind of thing an idiot would have on his luggage.",
+      "hint": "Logged exactly 1,234 calories. That's the kind of thing an idiot would have on his luggage.",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "cal",
+            ">=",
+            1234
+          ],
+          [
+            "cal",
+            "<",
+            1235
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sleep_420",
+      "name": "Seven Hours on the Dot",
+      "tier": "participation",
+      "text": "Exactly 7 hours asleep. You're either a machine or lucky.",
+      "hint": "Exactly 7 hours asleep. You're either a machine or lucky.",
+      "hidden": true,
+      "rule": {
+        "k": "day",
+        "w": [
+          [
+            "sleep",
+            "==",
+            420
+          ]
+        ]
+      }
+    },
+    {
+      "id": "balance_zero",
+      "name": "Perfectly Broke",
+      "tier": "participation",
+      "text": "Game balance landed on exactly $0. Balanced, as nothing should be.",
+      "hint": "Game balance landed on exactly $0. Balanced, as nothing should be.",
+      "hidden": true,
+      "rule": {
+        "k": "state",
+        "s": "balance",
+        "op": "==",
+        "n": 0
+      }
+    },
+    {
+      "id": "forgot_record",
+      "name": "Was It Recording?",
+      "tier": "participation",
+      "text": "Opened a whole pack with the camera off. The pull was great. Trust you, bro.",
+      "hint": "Opened a whole pack with the camera off. The pull was great. Trust you, bro. (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "cat_cameo",
+      "name": "Feline Guest Star",
+      "tier": "participation",
+      "text": "A cat made it into a video. Highest engagement of the week.",
+      "hint": "A cat made it into a video. Highest engagement of the week. (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "name_butcher",
+      "name": "Close Enough, Planeswalker",
+      "tier": "participation",
+      "text": "Took five tries to say one name. Tamiyo understands.",
+      "hint": "Took five tries to say one name. Tamiyo understands. (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "price_spike",
+      "name": "Should Have Held",
+      "tier": "participation",
+      "text": "A card you sold or listed went up afterward. It always does.",
+      "hint": "A card you sold or listed went up afterward. It always does. (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "claude_wrong",
+      "name": "Player Beats Computer",
+      "tier": "participation",
+      "text": "Caught Claude getting something wrong. The machine apologized. Briefly.",
+      "hint": "Caught Claude getting something wrong. The machine apologized. Briefly. (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "same_rare",
+      "name": "We Meet Again",
+      "tier": "participation",
+      "text": "Pulled the same rare you already pulled this month. The box has one joke and it's telling it twice.",
+      "hint": "Pulled the same rare you already pulled this month. The box has one joke and it's telling it twice. (Claude awards it)",
+      "hidden": true,
+      "manual": true
+    },
+    {
+      "id": "daisy_better_pull",
+      "name": "Beginner's Luck",
+      "tier": "participation",
+      "text": "Daisy opened a pack and pulled better than you. No rematch was granted.",
+      "hint": "Daisy opened a pack and pulled better than you. No rematch was granted. (Claude awards it)",
+      "hidden": true,
       "manual": true
     }
   ]
