@@ -25,6 +25,7 @@ State: game_state.json (hub_bot.py reads todayLine). Never fails the workflow. D
 import hashlib
 import hmac
 import json
+import math
 import random
 import re
 import os
@@ -51,9 +52,9 @@ LIFT_ANYDAY = "2026-11-30"  # Lifts pay on any day: +$3 each for the first 3 in 
 LIFTS_PER_WEEK = 3
 WORKOUTS = {  # 3-day full-body split (full sets; until FULL_SETS_FROM it's 2 sets of 12, lighter)
     "A": ("Full body A", ["DB goblet squat 4×8–10", "Bench press 4×6–8", "One-arm DB row 3×10/side",
-                          "DB Romanian deadlift 3×10", "Farmer carry 3×40 steps", "Dead bug 3×10/side"]),
+                          "DB Romanian deadlift 3×10", "Farmer carry 3×40 steps", "Dead bugs + toe taps + leg kicks 3×10 each"]),
     "B": ("Full body B", ["Barbell Romanian deadlift 4×8", "Flat DB press 3×10", "DB pullover 3×12",
-                          "DB reverse lunge 3×10/leg", "DB lateral raise 3×12", "Side plank 3×30 s/side"]),
+                          "Assisted reverse lunge 3×8/leg", "DB lateral raise 3×12", "Side plank 3×30 s/side"]),
     "C": ("Full body C", ["Barbell deadlift 3×5", "DB split squat 3×8/leg", "Barbell bent-over row 4×8",
                           "Push-ups 3×as many as good form allows", "Suitcase carry 3×30 steps/side", "Plank 3×30–45 s"]),
 }
@@ -312,10 +313,12 @@ def read_sheet():
             return None
         out = sheet_call(link)
     items = {}
-    for row in out.get("rows", []):   # newest last, so a later row replaces an earlier one
+    for row in out.get("rows", []):   # newest last; a late copy of an older version never replaces a newer one
         try:
             it = json.loads(row)
-            items[str(it["id"])] = it
+            k = str(it["id"])
+            if k not in items or not older_entry(it, items[k]):
+                items[k] = it
         except (ValueError, KeyError, TypeError):
             log("Game: skipped a Sheet row that isn't a game entry")
     return items, parse_when(out.get("synced"))
@@ -329,12 +332,20 @@ def parse_when(text):
     return t.replace(tzinfo=ET) if t.tzinfo is None else t.astimezone(ET)
 
 
+def older_entry(a, b):
+    """Was entry `a` written before `b`? False when either has no time."""
+    at_a, at_b = parse_when(a.get("at")), parse_when(b.get("at"))
+    return bool(at_a and at_b and at_a < at_b)
+
+
 def merge_sheet(items, synced, sheet):
     """mailbox.enc plus the Sheet. For an entry in both, the Sheet wins when its copy is the newer one."""
     rows, sheet_synced = sheet
     out = {str(it.get("id")): it for it in items or []}
     for k, it in rows.items():
         at = parse_when(it.get("at"))
+        if k in out and older_entry(it, out[k]):
+            continue
         if k not in out or synced is None or (sheet_synced and sheet_synced >= synced) or (at and at >= synced):
             out[k] = it
     return list(out.values()), max((t for t in (synced, sheet_synced) if t), default=None)
@@ -423,6 +434,30 @@ def send(url, payload, edit_id=None):
     return out["id"]
 
 
+NUMBER_FIELDS = ("cal", "budget", "protein", "sat_fat", "fat", "carbs", "sugar", "fiber", "chol", "steps", "pedal_min", "pills", "weight")
+
+
+def clean_fields(j, what):
+    """Entry numbers typed as text ("1,500") become numbers; anything that isn't a number is left out, so one
+    bad field can't stop the whole game. Logs only the field's name (the log is public)."""
+    out = {}
+    for k, v in j.items():
+        if k in NUMBER_FIELDS and v is not None and not isinstance(v, bool):
+            try:
+                n = float(v.replace(",", "")) if isinstance(v, str) else v
+                if not math.isfinite(n):
+                    raise ValueError
+                v = int(n) if isinstance(v, str) and n == int(n) else n
+            except (TypeError, ValueError):
+                log(f"Game: {what}: '{k}' isn't a number; left out")
+                continue
+        elif k == "workout" and isinstance(v, (list, dict)):
+            log(f"Game: {what}: 'workout' isn't readable; left out")
+            continue
+        out[k] = v
+    return out
+
+
 def read_mailbox(url, since):
     import icalendar
     import recurring_ical_events
@@ -437,7 +472,7 @@ def read_mailbox(url, since):
         if title.startswith("STATS"):
             try:
                 txt = body[body.index("{"): body.rindex("}") + 1]
-                stats[d.isoformat()] = json.loads(txt)
+                stats[d.isoformat()] = clean_fields(json.loads(txt), f"STATS on {d}")
             except ValueError as ex:
                 log(f"Game: STATS on {d} isn't valid JSON ({ex})")
         elif title.startswith("MEALPLAN"):
@@ -445,14 +480,16 @@ def read_mailbox(url, since):
         elif title.startswith("DONE"):
             try:
                 j = json.loads(body[body.index("{"): body.rindex("}") + 1])
-                flags.setdefault(d.isoformat(), {}).update({k: v for k, v in j.items() if k in DONE_KEYS})
+                flags.setdefault(d.isoformat(), {}).update(clean_fields({k: v for k, v in j.items() if k in DONE_KEYS}, f"DONE on {d}"))
             except (ValueError, TypeError, AttributeError) as ex:
                 log(f"Game: DONE on {d} isn't valid ({ex})")
         elif title.startswith("SPEND") or title.startswith("SAVED"):
             try:
                 j = json.loads(body[body.index("{"): body.rindex("}") + 1])
+                if not math.isfinite(float(j["amount"])):
+                    raise ValueError("amount")
                 moves.append({"id": f"{title[:5]}|{d}|{str(ev.get('UID', ''))}", "kind": title[:5].lower(),
-                              "date": d.isoformat(), "amount": float(j["amount"]), "note": str(j.get("note", ""))})
+                              "date": d.isoformat(), "amount": float(j["amount"]), "note": str(j.get("note", ""))[:200]})
             except (ValueError, KeyError, TypeError) as ex:
                 log(f"Game: {title[:5]} on {d} isn't valid ({ex})")
     return stats, plans, moves, flags
@@ -516,7 +553,7 @@ def read_fitbit(since, today):
         fit.setdefault(k, {})["active_min"] = lv.get("MODERATE", 0) + lv.get("VIGOROUS", 0)
     flt = urllib.parse.quote(f'exercise.interval.civil_start_time >= "{start.isoformat()}T00:00:00"')
     page, token = 0, ""
-    while page < 10:
+    while True:
         res = health_api(tok, f"dataTypes/exercise/dataPoints?filter={flt}" + (f"&pageToken={token}" if token else ""))
         for p in res.get("dataPoints", []):
             iv = p.get("exercise", {}).get("interval", {})
@@ -532,6 +569,8 @@ def read_fitbit(since, today):
         page += 1
         if not token:
             break
+        if page >= 60:   # an incomplete list would look like deleted workouts (merge_fit), so count it as a failed read
+            raise RuntimeError("too many workout pages")
     # (The Nov 21 "Nutrition test" that printed food-log values into the public Actions log was removed.)
     try:  # Resting heart rate + HRV for the Day page's recovery line (display only; counts go in the public log, never values)
         rec = read_recovery(tok, today)
@@ -715,8 +754,7 @@ def sleep_quests(state, fit, today):
         if not old and xp:
             notes.append(f"😴 +{xp} XP sleep: {n['min'] // 60}h{n['min'] % 60:02d} asleep"
                          + (f", asleep {n['asleep']}" if bed else ""))
-    for k in [k for k in nights if k < (today - timedelta(days=60)).isoformat()]:
-        nights.pop(k)
+    # Nights are kept for good: the weekly bonus below and the sleep achievements count them again on every run.
     hist = sl.setdefault("hist", {})  # every night Fitbit has (display only, also before SLEEP_START), for the caffeine chart
     for k, v in fit.items():
         if v.get("sleep") and k <= today.isoformat():
@@ -928,6 +966,9 @@ def tonight_line(today, s, f, state, stats, fit, steps_known=True):
         h = hits(s)   # calories and fat are "stay under" goals: on track or already lost, nothing to finish tonight
         if h.get("protein") is not True:
             add(f"protein {s['protein']:g}/{GOALS['protein']} g" if isinstance(s.get("protein"), (int, float)) else "protein", 1, 1)
+        for key, label in (("cal", "calories"), ("fat", "fat")):   # not in the log yet (e.g. only a weight): settles as a miss
+            if h.get(key) is None:
+                add(f"{label} (not logged yet)" if s.get(key) is None else "calories (no budget in the log)", 1, 1)
     if not rest:
         steps = f.get("steps") if steps_known else None
         if steps is None:
@@ -957,6 +998,8 @@ def tonight_line(today, s, f, state, stats, fit, steps_known=True):
 
 def is_busted_on(state, d):
     for b in state.get("busts", []):
+        if any(a <= d < z for a, z in b.get("cleared", [])):   # it counted as paid then (that SAVED was undone later)
+            continue
         if b["from"] <= d and (not b.get("paid") or d < b["paid"]):
             return True
     return False
@@ -1139,9 +1182,11 @@ def fmt(x):
     return ("+" if x > 0 else ("−" if x < 0 else "")) + f"${abs(x):g}"
 
 
-def settle(state, stats, today, fit=None):
+def settle(state, stats, today, fit=None, fit_gap=None):
     fit = fit or {}
     """Recompute every finished day's dollars (idempotent), close finished weeks, pay level-ups.
+    fit_gap = the first day (iso) of a Fitbit outage that's still going on. A closed week is never scored again, so a
+    week that ran into the outage waits for a good read, for at most a week.
     Returns a list of (kind, payload) messages for anything new or changed."""
     led = state.setdefault("ledger", {})
     msgs = []
@@ -1170,6 +1215,8 @@ def settle(state, stats, today, fit=None):
     while w + timedelta(days=6) <= today - timedelta(days=1):
         sun = w + timedelta(days=6)
         wk = w.isoformat()
+        if fit_gap and "week:" + wk not in led and sun.isoformat() >= fit_gap and today < sun + timedelta(days=8):
+            break
         if "week:" + wk not in led and (sun.isoformat() in stats or sun <= today - timedelta(days=2)):
             lines, amt = [], 0
             days = [(w + timedelta(days=i)).isoformat() for i in range(7)]
@@ -1203,7 +1250,8 @@ def settle(state, stats, today, fit=None):
                     amt -= pen; lines.append(f"⚖️ Weekly average up {a - b:.1f} lb {fmt(-pen)}")
             led["week:" + wk] = {"amount": amt, "date": sun.isoformat(), "note": "weekly bonuses"}
             week_total = sum(e["amount"] for k2, e in led.items() if k2.startswith("day:") and e["date"] in days) + amt
-            bal = balance(state)
+            # A week that closes late isn't busted by what came after its Sunday.
+            bal = max(balance(state), round(sum(e["amount"] for e in led.values() if e["date"] <= sun.isoformat()), 2))
             if bal < 0 and not off:
                 debt = -bal
                 led["bust:" + wk] = {"amount": debt, "date": sun.isoformat(), "note": "busted: balance reset to $0"}
@@ -1212,7 +1260,7 @@ def settle(state, stats, today, fit=None):
                                                       "due": (w + timedelta(days=9)).isoformat()})
                 state["bustStreak"] = state.get("bustStreak", 0) + 1
                 lines.append(f"🚨 **BUSTED** at {fmt(-debt)}. Move **${min(BUST_MULT * debt, BUST_CAP):g}** to savings by "
-                             f"Wed {(w + timedelta(days=9)):%b} {(w + timedelta(days=9)).day}. Balance reset to $0; "
+                             f"Wed {(w + timedelta(days=9)):%b} {(w + timedelta(days=9)).day}. Balance {'reset to $0' if not balance(state) else 'now ' + usd(balance(state))}; "
                              f"until it's paid: no Magic spending and penalties are doubled.")
             elif not off:
                 state["bustStreak"] = 0
@@ -1237,15 +1285,34 @@ def settle(state, stats, today, fit=None):
     return msgs
 
 
-def apply_moves(state, moves):
+def undo_saved(state, key, today):
+    """Take back what a savings entry paid off. Days that counted as bust-free meanwhile stay that way."""
+    took = state["savedLog"].pop(key)["took"]
+    for b in state.get("busts", []):
+        if took.get(b["week"]):
+            b["saved"] = round(b.get("saved", 0) - took[b["week"]], 2)
+            if b.get("paid") and b["saved"] < b["owed"]:
+                b.setdefault("cleared", []).append([b.pop("paid"), today.isoformat()])
+
+
+def apply_moves(state, moves, today):
     led = state.setdefault("ledger", {})
+    saved = state.setdefault("savedLog", {})   # {key: {"amount", "date", "took": {bust week: dollars}}}
     state.setdefault("movesSeen", [])
     msgs = []
     for mv in sorted(moves, key=lambda m: m["date"]):
         key = ("spend:" if mv["kind"] == "spend" else "saved:") + mv["id"]
         if key in state.setdefault("movesSeen", []):
-            continue
-        state["movesSeen"].append(key)
+            old = led.get(key) if mv["kind"] == "spend" else saved.get(key)
+            if not old or abs(old["amount"]) == abs(mv["amount"]):
+                continue
+            msgs.append(f"✏️ The entry from {mv['date']} changed from ${abs(old['amount']):g} to ${mv['amount']:g}")
+            if mv["kind"] == "spend":
+                led.pop(key)
+            else:
+                undo_saved(state, key, today)
+        else:
+            state["movesSeen"].append(key)
         if mv["kind"] == "spend":
             warn = ""
             if busted_now(state):
@@ -1256,24 +1323,30 @@ def apply_moves(state, moves):
             msgs.append(f"🛒 Spent ${mv['amount']:g}" + (f" on {mv['note']}" if mv["note"] else "") + warn)
         else:
             left = mv["amount"]
+            saved[key] = {"amount": mv["amount"], "date": mv["date"], "took": {}}
             for b in state.get("busts", []):
                 if b.get("paid") or left <= 0:
                     continue
                 take = min(left, b["owed"] - b.get("saved", 0))
                 b["saved"] = round(b.get("saved", 0) + take, 2)
                 left -= take
+                saved[key]["took"][b["week"]] = take
                 if b["saved"] >= b["owed"]:
                     b["paid"] = mv["date"]
             msgs.append(f"🏦 Moved ${mv['amount']:g} to savings" +
                         (" · **bust cleared, you're free** ✅" if not busted_now(state) else f" · still owe ${owed(state):g}"))
-    live = {"spend:" + m["id"] for m in moves}
+    live = {("spend:" if m["kind"] == "spend" else "saved:") + m["id"] for m in moves}
+    for k in [k for k in saved if k not in live]:  # savings entry removed on the Day page
+        msgs.append(f"Removed a ${saved[k]['amount']:g} move to savings from {saved[k]['date']} (undone on the Day page)")
+        undo_saved(state, k, today)
+        if k in state["movesSeen"]:
+            state["movesSeen"].remove(k)
     for k in [k for k in led if k.startswith("spend:") and k not in live]:  # spend removed on the Day page
         msgs.append(f"Removed a ${-led[k]['amount']:g} spend from {led[k]['date']} (undone on the Day page)")
         led.pop(k)
         if k in state["movesSeen"]:
             state["movesSeen"].remove(k)
-    state["movesSeen"] = state["movesSeen"][-300:]
-    return msgs
+    return msgs   # movesSeen is never trimmed: a forgotten move would count again
 
 
 def board(state, today):
@@ -1662,7 +1735,7 @@ def system_quests(state, quests, done, now, fresh=None):
                                          f"🎁 Reward: +${q['reward']} · +{q['xp']} XP\n"
                                          + ("🛟 No penalty today: first day back." if free_day(q["date"])
                                             else f"☠️ Penalty for failure: −${q['penalty']}"),
-                          "color": 0x2979FF})
+                          "color": 0x2979FF, "_until": due.isoformat()})   # not worth posting after the deadline
         r = rec.get(qid)
         is_done = qid in done
         if r and r["result"] == "won" and not is_done and now < due:  # DONE undone before the deadline: take it back
@@ -1682,6 +1755,8 @@ def system_quests(state, quests, done, now, fresh=None):
             rec[qid] = {"result": "won", "amount": pay, "xp": q["xp"], "date": q["date"], "title": q["title"]}
             notes.append(f"⚔️ [SYSTEM] Quest cleared: **{q['title']}** {fmt(pay)} · +{q['xp']} XP"
                          + ("" if pay == q["reward"] else f" (weekly ${SQ_WEEK_CAP} cap)"))
+        elif qid not in revealed:   # its reveal never went out (the bot was down): it can't be failed
+            continue
         elif paused(due.date()) or on_break_quest(q):  # due in a pause: it can still be won, but never failed
             continue
         elif now >= due + timedelta(minutes=30) and (fresh is None or fresh >= due):  # only once taps are synced past the deadline
@@ -1702,6 +1777,13 @@ def system_quests(state, quests, done, now, fresh=None):
 
 def _days_hit(state, days, keys):
     return all(state["days"].get(d) and all(state["days"][d]["hits"].get(k) for k in keys) for d in days)
+
+
+def open_quests(state, today):
+    """Dates of the rolled quests that have no result yet but can still get one."""
+    sysst = state.get("system", {})
+    return [q["date"] for k, q in sysst.get("rolled", {}).items()
+            if k not in sysst.get("quests", {}) and today <= _sq_due(q).date() + timedelta(days=3)]
 
 
 def achievements_check(state, stats, fit, today, manual):
@@ -1752,8 +1834,9 @@ def achievements_check(state, stats, fit, today, manual):
     months = {}
     for r in sysst.get("quests", {}).values():
         months.setdefault(r["date"][:7], []).append(r["result"])
+    waiting = {d[:7] for d in open_quests(state, today)}
     for m, res in sorted(months.items()):
-        if m < today.isoformat()[:7] and len(res) >= 4 and all(x == "won" for x in res):
+        if m not in waiting and m < today.isoformat()[:7] and len(res) >= 4 and all(x == "won" for x in res):
             found.setdefault("system_fears", m + "-28")
     for aid, info in manual.items():
         found.setdefault(aid, info["d"])
@@ -1839,7 +1922,7 @@ def _ach_ok(x, conds):
     return True
 
 
-def ach_counters(state):
+def ach_counters(state, today=None):
     """Counters for "state" rules that come from the hobby lists, quest results, closed weeks and the trophy library."""
     hob, led = state.get("hobby", {}), state.get("ledger", {})
     videos, trophies, builds = (hob.get(k, {}) for k in ("videos", "trophies", "builds"))
@@ -1858,7 +1941,10 @@ def ach_counters(state):
         per_day[d] = per_day.get(d, 0) + 1
     out["trophy_gold"], out["trophy_best_day"] = gold, max(per_day.values(), default=0)
     run = best = 0
+    first_open = min(open_quests(state, today) if today else [], default="9999")
     for q in sorted(state.get("system", {}).get("quests", {}).values(), key=lambda q: q["date"]):
+        if q["date"] > first_open:   # a quest before this one still has no result
+            break
         if q["result"] in ("won", "failed"):
             run = run + 1 if q["result"] == "won" else 0
             best = max(best, run)
@@ -1895,7 +1981,7 @@ def ach_rules(state, stats, fit, today, n_got):
             "quests_won": sum(1 for r in qs if r["result"] == "won"), "quests_failed": sum(1 for r in qs if r["result"] == "failed"),
             "builds": len(hob.get("builds", {})), "videos": len(hob.get("videos", {})), "trophies": len(hob.get("trophies", {}))}
     try:
-        nums.update(ach_counters(state))
+        nums.update(ach_counters(state, today))
     except Exception as ex:  # the older rules still run
         log(f"Game: achievement counters failed ({type(ex).__name__}: {str(ex)[:120]})")
     all_facts, found, later = facts, {}, []
@@ -1907,7 +1993,11 @@ def ach_rules(state, stats, fit, today, n_got):
             hit = next((d for d, x in facts if _ach_ok(x, w)), None)
         elif k in ("streak", "count"):
             hit, run = None, 0
+            in_week = any(c[0] == "dow" for c in w)   # "Mon-Fri" kinds: the days have to be next to each other
             for d, x in facts:
+                if k == "streak" and in_week and paused(d):
+                    run = 0
+                    continue
                 if k == "streak" and (paused(d) or on_break(d) and any(c[0] in EXERCISE_FACTS for c in w) and not _ach_ok(x, w)):
                     continue
                 run = run + 1 if _ach_ok(x, w) else (run if k == "count" else 0)
@@ -2022,12 +2112,17 @@ def main():
         sig = json.dumps(gp, sort_keys=True)
         if state.get("guideSig") != sig:
             try:
-                state["guideId"] = send(guide_hook, gp, edit_id=state.get("guideId"))
-            except urllib.error.HTTPError as ex:
-                if ex.code != 404:
-                    raise
-                state["guideId"] = send(guide_hook, gp)
-            state["guideSig"] = sig
+                try:
+                    state["guideId"] = send(guide_hook, gp, edit_id=state.get("guideId"))
+                except urllib.error.HTTPError as ex:
+                    if ex.code != 404:
+                        raise
+                    state["guideId"] = send(guide_hook, gp)
+                state["guideSig"] = sig
+                if not DRY_RUN:
+                    save_json(STATE_FILE, state)   # a run that stops early must not post the card again
+            except OSError as ex:   # the card can wait; the game can't
+                log(f"Game: couldn't update the workout guide card ({type(ex).__name__})")
     if not url:
         log("Game: GAME_ICS_URL not set; skipping")
         beat("game", skip="GAME_ICS_URL not set")
@@ -2079,6 +2174,7 @@ def main():
     # Scoring uses every day's last good Fitbit numbers, with this read's on top (see FIT_KEEP).
     fit = merge_fit(state, fresh if fit_ok else None, fit_window(fit_since, today) if not os.environ.get("GAME_TEST_STATS") else None)
     fail_since = None if fit_ok else state.get("fitbit", {}).get("failSince") or now.isoformat(timespec="minutes")
+    fit_gap = fail_since[:10] if fail_since else None
     fit_wait = bool(fail_since) and now - datetime.fromisoformat(fail_since).replace(tzinfo=ET) < FIT_FAIL_WAIT
     if fit_wait:
         log("Game: Fitbit read failed; not scoring days or weeks this run (kept numbers are used after 48 hours)")
@@ -2111,18 +2207,7 @@ def main():
         if not s.get("workout") and fit_lift(f) and (date.fromisoformat(k).weekday() in LIFT_DAYS or k >= LIFT_ANYDAY):
             s["workout"] = planned_workout(date.fromisoformat(k), stats, fit)  # Rotation letter on any day, not "lift"
 
-    # weekly boss (XP only)
     monday = week_start(today)
-    if state.get("boss", {}).get("week") != monday.isoformat():
-        old = state.get("boss")
-        if old:
-            got, need = boss_progress(state, date.fromisoformat(old["week"]), old["key"])
-            state["lastBoss"] = old["key"]
-            state.setdefault("bossLog", []).append({"week": old["week"], "key": old["key"], "won": got >= need})
-            if got >= need:
-                state["xp"] += 100
-        state["boss"] = {"week": monday.isoformat(), "key": pick_boss(state, monday)}
-
     # XP for new or changed days
     changed = []
     for d, s in sorted(stats.items()):
@@ -2143,8 +2228,25 @@ def main():
         state["days"][d] = {"xp": xp, "hits": h, "sig": sig}
         changed.append((d, s, xp, h, lines, bool(old)))
 
-    msgs = [] if fit_wait else settle(state, weights, settle_day(today, now, mailbox_fresh()), fit)
-    notes = apply_moves(state, moves)
+    # weekly boss (XP only), after the days above so Sunday counts. Last week's fight ends once its Sunday is scored,
+    # or on Tuesday; until then it waits in "bossOpen".
+    if state.get("boss", {}).get("week") != monday.isoformat():
+        if state.get("boss"):
+            state["lastBoss"] = state["boss"]["key"]
+            state.setdefault("bossOpen", []).append(state["boss"])
+        state["boss"] = {"week": monday.isoformat(), "key": pick_boss(state, monday)}
+    for old in list(state.get("bossOpen", [])):
+        sun = date.fromisoformat(old["week"]) + timedelta(days=6)
+        if fit_wait or not (sun.isoformat() in state["days"] or today >= sun + timedelta(days=2)):
+            continue
+        got, need = boss_progress(state, date.fromisoformat(old["week"]), old["key"])
+        state.setdefault("bossLog", []).append({"week": old["week"], "key": old["key"], "won": got >= need})
+        if got >= need:
+            state["xp"] += 100
+        state["bossOpen"].remove(old)
+
+    msgs = [] if fit_wait else settle(state, weights, settle_day(today, now, mailbox_fresh()), fit, fit_gap)
+    notes = apply_moves(state, moves, today)
     try:  # hobby quests (XP only); never allowed to break the game
         if not os.environ.get("GAME_TEST_STATS"):
             notes += hobby_quests(state, url)
@@ -2166,6 +2268,7 @@ def main():
     log(f"Game: {len(stats)} STATS days, {len(changed)} new/changed, {state['xp']} XP, "
           f"balance {usd(balance(state))}, owed ${owed(state):g}, {len(msgs)} money events")
 
+    failed = None   # a Discord problem: the rest of the run still counts and is saved, and the error is reported at the end
     if game_hook or DRY_RUN:
         for d, s, xp, h, lines, was in changed:  # XP post per newly logged day (last 7 days only)
             if (d in state["posted"] and was) or (today - date.fromisoformat(d)).days > 7:
@@ -2173,10 +2276,12 @@ def main():
             post({"embeds": [day_post(date.fromisoformat(d), s, xp, h, lines)]})
             state["posted"].append(d)
         state["posted"] = state["posted"][-60:]
+        until = [e.pop("_until") for e in sys_posts if "_until" in e]
         reveals = [e for e in sys_posts if e.get("title") == "[SYSTEM] A quest has arrived."]
-        if reveals and tim_id:  # quest reveals ping Tim's phone (#workouts set to "Only @mentions")
-            post({"content": f"<@{tim_id}>", "embeds": reveals[:10], "allowed_mentions": {"users": [tim_id]}})
+        if reveals:   # on their own, so an old one can expire without taking anything else with it
             sys_posts = [e for e in sys_posts if e not in reveals]
+            ping = {"content": f"<@{tim_id}>", "allowed_mentions": {"users": [tim_id]}} if tim_id else {}
+            post({**ping, "embeds": reveals[:10], "_until": max(until)})   # quest reveals ping Tim's phone (#workouts set to "Only @mentions")
         for i in range(0, len(sys_posts), 10):  # [SYSTEM] quest reveals and achievement unlocks (10 embeds a message)
             post({"embeds": sys_posts[i:i + 10]})
         for kind, p in msgs:
@@ -2191,7 +2296,7 @@ def main():
             else:
                 notes.insert(0, p)
         if notes:
-            post({"embeds": [{"title": "💵 Wallet", "description": "\n".join(notes)
+            post({"embeds": [{"title": "💵 Wallet", "description": "\n".join(notes)[:3900]
                               + f"\n\nBalance **{usd(balance(state))}**" + (f" · owe savings **${owed(state):g}**"
                                                                           if busted_now(state) else ""),
                               "color": 0xFFD54F}]})
@@ -2213,41 +2318,64 @@ def main():
                     msg = tonight_line(today, stats.get(today.isoformat()), fit.get(today.isoformat()), state, stats, fit, fit_ok)
                 if hhmm == "22:45":  # bedtime nudge: this sleep week's count (tonight's night counts toward tomorrow's week)
                     msg += "\n" + bedtime_line(state, today)
-                post({"content": "📟 " + msg})
+                post({"content": "📟 " + msg, "_until": (at + timedelta(hours=2)).isoformat()})
                 sent.append(key)
         state["reminded"] = sent[-60:]
         if outbox:
             if not DRY_RUN:
                 save_json(STATE_FILE, state)  # the queue and everything it reports, before any sending
             while outbox:
-                send(game_hook, outbox[0])
+                until = outbox[0].get("_until")   # a reminder that couldn't go out in time is dropped
+                if not until or now <= datetime.fromisoformat(until):
+                    try:
+                        send(game_hook, {k: v for k, v in outbox[0].items() if k != "_until"})
+                    except OSError as ex:
+                        if getattr(ex, "code", None) != 400:   # Discord is down or busy: the rest wait for the next run
+                            failed, state["boardHour"] = ex, ""
+                            break
+                        log("Game: Discord refused a post for good (400); dropped it so the rest can go out")
                 outbox.pop(0)
                 if not DRY_RUN:
                     save_json(STATE_FILE, state)
         # mission board: edit in place; refresh when anything changed or once an hour
         hour_key = now.strftime("%Y-%m-%d %H")
-        if changed or msgs or notes or sys_posts or state.get("boardHour") != hour_key:
+        if not failed and (changed or msgs or notes or sys_posts or state.get("boardHour") != hour_key):
             payload = {"username": "Quest Log", "embeds": [board(state, today)], "allowed_mentions": {"parse": []}}
             try:
-                state["boardId"] = send(game_hook, payload, edit_id=state.get("boardId"))
-            except urllib.error.HTTPError as ex:
-                if ex.code != 404:
-                    raise
-                state["boardId"] = send(game_hook, payload)
-            state["boardHour"] = hour_key
+                try:
+                    state["boardId"] = send(game_hook, payload, edit_id=state.get("boardId"))
+                except urllib.error.HTTPError as ex:
+                    if ex.code != 404:
+                        raise
+                    state["boardId"] = send(game_hook, payload)
+                state["boardHour"] = hour_key
+            except OSError as ex:
+                failed, state["boardHour"] = ex, ""
 
     if plan_hook or DRY_RUN:
         for d, body in sorted(plans.items()):
             if d in state["plans"] or not body:
                 continue
-            chunks = split_markdown(body)
-            for i in range(0, len(chunks), 10):
-                embeds = [{"description": c, "color": 0x43A047} for c in chunks[i:i + 10]]
+            # One message per piece: Discord allows 6,000 characters across all embeds of a message.
+            part = state.setdefault("planPart", {})   # pieces already sent, so a retry goes on from there
+            for i, c in enumerate(split_markdown(body)):
+                if i < part.get(d, 0):
+                    continue
+                embeds = [{"description": c, "color": 0x43A047}]
                 if i == 0:
                     nd = date.fromisoformat(d) + timedelta(days=(6 - date.fromisoformat(d).weekday()) % 7)  # food week runs Sunday-Saturday: the first Sunday on or after the plan's date
                     embeds[0]["title"] = f"🍽️ Meal plan, week of {nd:%b} {nd.day}"
-                send(plan_hook, {"username": "Meal Plan", "embeds": embeds, "allowed_mentions": {"parse": []}})
-            state["plans"] = (state["plans"] + [d])[-20:]
+                try:
+                    send(plan_hook, {"username": "Meal Plan", "embeds": embeds, "allowed_mentions": {"parse": []}})
+                except OSError as ex:
+                    failed = ex
+                    break
+                part[d] = i + 1
+                if not DRY_RUN:
+                    save_json(STATE_FILE, state)
+            else:
+                state["plans"].append(d)   # never trimmed: a forgotten old plan would be posted again
+                part.pop(d, None)
 
     # summary for hub_bot's #today
     y = (today - timedelta(days=1)).isoformat()
@@ -2361,6 +2489,8 @@ def main():
     if not DRY_RUN:
         save_sheet_board(state, now)
         save_json(STATE_FILE, state)
+    if failed:
+        raise failed
     beat("game", ok=True)
 
 

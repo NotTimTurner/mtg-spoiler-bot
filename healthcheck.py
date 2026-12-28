@@ -146,14 +146,15 @@ def main():
     for text in current.values():
         print(" -", text.replace("**", ""))
 
-    if new or cleared:
+    if new or any(k.split(":")[0] not in {c.split(":")[0] for c in current} for k in cleared):
         lines = []
         if new:
             lines.append("⚠️ **Bot problem" + ("s" if len(new) > 1 else "") + "**")
             lines += [f"• {t}" for t in new.values()]
-        if cleared:
-            lines.append("✅ **Back to normal:** " + ", ".join(
-                LIMITS.get(k.split(":")[0], (k,))[0] for k in cleared))
+        still = {k.split(":")[0] for k in current}   # one alert of a bot can clear while another is still on
+        fixed = [b for b in dict.fromkeys(k.split(":")[0] for k in cleared) if b not in still]
+        if fixed:
+            lines.append("✅ **Back to normal:** " + ", ".join(LIMITS.get(b, (b,))[0] for b in fixed))
         if os.environ.get("GITHUB_RUN_ID"):
             lines.append(f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/"
                          f"{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ['GITHUB_RUN_ID']}")

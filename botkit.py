@@ -169,7 +169,9 @@ def chunks(text, size=1900):
             while len(line) > size:
                 out.append(line[:size]); line = line[size:]
         if len(cur) + len(line) + 1 > size:
-            out.append(cur); cur = ""
+            if cur.strip():
+                out.append(cur)
+            cur = ""
         cur += line + "\n"
     if cur.strip():
         out.append(cur)

@@ -47,6 +47,9 @@ def decrypt(f):
 def unlock():
     f = fernet()
     if f is None:
+        if LOCKED.exists() and not PLAIN.exists():
+            sys.exit("GAME_STATE_KEY isn't set, so game_state.enc can't be opened. "
+                     "Stopping so the game isn't restarted from an empty state.")
         print("GAME_STATE_KEY not set; using game_state.json as is")
         return
     if not LOCKED.exists():

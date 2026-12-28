@@ -282,6 +282,27 @@ def post_embeds(embeds):
                  rate_limit_retries=5)
 
 
+def embed_size(embed):
+    """Characters Discord counts toward its limit of 6,000 across all embeds of a message."""
+    return (len(embed.get("title") or "") + len(embed.get("description") or "")
+            + len((embed.get("footer") or {}).get("text") or "") + len((embed.get("author") or {}).get("name") or "")
+            + sum(len(f["name"]) + len(f["value"]) for f in embed.get("fields") or []))
+
+
+def batches(cards):
+    """[(cards, embeds)] with up to 10 embeds and 5,500 characters each."""
+    out, size = [], 0
+    for x in cards:
+        embed = to_embed(x[1], x[2])
+        n = embed_size(embed)
+        if not out or len(out[-1][0]) == 10 or size + n > 5500:
+            out.append(([], []))
+            size = 0
+        out[-1][0].append(x); out[-1][1].append(embed)
+        size += n
+    return out
+
+
 def main():
     if not WEBHOOK and not DRY_RUN:
         beat("spoilers", skip="DISCORD_WEBHOOK_URL not set")
@@ -291,12 +312,15 @@ def main():
     seen = load_json(STATE_FILE, {})
 
     all_sets = scryfall(f"{SCRYFALL}/sets")["data"]
+    if not all_sets:   # carrying on would forget every posted card
+        raise RuntimeError("Scryfall returned no sets")
     release_reminders(all_sets)   # before the card checks, so a Scryfall search problem can't block it
     sets = watched_sets(all_sets)
     log(f"Watching {len(sets)} sets: {', '.join(s['code'].upper() for s in sets)}")
 
     new = []  # (set_code, card, set_name)
-    new_seen = {}
+    listed = {s["code"] for s in all_sets}
+    new_seen = {code: ids for code, ids in seen.items() if code not in listed}   # a set Scryfall left out this time keeps its history
     shown = set()  # oracle IDs of cards already posted (any version)
     for s in sets:
         code = s["code"]
@@ -360,9 +384,7 @@ def main():
     else:
         to_post = new[:MAX_POSTS]
         log(f"{len(new)} new cards; posting {len(to_post)} this run.")
-        for i in range(0, len(to_post), 10):  # Discord allows 10 embeds per message
-            batch = to_post[i:i + 10]
-            embeds = [to_embed(c, n) for _, c, n in batch]
+        for batch, embeds in batches(to_post):
             if DRY_RUN:
                 for e in embeds:
                     log(" -", e["title"], "|", e["footer"]["text"])

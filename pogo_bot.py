@@ -29,7 +29,7 @@ import urllib.error
 from datetime import datetime, time as dtime, timedelta
 from zoneinfo import ZoneInfo
 
-from botkit import DISCORD_UA, HERE, beat, dry_run, env, get_json, load_json, log, post_webhook, save_json
+from botkit import DISCORD_UA, HERE, beat, dry_run, env, get_json_retry, load_json, log, post_webhook, save_json
 
 DATA_URL = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.min.json"
 DUCK = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/{}.min.json"   # raids, eggs, research
@@ -319,7 +319,7 @@ def weekly_card(events, missing, now=None):
     """Post this week's card, or edit it when its contents changed. Never raises."""
     try:
         now = now or datetime.now(ET)
-        get = lambda name: get_json(f"{DUCK.format(name)}?_={int(time.time())}", headers={"User-Agent": UA})
+        get = lambda name: get_json_retry(f"{DUCK.format(name)}?_={int(time.time())}", headers={"User-Agent": UA}, label="ScrapedDuck")
         raids, eggs, tasks = get("raids"), get("eggs"), get("research")
         week, payload = build_card(events, raids, eggs, tasks, missing, now)
         digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
@@ -360,11 +360,13 @@ def main():
     seen = load_json(STATE_FILE, [])
     seen_set = set(seen)
     missing = load_missing()
-    events = get_json(f"{DATA_URL}?_={int(time.time())}", headers={"User-Agent": UA})
+    events = get_json_retry(f"{DATA_URL}?_={int(time.time())}", headers={"User-Agent": UA}, label="ScrapedDuck")
     now = datetime.now(ET)
     horizon = now + timedelta(days=LOOKAHEAD_DAYS)
     due = []
     for e in events:
+        if not e.get("eventID") or not e.get("name"):
+            continue   # can't be remembered or shown
         if e.get("eventType") in SKIP_TYPES or e.get("eventID") in seen_set:
             continue
         start, _ = parse(e.get("start"))

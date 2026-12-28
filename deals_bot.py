@@ -73,9 +73,22 @@ def post_event(d):
     if DRY_RUN:
         log(f"[dry run, #tournaments] {title}\n{body}\n")
         return
-    for part in chunks(f"**{title}**\n{body}"):
-        post_webhook(EVENTS_WEBHOOK, {"username": "Big Events", "allowed_mentions": {"parse": []}, "content": part},
-                     "?wait=true")
+    first, *rest = chunks(f"**{title}**\n{body}")
+    base = {"username": "Big Events", "allowed_mentions": {"parse": []}}
+    post_webhook(EVENTS_WEBHOOK, {**base, "content": first}, "?wait=true")
+    time.sleep(1)
+    post_rest(EVENTS_WEBHOOK, base, rest, "?wait=true")
+
+
+def post_rest(webhook, base, parts, query):
+    """The later parts of a long post. The first part is already out, so a failure here is only logged:
+    raising would post the first part again on every run."""
+    for part in parts:
+        try:
+            post_webhook(webhook, {**base, "content": part}, query, rate_limit_retries=5)
+        except Exception as e:
+            log(f"Deals: a later part of a long post didn't go out: {e}")
+            return
         time.sleep(1)
 
 
@@ -91,9 +104,7 @@ def post_deal(d, may_start_thread=True):
     new_thread = {"name": THREAD_NAME, "tags": [TAGS["sealed"], TAGS["secret_lair"]]} if may_start_thread else None
     thread_id, _ = post_in_thread(WEBHOOK, {**base, "content": parts[0]}, THREAD_FILE, DEFAULT_THREAD,
                                   new_thread=new_thread)
-    for part in parts[1:]:
-        time.sleep(1)
-        post_webhook(WEBHOOK, {**base, "content": part}, f"?wait=true&thread_id={thread_id}")
+    post_rest(WEBHOOK, base, parts[1:], f"?wait=true&thread_id={thread_id}")
 
 
 def manual(raw):

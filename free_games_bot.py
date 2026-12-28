@@ -49,7 +49,9 @@ def main():
     cutoff = datetime.now() - timedelta(days=MAX_AGE_DAYS)
     new = []
     for g in data:
-        gid = str(g.get("id"))
+        if not g.get("id") or not g.get("title"):
+            continue   # can't be remembered or shown
+        gid = str(g["id"])
         if gid in seen_set or g.get("status") != "Active":
             continue
         try:

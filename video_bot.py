@@ -128,7 +128,10 @@ def remember_series(state, video):
         return
     pack = PACK_RE.search(video["title"])
     if pack:
-        state.setdefault("packs", {})[pack.group(1)] = video["id"]
+        packs = state.setdefault("packs", {})
+        for n in [n for n, vid in packs.items() if vid == video["id"] and n != pack.group(1)]:
+            del packs[n]   # the number in the title was corrected: the wrong pack hasn't aired
+        packs[pack.group(1)] = video["id"]
     elif LORE_RE.search(video["title"]):
         lore = state.setdefault("lore", [])
         for entry in lore:

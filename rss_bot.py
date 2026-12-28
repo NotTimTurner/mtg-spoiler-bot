@@ -107,15 +107,22 @@ def parse_date(s):
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
+def web_image(url):
+    """The image address if Discord can use it (https or http), else None. One bad address used to block the feed."""
+    url = html.unescape(url or "").strip()
+    url = "https:" + url if url.startswith("//") else url
+    return url if re.match(r"https?://[^\s/]+\S*$", url) else None
+
+
 def find_image(item, body):
     for path in ("media:content", "media:thumbnail", "enclosure"):
         for el in item.findall(path, NS):
             url = el.get("url", "")
             kind = el.get("type", "") or el.get("medium", "") or "image"
             if url and ("image" in kind or re.search(r"\.(jpe?g|png|webp|gif)(\?|$)", url, re.I)):
-                return url
-    m = re.search(r'<img[^>]+src="([^"]+)"', body or "")
-    return html.unescape(m.group(1)) if m else None
+                if web_image(url):
+                    return web_image(url)
+    return next(filter(None, map(web_image, re.findall(r'<img[^>]+src="([^"]+)"', body or ""))), None)
 
 
 def parse_feed(raw):
@@ -234,7 +241,7 @@ def main():
         to_post = fresh[-1:] if first_run else fresh[:MAX_PER_FEED]
         log(f"RSS: {name}: {len(items)} items, {len(new)} new, posting {len(to_post)}"
               + (" (first run)" if first_run else ""))
-        posted_ids = set()
+        posted_ids, failed = set(), set()
         for item in to_post:
             try:
                 post(webhook, name, color, item, thread)
@@ -243,15 +250,20 @@ def main():
                     group.append(item["link"]); group_set.add(item["link"])
             except Exception as ex:
                 log(f"RSS: {name}: post error: {ex}")
+                problem = f"{name}: post error ({type(ex).__name__})"
+                if getattr(ex, "code", None) == 400:   # Discord will never take this one: skip it, or it blocks the feed
+                    posted_ids.add(item["id"])
+                    continue
+                failed.add(item["id"])
                 break
         # remember posted items, stale items, and on first run everything
         for i in new:
-            if i["id"] in posted_ids or first_run or i not in fresh:
+            if i["id"] in posted_ids or (first_run and i["id"] not in failed) or i not in fresh:
                 seen.append(i["id"])
         state[name] = seen[-KEEP:]
         if thread:
             if first_run:   # links seen on a first run count as already posted for the other searches too
-                group.extend(i["link"] for i in new if i["link"] not in group_set)
+                group.extend(i["link"] for i in new if i["link"] not in group_set and i["id"] not in failed)
             state[thread["key"]] = group[-KEEP:]
     if not DRY_RUN:
         save_json(STATE_FILE, state)

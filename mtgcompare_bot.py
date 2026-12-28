@@ -10,8 +10,9 @@ time does the check, however late it starts, and later runs wait for the next sl
 slot when GitHub started the workflow late.)
 
 Env: DEALS_DISCORD_WEBHOOK_URL (same webhook deals_bot.py uses). FORCE=1 ignores the slots.
-State: mtgcompare_seen.json (slug|price keys; a further drop posts again),
-       mtgcompare_state.json (the last slot checked).
+State: mtgcompare_seen.json (slug|price keys; a further drop posts again, a higher price
+       only once the last post is REPEAT_DAYS old),
+       mtgcompare_state.json (the last slot checked, and {slug: [last posted price, day]}).
 Set DRY_RUN=1 to print instead of posting.
 """
 import html
@@ -19,9 +20,10 @@ import re
 import sys
 import time
 import urllib.robotparser
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
-from botkit import HERE, beat, dry_run, env, get_text, load_json, log, post_webhook, read_thread_id, save_json
+from botkit import HERE, beat, dry_run, env, get_text, load_json, log, post_in_thread, save_json
+from deals_bot import DEFAULT_THREAD, TAGS, THREAD_FILE, THREAD_NAME   # the same thread as deals_bot
 
 BASE = "https://mtgcompare.app"
 PAGES = ["/us/price-moves", "/us/hot-100"]  # drops (▼) are read from both
@@ -29,11 +31,10 @@ MIN_DROP_PCT = 15.0      # trigger: price fell at least this much
 MIN_STORES = 2           # in stock at 2+ stores
 MIN_PRICE = 10.0         # skip single packs and other small change
 MAX_POSTS = 10           # per run
+REPEAT_DAYS = 30         # after this long, a drop posts even when it isn't below the last posted price
 RUN_HOURS_UTC = {12, 23}  # ~7-8 AM and ~6-7 PM ET
 SEEN_FILE = HERE / "mtgcompare_seen.json"
 STATE_FILE = HERE / "mtgcompare_state.json"
-THREAD_FILE = HERE / "deals_thread.txt"
-DEFAULT_THREAD = "1572958267640913930"  # "Sealed & Secret Lair Finds" (same fallback as deals_bot.py; deals_thread.txt only exists after a thread is re-created)
 UA = "NotTimTurner-mtg-spoiler-bot (+https://github.com/NotTimTurner/mtg-spoiler-bot)"
 
 LINK_RE = re.compile(r'<a\b[^>]*href="(?:https://mtgcompare\.app)?(/us/p/[^"#?]+)"[^>]*>(.*?)</a>', re.S | re.I)
@@ -77,15 +78,23 @@ def parse(page_html):
     return items
 
 
-def post(webhook, thread_id, item):
+def post(webhook, item):
     content = (
         f"📉 **{item['title']}**\n"
         f"${item['new']:,.2f} (was ${item['old']:,.2f}, down {item['pct']:.1f}%) · "
         f"in stock at {item['stores']} of {item['total']} stores\n"
         f"<{BASE}{item['slug']}> · via MTGCompare, check the store's page before buying"
     )
-    post_webhook(webhook, {"content": content, "allowed_mentions": {"parse": []}},
-                 query=f"?thread_id={thread_id}&wait=true", ua=UA)
+    post_in_thread(webhook, {"content": content, "allowed_mentions": {"parse": []}}, THREAD_FILE, DEFAULT_THREAD,
+                   new_thread={"name": THREAD_NAME, "tags": [TAGS["sealed"], TAGS["secret_lair"]]}, ua=UA)
+
+
+def is_new(item, seen, last, today):
+    """Not posted at this price before, and below the last posted price (or that post is REPEAT_DAYS old)."""
+    if f"{item['slug']}|{item['new']:.2f}" in seen:
+        return False
+    price, day = last.get(item["slug"], (None, None))
+    return price is None or item["new"] < price or (today - date.fromisoformat(day)).days >= REPEAT_DAYS
 
 
 def current_slot(now):
@@ -108,13 +117,11 @@ def main():
         log("MTGCompare: no DEALS_DISCORD_WEBHOOK_URL, skipping")
         beat("mtgcompare", skip="DEALS_DISCORD_WEBHOOK_URL not set")
         return
-    thread_id = read_thread_id(THREAD_FILE, DEFAULT_THREAD)
-    if not thread_id and not dry:
-        log("MTGCompare: no deals_thread.txt yet, skipping")
-        beat("mtgcompare", skip="no deals thread id")
-        return
 
     seen = load_json(SEEN_FILE, [])
+    last = state.get("posted")
+    if last is None:   # first run with "posted": the seen list is in posting order, so its last price per product counts
+        last = {k.rsplit("|", 1)[0]: [float(k.rsplit("|", 1)[1]), now.date().isoformat()] for k in seen}
     found = {}
     pages_read, last_problem = 0, None
     for path in PAGES:
@@ -133,14 +140,16 @@ def main():
         time.sleep(2)
 
     new_items = [i for i in sorted(found.values(), key=lambda i: -i["pct"])
-                 if f"{i['slug']}|{i['new']:.2f}" not in seen][:MAX_POSTS]
+                 if is_new(i, seen, last, now.date())][:MAX_POSTS]
     for item in new_items:
         if dry:
             log("WOULD POST:", item)
         else:
-            post(webhook, thread_id, item)
+            post(webhook, item)
             seen.append(f"{item['slug']}|{item['new']:.2f}")
+            last[item["slug"]] = [item["new"], now.date().isoformat()]
             save_json(SEEN_FILE, seen[-2000:], indent=0, newline=False)  # save as we go: no re-posts after a failure
+            save_json(STATE_FILE, {**state, "posted": last})
             time.sleep(1.5)
             continue
         seen.append(f"{item['slug']}|{item['new']:.2f}")
@@ -148,7 +157,8 @@ def main():
     log(f"MTGCompare: posted {len(new_items)}")
     if not dry:
         save_json(SEEN_FILE, seen[-2000:], indent=0, newline=False)
-        save_json(STATE_FILE, {"lastSlot": slot})  # one check per slot, like the old window
+        # one check per slot; when no page could be read, the next run tries again
+        save_json(STATE_FILE, {**state, "posted": last, **({"lastSlot": slot} if pages_read else {})})
     # a check only counts when at least one page was read and parsed
     beat("mtgcompare", ok=pages_read > 0, posted=0 if dry else len(new_items), skip=last_problem)
 

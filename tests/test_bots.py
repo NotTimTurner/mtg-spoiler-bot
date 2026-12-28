@@ -765,6 +765,7 @@ class Pause(unittest.TestCase):
                   "after": {**q, "date": "2027-01-04", "due": "2027-01-04T20:00"}}
         at = lambda s: datetime.fromisoformat(s).replace(tzinfo=gb.ET)
         self.assertEqual(gb.system_quests(state, {k: quests[k] for k in ("in",)}, set(), at("2026-12-30T09:00")), ([], []))
+        state["system"]["revealed"] += ["before", "after"]
         gb.system_quests(state, quests, set(), at("2027-01-05T09:00"))
         self.assertEqual({k: r["result"] for k, r in state["system"]["quests"].items()}, {"after": "failed"})
 
@@ -858,7 +859,7 @@ class ExerciseBreak(unittest.TestCase):
                 state = {"system": {"plan": {"week": "2027-01-04", "days": ["2027-01-05"]}}}
                 self.assertEqual(gb.roll_quests(state, {}, at("2027-01-05T06:30"), random.Random(seed))["sq-2027-01-05"]["title"], fine[0])
         q = {"title": asks[0], "note": "", "reward": 5, "penalty": 2, "xp": 20, "reveal": "08:00", "date": "2027-01-10", "due": "2027-01-10T20:00"}
-        state = {"xp": 0, "ledger": {}}
+        state = {"xp": 0, "ledger": {}, "system": {"revealed": ["walk", "food"]}}
         gb.system_quests(state, {"walk": q, "food": {**q, "title": fine[0]}}, set(), at("2027-01-12T09:00"))
         self.assertEqual({k: r["result"] for k, r in state["system"]["quests"].items()}, {"food": "failed"})
 
@@ -1020,7 +1021,7 @@ class Dec27Rules(unittest.TestCase):
         s = line(sun, self.GOOD, {"steps": 11000}, stats={"2027-01-11": {"workout": "A"}})
         self.assertIn("meal prep · lift (1/3 this week, last day). Worth **+$6** done, **−$6** if missed", s)
         state["busts"] = [{"from": "2027-01-11", "owed": 10}]
-        self.assertIn("**−$2** if missed", line(tue, {"protein": 92}, {"steps": 10400}))          # busted: misses are doubled
+        self.assertIn("**−$2** if missed", line(tue, {**self.GOOD, "protein": 92}, {"steps": 10400}))          # busted: misses are doubled
         self.assertIn("claude.ai/artifact/", gb.tonight_line(tue, None, {}, state, {}, {}))
 
     def test_nine_pm_line_first_day_back_and_break(self):

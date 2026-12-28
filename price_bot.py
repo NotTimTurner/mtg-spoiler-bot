@@ -135,6 +135,12 @@ def rebuild_alerted(older, snap):
     return alerted
 
 
+def checked_lately(now):
+    """Did a check work in the last 2 days? Then a price history must exist. (Longer ago: start over.)"""
+    at = load_json(HERE / "bot_health.json", {}).get("bots", {}).get("price", {}).get("last_ok")
+    return bool(at) and now - datetime.fromisoformat(at) < timedelta(days=2)
+
+
 def main():
     if not WEBHOOK and not DRY_RUN:
         log("PRICE_ALERTS_WEBHOOK_URL not set; skipping price alerts")
@@ -153,6 +159,12 @@ def main():
     files = sorted(HIST.glob("prices-*.json.gz"))
     if not FORCE and (now.hour < 11 or any(f.name == f"prices-{today}.json.gz" for f in files)):
         log("Price alerts: already checked today (or before 11 AM ET); skipping")
+        return
+
+    if not files and not FORCE and checked_lately(now):
+        # The saved history didn't load (a GitHub cache hiccup). Saving a fresh one-day history would replace it for good.
+        log("Price alerts: the price history didn't load this run; trying again next run")
+        beat("price", skip="price history didn't load")
         return
 
     snap = snapshot()

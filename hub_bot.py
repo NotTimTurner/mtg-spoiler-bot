@@ -172,6 +172,16 @@ def holidays(year):
             (thanksgiving, "Thanksgiving"), (date(year, 12, 25), "Christmas")]
 
 
+def on_year(year, mmdd):
+    """"MM-DD" in that year; Feb 29 falls on Feb 28 when the year has none."""
+    try:
+        return date.fromisoformat(f"{year}-{mmdd}")
+    except ValueError:
+        if mmdd != "02-29":
+            raise
+        return date(year, 2, 28)
+
+
 def countdown_lines(today, horizon=45, limit=6):
     items = holidays(today.year) + holidays(today.year + 1)
     for line in os.environ.get("TODAY_COUNTDOWNS", "").splitlines():
@@ -181,7 +191,7 @@ def countdown_lines(today, horizon=45, limit=6):
         try:
             if len(when) == 5:  # MM-DD, every year
                 for y in (today.year, today.year + 1):
-                    items.append((date.fromisoformat(f"{y}-{when}"), label))
+                    items.append((on_year(y, when), label))
             else:
                 items.append((date.fromisoformat(when), label))
         except ValueError:
@@ -213,9 +223,8 @@ def todays_pogo(today):
     live = []
     for e in events:
         try:
-            s = datetime.fromisoformat(e["start"][:19]).date()
-            t = datetime.fromisoformat(e["end"][:19]).date()
-        except (KeyError, TypeError, ValueError):
+            s, t = (pogo_moment(e[k])[0].astimezone(ET).date() for k in ("start", "end"))   # exact ("Z") times: New York's day
+        except (KeyError, TypeError, ValueError, AttributeError):
             continue
         if s <= today <= t:
             live.append((s, t, e))
@@ -288,7 +297,7 @@ def gaming_lines(today):
         if lt:
             out.append(f"🏆 Last trophy: **{lt.get('name', '?')}** ({lt.get('game', '?')}, {lt.get('type', '?')})")
         if recent:
-            out.append(f"{len(recent)} trophy{'s' if len(recent) != 1 else ''} in the last 24 h · card in <#{CH_TROPHIES}>")
+            out.append(f"{len(recent)} {'trophies' if len(recent) != 1 else 'trophy'} in the last 24 h · card in <#{CH_TROPHIES}>")
     try:
         games = json.loads(get(GIVEAWAYS_URL))
         ending = []
@@ -314,8 +323,8 @@ def quest_lines(today):
         out.append(f"🎮 {g['level']}" + (f" · yesterday **+{y} XP**" if y is not None else " · yesterday not logged"))
         out.append(f"🏋️ {g['workout']}")
         out.append(f"{g['boss']} this week")
-    if not (g and g.get("date") == today.isoformat() and str(g.get("workout", "")).startswith("Exercise break")):
-        out.append("🚶 Steps 8k (10k = bonus XP) · pedal 20+ min")
+        if not str(g.get("workout", "")).startswith("Exercise break"):   # no game numbers today = no nudge (it may be paused)
+            out.append("🚶 Steps 8k (10k = bonus XP) · pedal 20+ min")
     return out
 
 def food_lines(today):
@@ -346,6 +355,7 @@ def post_today(state, now):
     if not force and (state.get("todayPosted") == today.isoformat() or now.time() < POST_AFTER):
         return
     fields, problems = [], []
+    counts_before = state.get("postCounts")
 
     def add(label, fn):
         try:
@@ -366,7 +376,14 @@ def post_today(state, now):
     add("Calendar", lambda: calendar_lines(today) or ["Nothing scheduled"])
     add("Dinner", lambda: dinner_lines(today))
     add("Yesterday's food", lambda: food_lines(today))
-    add("Coming up", lambda: birthday_lines(today) + countdown_lines(today))
+    def birthdays():
+        try:
+            return birthday_lines(today)
+        except Exception as ex:   # the countdowns still show
+            log(f"Today: birthdays failed: {type(ex).__name__}")
+            problems.append("Birthdays couldn't load")
+            return []
+    add("Coming up", lambda: birthdays() + countdown_lines(today))
     pogo = []
     try:
         pogo = todays_pogo(today)
@@ -390,7 +407,12 @@ def post_today(state, now):
     embed = {"title": f"{today:%A, %B} {today.day}", "color": 0xF57C00, "fields": fields,
              "url": DAY_PAGE_URL, "description": f"📱 **[Open Tim's Day]({DAY_PAGE_URL})**: schedule, food, missions and buttons",
              "footer": {"text": "Tim HQ · daily"}}
-    webhook_send(hook, {"username": "Today", "embeds": [embed], "allowed_mentions": {"parse": []}})
+    try:
+        webhook_send(hook, {"username": "Today", "embeds": [embed], "allowed_mentions": {"parse": []}})
+    except Exception:   # the retry has to count from the same numbers
+        if counts_before is not None:
+            state["postCounts"] = counts_before
+        raise
     state["todayPosted"] = today.isoformat()
     log(f"Today: posted ({len(fields)} sections)")
     beat("today", ok=True, posted=0 if DRY_RUN else 1)
@@ -418,7 +440,7 @@ def dated_items(text, today, horizon):
                     y, m = nxt.year, nxt.month
             elif len(when) == 5:  # MM-DD, every year
                 for y in (today.year, today.year + 1):
-                    out.append((date.fromisoformat(f"{y}-{when}"), label))
+                    out.append((on_year(y, when), label))
             else:
                 out.append((date.fromisoformat(when), label))
         except ValueError:
@@ -433,7 +455,11 @@ def reminder_items(today, horizon=30):
               if 0 <= (d - today).days <= horizon]
     url = os.environ.get("BIRTHDAYS_ICS_URL", "").strip()
     if url:
-        items += [(d, f"🎂 {title}") for _, _, title, d in ics_events(url, today, days=horizon + 1)]
+        try:
+            items += [(d, f"🎂 {title}") for _, _, title, d in ics_events(url, today, days=horizon + 1)]
+        except Exception as ex:   # the renewals and countdowns still go out
+            log(f"Reminders: birthdays failed to load ({type(ex).__name__})")
+            items.append((today, "⚠️ Birthdays couldn't load (was the calendar's secret address reset?)"))
     return sorted(set(items))
 
 

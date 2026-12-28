@@ -90,7 +90,8 @@ async function main() {
     console.log(`Trophies: PSN sign-in failed: ${e.message}`);
     beat({ skip: "PSN sign-in failed (PSN_NPSSO expired?)" });
     if (state) {
-      if (!state.authWarned) {
+      state.authFails = (state.authFails || 0) + 1;   // one PSN or network hiccup isn't an expired token
+      if (!state.authWarned && state.authFails >= 3) {
         await post({ content: "Trophy feed paused: the PlayStation sign-in token (PSN_NPSSO) has expired. Refresh the repo secret to turn it back on." });
         state.authWarned = true;
       }
@@ -124,21 +125,24 @@ async function main() {
     return;
   }
 
+  if (state.authFails) delete state.authFails;
+
   const since = new Date(state.lastCheck);
+  // Trophies earned offline sync later with their old time, so look back a week and skip what "week" says was posted.
+  const back = new Date(Math.min(since.getTime(), Date.now() - 7 * 864e5));
+  const posted = new Set(week.map((w) => `${w.game}|${w.at}`));
   const changed = trophyTitles.filter((t) => new Date(t.lastUpdatedDateTime) > since);
   console.log(`Trophies: ${changed.length} game(s) with new trophies since ${state.lastCheck}`);
   let count = 0;
   let lastTrophy = state.lastTrophy || null;
-  // Save as we go: after each game's trophies are posted, remember how far that game got
-  // (doneUntil) and save, so a failure on a later game can't re-post this one next run.
-  const doneUntil = state.doneUntil || {};
+  // Save as we go: after each game's trophies are posted, add them to "week" and save,
+  // so a failure on a later game can't re-post this one next run.
   for (const t of changed.reverse()) {
     const opts = { npServiceName: t.npServiceName };
     const earned = await getUserTrophiesEarnedForTitle(auth, "me", t.npCommunicationId, "all", opts);
-    const after = doneUntil[t.npCommunicationId] && new Date(doneUntil[t.npCommunicationId]) > since
-      ? new Date(doneUntil[t.npCommunicationId]) : since;
     const fresh = earned.trophies
-      .filter((x) => x.earned && x.earnedDateTime && new Date(x.earnedDateTime) > after)
+      .filter((x) => x.earned && x.earnedDateTime && new Date(x.earnedDateTime) > back
+        && !posted.has(`${t.trophyTitleName}|${x.earnedDateTime}`))
       .sort((a, b) => new Date(a.earnedDateTime) - new Date(b.earnedDateTime));
     if (!fresh.length) continue;
     const info = await getTitleTrophies(auth, t.npCommunicationId, "all", opts);
@@ -173,11 +177,10 @@ async function main() {
     }
     count += fresh.length;
     const newest = fresh[fresh.length - 1];
-    lastTrophy = { game: t.trophyTitleName, name: (byId.get(newest.trophyId) || {}).trophyName || "Trophy",
+    if (!lastTrophy || new Date(newest.earnedDateTime) > new Date(lastTrophy.at)) lastTrophy = { game: t.trophyTitleName, name: (byId.get(newest.trophyId) || {}).trophyName || "Trophy",
       type: newest.trophyType, at: newest.earnedDateTime };
     for (const x of fresh) week.push({ game: t.trophyTitleName, type: x.trophyType, at: x.earnedDateTime });
-    doneUntil[t.npCommunicationId] = newest.earnedDateTime;
-    saveState({ ...state, week, lastTrophy, doneUntil, lastAttempt: runStart, library, missing });
+    saveState({ ...state, week, lastTrophy, lastAttempt: runStart, library, missing });
   }
   const recapDate = await weeklyRecap(week, state.lastRecap);
   let nowPlaying = { id: state.nowPlayingId, sig: state.nowPlayingSig };
@@ -187,7 +190,6 @@ async function main() {
     console.log(`Now Playing card error: ${e.message}`);
   }
   const cutoff = Date.now() - 8 * 864e5;
-  // the whole check finished: lastCheck moves to this run's start, so doneUntil is no longer needed
   saveState({ lastCheck: runStart, lastAttempt: runStart, authWarned: false, lastRecap: recapDate || state.lastRecap,
     week: week.filter((w) => new Date(w.at).getTime() > cutoff), lastTrophy,
     nowPlayingId: nowPlaying.id, nowPlayingSig: nowPlaying.sig, library, missing });
@@ -302,7 +304,8 @@ async function updateNowPlaying(titles, lastTrophy, prev) {
       console.log(`Now Playing card updated: ${t.trophyTitleName} [${earned}/${total}]`);
       return { id: prev.id, sig };
     }
-    console.log(`Couldn't edit the Now Playing card (${res.status}); posting a new one`);
+    if (res.status !== 404) throw new Error(`Discord ${res.status} on the edit; trying again next run`);
+    console.log("The Now Playing card was deleted; posting a new one");
   }
   const res = await fetch(`${WEBHOOK}?wait=true`, { method: "POST", headers, body: JSON.stringify(payload) });
   if (!res.ok) throw new Error(`Discord ${res.status}: ${await res.text()}`);
