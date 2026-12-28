@@ -391,7 +391,7 @@ class News(unittest.TestCase):
 
     def test_magic_news_sites_go_to_mtg_news(self):
         r = run("rss")
-        for site in ("MTG Rocks", "Magic Spoiler", "MTG Arena Zone"):
+        for site in ("MTG Rocks", "Magic Spoiler", "Card Kingdom"):
             posts = [c for c in r.posts if c.json["username"] == site]
             self.assertTrue(posts, site)
             self.assertTrue(all("test-mtg-news" in c.url for c in posts))
