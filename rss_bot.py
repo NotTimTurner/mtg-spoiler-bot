@@ -30,6 +30,8 @@ FEEDS = [
     ("Gundam Kits Collection", "https://www.gundamkitscollection.com/feeds/posts/default?alt=rss",
      "GUNPLA_NEWS_WEBHOOK_URL", 0xF57C00),
     ("MTG Rocks", "https://mtgrocks.com/feed/", "MTG_NEWS_WEBHOOK_URL", 0x8E24AA),
+    ("Magic Spoiler", "https://www.magicspoiler.com/feed/", "MTG_NEWS_WEBHOOK_URL", 0xF9A825),   # Secret Lairs, bans, promos
+    ("MTG Arena Zone", "https://mtgazone.com/feed/", "MTG_NEWS_WEBHOOK_URL", 0x00897B),
     # Lodestone "topics" only: events, Live Letters, sales. Maintenance notices are in news.xml, left out on purpose.
     ("FFXIV Lodestone", "https://na.finalfantasyxiv.com/lodestone/news/topics.xml", "FF14_NEWS_WEBHOOK_URL", 0x3F6FB5),
 ]

@@ -9,7 +9,8 @@ from zoneinfo import ZoneInfo
 
 from harness import NOW, Resp, discord, hook, serve
 
-ALL_RSS_FEEDS = ["Gematsu", "PlayStation Blog", "Gundam Kits Collection", "MTG Rocks", "Slickdeals: secret lair",
+ALL_RSS_FEEDS = ["Gematsu", "PlayStation Blog", "Gundam Kits Collection", "MTG Rocks",
+                 "Magic Spoiler", "MTG Arena Zone", "Slickdeals: secret lair",
                  "Slickdeals: collector booster", "Slickdeals: commander deck", "Slickdeals: mtg",
                  "Slickdeals: magic the gathering booster", "Slickdeals: magic the gathering"]
 
@@ -88,6 +89,8 @@ def rss(**discord_opts):
         routes=[("gematsu.com", serve("rss_gaming.xml")),
                 ("blog.playstation.com", serve("rss_gaming.xml")),
                 ("mtgrocks.com", serve("rss_gaming.xml")),
+                ("magicspoiler.com", serve("rss_gaming.xml")),
+                ("mtgazone.com", serve("rss_gaming.xml")),
                 ("gundamkitscollection.com", serve("atom_gunpla.xml")),
                 ("slickdeals.net", serve("rss_slickdeals.xml")),
                 ("discord.com", discord(**discord_opts))])

@@ -389,6 +389,13 @@ class News(unittest.TestCase):
         self.assertEqual(len(ps), 2)
         self.assertTrue(all("test-gaming-news" in c.url for c in ps))
 
+    def test_magic_news_sites_go_to_mtg_news(self):
+        r = run("rss")
+        for site in ("MTG Rocks", "Magic Spoiler", "MTG Arena Zone"):
+            posts = [c for c in r.posts if c.json["username"] == site]
+            self.assertTrue(posts, site)
+            self.assertTrue(all("test-mtg-news" in c.url for c in posts))
+
     def test_pbandai_posts_stand_out(self):
         r = run("rss")
         kits = {c.json["embeds"][0]["title"]: c.json["embeds"][0] for c in r.posts
@@ -722,7 +729,8 @@ class Pause(unittest.TestCase):
         self.assertEqual((new["day:2026-12-21"], new["day:2026-12-22"]), (5, 5))   # earned before the pause: kept
         self.assertEqual(new["day:2026-12-23"], 4)                                 # the last day before it is a normal day
         self.assertEqual((new["week:2026-12-21"], new["week:2026-12-28"]), (0, 0))
-        self.assertLess(new["day:2027-01-04"], 0)                                  # back on: nothing logged is a miss again
+        self.assertEqual(new["day:2027-01-04"], 0)                                 # first day back: misses are free
+        self.assertLess(new["day:2027-01-05"], 0)                                  # the day after: nothing logged is a miss again
         self.assertEqual(new["week:2027-01-04"], -9)                               # and three missing lifts cost money
         self.assertNotIn(date(2026, 12, 28), [p[0] for kind, p in msgs if kind == "week"])  # no payday post for a paused week
 
@@ -810,7 +818,8 @@ class ExerciseBreak(unittest.TestCase):
 
     def test_missed_food_still_costs(self):
         _, led, _ = self.close({})
-        self.assertEqual(led["day:2027-01-04"], -4)
+        self.assertEqual(led["day:2027-01-04"], 0)     # first day back after the pause: misses are free
+        self.assertEqual(led["day:2027-01-05"], -4)
         self.assertEqual(led["day:2027-01-06"], -5)    # and cook extra
         self.assertEqual(led["day:2027-01-09"], -4)
         self.assertEqual(led["day:2027-01-10"], -7)    # and meal prep
@@ -880,6 +889,156 @@ class ExerciseBreak(unittest.TestCase):
                 self.assertEqual(state["board"]["pedalMin"], 0)
                 self.assertIn(["2026-12-28", "2027-01-10"], state["board"]["breaks"])
                 self.assertEqual(state["todayLine"]["workout"], "Exercise break, back on Mon Jan 11")
+
+
+class Dec27Rules(unittest.TestCase):
+    """Tim's Dec 27 picks: kept Fitbit numbers, a free first day back, the comeback bonus and the 9 PM "still open" line."""
+    GOOD = {"cal": 1800, "budget": 1848, "protein": 150, "fat": 40, "steps": 11000}
+    BAD = {"cal": 2600, "budget": 1848, "protein": 60, "fat": 90, "steps": 2000}
+
+    def test_first_day_back_can_only_earn(self):
+        from datetime import date
+        gb = import_bot("game_bot")
+        self.assertTrue(gb.free_day(date(2027, 1, 4)))
+        d = date.fromisoformat(gb.MONEY_START)
+        while d < date(2027, 1, 4):   # no day settled before the rule is touched by it
+            self.assertFalse(gb.free_day(d), d)
+            d += gb.timedelta(days=1)
+        self.assertFalse(gb.free_day("2027-01-05"))
+        self.assertEqual([a for _, _, a in gb.day_missions(date(2027, 1, 4), None)], [0, 0, 0, 0])
+        self.assertEqual(sum(a for _, _, a in gb.day_missions(date(2027, 1, 4), self.GOOD)), 5)
+        self.assertEqual(sum(a for _, _, a in gb.day_missions(date(2027, 1, 4), self.BAD)), 1)   # the log pays, the misses are $0
+        self.assertEqual(sum(a for _, _, a in gb.day_missions(date(2027, 1, 5), self.BAD)), 1 - 3)
+
+    def test_first_day_back_quest_has_no_penalty(self):
+        from datetime import datetime
+        gb = import_bot("game_bot")
+        at = lambda s: datetime.fromisoformat(s).replace(tzinfo=gb.ET)
+        q = {"title": "T", "note": "", "reward": 5, "penalty": 2, "xp": 20, "reveal": "08:00"}
+        quests = {"first": {**q, "date": "2027-01-04", "due": "2027-01-04T20:00"}, "next": {**q, "date": "2027-01-05", "due": "2027-01-05T20:00"}}
+        state = {"xp": 0, "ledger": {}}
+        posts, _ = gb.system_quests(state, quests, set(), at("2027-01-04T09:00"))
+        self.assertIn("No penalty today", posts[0]["description"])
+        self.assertNotIn("Penalty for failure", posts[0]["description"])
+        posts, _ = gb.system_quests(state, quests, set(), at("2027-01-05T09:00"))
+        self.assertIn("Penalty for failure: −$2", posts[0]["description"])
+        gb.system_quests(state, quests, set(), at("2027-01-06T09:00"))
+        self.assertEqual({k: r["amount"] for k, r in state["system"]["quests"].items()}, {"first": 0, "next": -2})
+        self.assertEqual({k: e["amount"] for k, e in state["ledger"].items()}, {"sq:next": -2})
+
+    def comeback(self, stats, today, start="2027-01-11"):
+        from datetime import date
+        gb = import_bot("game_bot")
+        gb.MONEY_START = start
+        state = {"xp": 0, "days": {}, "ledger": {"week:pre": {"amount": 500, "date": "2027-01-10"}}, "busts": []}
+        msgs = gb.settle(state, stats, date.fromisoformat(today), {})
+        return {k[4:]: e["amount"] for k, e in state["ledger"].items() if k.startswith("day:")}, msgs
+
+    def test_comeback_bonus(self):
+        G, B = self.GOOD, self.BAD
+        stats = {"2027-01-11": B, "2027-01-12": B, "2027-01-13": G,      # Wed: first good day after two rough ones
+                 "2027-01-14": B, "2027-01-15": B, "2027-01-16": G,      # again the same week: once a week only
+                 "2027-01-17": B, "2027-01-18": B, "2027-01-19": G,      # Tue of the next week: pays again
+                 "2027-01-20": B, "2027-01-21": G}                       # one rough day isn't a run
+        led, msgs = self.comeback(stats, "2027-01-23")
+        self.assertEqual(led["2027-01-11"], 1 - 4)
+        self.assertEqual(led["2027-01-13"], 5 - 1 + 2)                   # (Wednesday's cook extra missed)
+        self.assertEqual(led["2027-01-16"], 5)                           # no second comeback in one week
+        self.assertEqual(led["2027-01-19"], 5 + 2)
+        self.assertEqual(led["2027-01-21"], 5)
+        items = next(p[1] for kind, p in msgs if kind == "day" and p[0].isoformat() == "2027-01-13")
+        self.assertIn(("comeback bonus (first good day after 2 rough ones)", True, 2), items)
+        again, msgs = self.comeback(stats, "2027-01-23")                 # settling again gives the same answer
+        self.assertEqual(again, led)
+
+    def test_comeback_never_changes_days_before_it_started(self):
+        G, B = self.GOOD, self.BAD
+        led, _ = self.comeback({"2026-12-14": B, "2026-12-15": B, "2026-12-16": G, "2026-12-22": B, "2026-12-23": B, "2027-01-04": G},
+                               "2027-01-05", start="2026-12-14")
+        self.assertEqual(led["2026-12-16"], 5 - 1)                       # (Wednesday's cook extra missed) no bonus before Jan 4
+        self.assertEqual(led["2027-01-04"], 5 + 2)                       # paused days are skipped: Dec 22-23 were the run
+
+    def test_fitbit_numbers_are_kept(self):
+        from datetime import date
+        gb = import_bot("game_bot")
+        state = {}
+        read1 = {"2026-10-01": {"steps": 9000, "exercises": [["WEIGHTS", 40]]},
+                 "2027-01-12": {"steps": 12000, "weight": 208.2, "exercises": [["WEIGHTS", 40]], "sleep": {"min": 430}},
+                 "2027-01-13": {"steps": 4000, "exercises": [["WALK", 45]]}}
+        fit = gb.merge_fit(state, read1, date(2026, 10, 16))
+        self.assertEqual(fit["2027-01-12"]["sleep"], {"min": 430})
+        self.assertNotIn("sleep", state["fitLog"]["2027-01-12"])          # only what scoring needs is kept
+        self.assertEqual(gb.merge_fit(state, None)["2027-01-12"], {"steps": 12000, "weight": 208.2, "exercises": [["WEIGHTS", 40]]})
+        self.assertTrue(gb.fit_lift(gb.merge_fit(state, None)["2027-01-12"]))
+        read2 = {"2027-01-12": {"steps": 12000, "weight": 208.2}, "2027-01-13": {"steps": 10400, "exercises": [["WALK", 45]]}}
+        fit = gb.merge_fit(state, read2, date(2026, 10, 16))
+        self.assertNotIn("exercises", fit["2027-01-12"])                  # a workout deleted in Fitbit goes away
+        self.assertEqual(fit["2027-01-13"]["steps"], 10400)
+        self.assertEqual(fit["2026-10-01"], {"steps": 9000, "exercises": [["WEIGHTS", 40]]})   # too old for a read: kept as it was
+
+    def test_failed_fitbit_read_changes_nothing(self):
+        sc = scenarios.game()
+        stats = {"2027-01-12": {"cal": 1800, "budget": 1848, "protein": 150, "fat": 40}}
+        env = {**sc["env"], "GAME_TEST_NOW": "2027-01-13T09:00:00", "GAME_TEST_STATS": json.dumps(stats),
+               "GAME_TEST_FIT": json.dumps({"2027-01-12": {"steps": 12000, "exercises": [["WEIGHTS", 40]]}})}
+        r = run_bot(sc["script"], sc["routes"], env, sc["files"])
+        self.assertEqual(r.raised, "")
+        good = r.state("game_state.json")
+        self.assertEqual(good["ledger"]["day:2027-01-12"]["amount"], 5 + 3 + 2)   # (+2: a comeback after the unlogged days before it)
+        xp = good["days"]["2027-01-12"]["xp"]
+        for now, scored in (("2027-01-13T09:20:00", False), ("2027-01-14T09:00:00", False), ("2027-01-15T09:30:00", True)):
+            with self.subTest(now=now):
+                env2 = {**env, "GAME_TEST_NOW": now, "GAME_TEST_FIT_FAIL": "1"}
+                r = run_bot(sc["script"], sc["routes"], env2, {"game_state.json": json.dumps(good)})
+                self.assertEqual(r.raised, "")
+                state = r.state("game_state.json")
+                self.assertEqual(state["ledger"]["day:2027-01-12"]["amount"], 5 + 3 + 2)   # steps and the Fitbit lift still count
+                self.assertEqual(state["days"]["2027-01-12"]["xp"], xp)
+                self.assertNotIn("corrected", json.dumps([c.json for c in r.posts], ensure_ascii=False))
+                self.assertFalse(state["fitbit"]["ok"])
+                self.assertEqual("day:2027-01-13" in state["ledger"], scored)    # nothing new is scored for the first 48 hours
+                good = state
+        env3 = {**env, "GAME_TEST_NOW": "2027-01-15T10:00:00"}                 # a good read again clears the failure
+        self.assertNotIn("failSince", run_bot(sc["script"], sc["routes"], env3, {"game_state.json": json.dumps(good)}).state("game_state.json")["fitbit"])
+
+    def test_nine_pm_line(self):
+        from datetime import date
+        gb = import_bot("game_bot")
+        gb.EXERCISE_BREAKS[:] = []
+        state = {"busts": []}
+        tue, wed, sun = date(2027, 1, 12), date(2027, 1, 13), date(2027, 1, 17)
+        line = lambda day, s, f, **kw: gb.tonight_line(day, s, f, state, kw.pop("stats", {}), kw.pop("fit", {}), **kw).split("\n")[0]
+        self.assertEqual(line(tue, None, {"steps": 6400}),
+                         "📝 Still open tonight: food log (no log also misses calories, protein and fat) · steps 6,400/10,000. "
+                         "Worth **+$5** done, **−$5** if missed. Log the rest of today in Lose It before bed.")
+        self.assertEqual(line(tue, {"cal": 1500, "budget": 1848, "protein": 92, "fat": 30}, {"steps": 10400}),
+                         "📝 Still open tonight: protein 92/140 g. Worth **+$1** done, **−$1** if missed. Log the rest of today in Lose It before bed.")
+        self.assertEqual(line(tue, self.GOOD, {"steps": 11000}), "✅ Nothing left to finish today. Log anything else you eat in Lose It before bed.")
+        self.assertIn("cook extra for Daisy's Thursday lunch", line(wed, self.GOOD, {"steps": 11000}))
+        self.assertNotIn("cook extra", line(wed, self.GOOD, {"steps": 11000, "flags": {"cook_extra": True}}))
+        self.assertIn("steps (couldn't read your Fitbit)", line(tue, self.GOOD, {"steps": 11000}, steps_known=False))
+        s = line(sun, self.GOOD, {"steps": 11000}, stats={"2027-01-11": {"workout": "A"}})
+        self.assertIn("meal prep · lift (1/3 this week, last day). Worth **+$6** done, **−$6** if missed", s)
+        state["busts"] = [{"from": "2027-01-11", "owed": 10}]
+        self.assertIn("**−$2** if missed", line(tue, {"protein": 92}, {"steps": 10400}))          # busted: misses are doubled
+        self.assertIn("claude.ai/artifact/", gb.tonight_line(tue, None, {}, state, {}, {}))
+
+    def test_nine_pm_line_first_day_back_and_break(self):
+        from datetime import date
+        gb = import_bot("game_bot")
+        s = gb.tonight_line(date(2027, 1, 4), None, {"steps": 300}, {"busts": []}, {}, {})
+        self.assertIn("Worth **+$4** done, and misses are free today (first day back).", s)
+        self.assertNotIn("steps", s)                                       # exercise break: nothing about exercise
+        sun = gb.tonight_line(date(2027, 1, 10), self.GOOD, {"steps": 300}, {"busts": []}, {}, {})
+        self.assertIn("Still open tonight: meal prep. Worth **+$3** done, **−$3** if missed", sun)
+        sc = scenarios.game()
+        env = {**sc["env"], "GAME_TEST_NOW": "2027-01-12T21:10:00", "GAME_TEST_FIT": json.dumps({"2027-01-12": {"steps": 6400}}),
+               "GAME_TEST_STATS": json.dumps({"2027-01-12": {"cal": 1500, "budget": 1848, "protein": 92, "fat": 30}})}
+        r = run_bot(sc["script"], sc["routes"], env, sc["files"])
+        said = [c.json["content"] for c in r.posts if str(c.json.get("content", "")).startswith("📟")]
+        self.assertEqual(len(said), 1)
+        self.assertIn("📟 📝 Still open tonight: protein 92/140 g · steps 6,400/10,000. Worth **+$2** done, **−$4** if missed.", said[0])   # (busted in this made-up run: doubled)
+        self.assertTrue(r.state("game_state.json")["board"]["freeDay"] is False)
 
 
 class TodayWorkout(unittest.TestCase):

@@ -837,6 +837,23 @@ EXERCISE_WORDS = re.compile(   # a surprise quest that asks for exercise, by its
     r"|push[- ]?up|sit[- ]?up|pull[- ]?up|crunch|squat|lunge|plank|burpee|jump|glute|bridge|dead ?bug|core\b|curl|press(es)?\b|carr(y|ies)"
     r"|dumbbell|barbell|weights|bench|reps?\b|sets? of|cardio|stretch|yoga|mobility|foam roll|danc(e|ing)|swim|sport|gym|fitbit|active"
     r"|shovel|rake|mow|haul|vacuum|basement|laps?\b|outside|outdoors)", re.I)
+# First scored day after a pause (Tim, Dec 27): wins pay as usual and misses cost $0, surprise quests included. Only
+# pauses that start on or after FREE_DAY_FROM count, so no day settled before this rule changes.
+FREE_DAY_FROM = "2026-12-24"
+# Comeback bonus (Tim, Dec 27): the first day with a positive total after COMEBACK_AFTER or more scored days in a row with
+# a negative one pays COMEBACK_PAY, at most once in a Mon-Sun week. Paused days are skipped (they neither count nor break
+# the run). No day before COMEBACK_START gets it, so days settled before the rule never change.
+COMEBACK_START = "2027-01-04"
+COMEBACK_PAY = 2
+COMEBACK_AFTER = 2
+# Fitbit (Tim, Dec 27: "stop the balance swinging"): every good read's steps, weight, active minutes and workouts are kept
+# per day in state["fitLog"], and scoring uses the kept numbers under this run's. A failed read used to score every day
+# with no steps and no Fitbit lifts (and could close a week that way for good). While reads have been failing for less
+# than FIT_FAIL_WAIT, days and weeks aren't scored at all; after that they score on the kept numbers.
+FIT_KEEP = ("steps", "weight", "active_min", "exercises")
+FIT_DAYS = 89                # how far back one Fitbit read goes
+FIT_FAIL_WAIT = timedelta(hours=48)
+DAY_PAGE_URL = "https://claude.ai/artifact/Sc8KaeyS6coqmWZpaw5fS6"  # Tim's Day page (same link as hub_bot's #today)
 DAILY = [  # key, label, pay, miss
     ("log", "log food", 1, 1),
     ("cal", "calories ≤ budget", 1, 1),
@@ -893,6 +910,51 @@ def pedal_line(steps):
             f"pedal about **{m} min** or row about **{row_minutes(steps)} min** tonight, or walk it off.")
 
 
+def tonight_line(today, s, f, state, stats, fit, steps_known=True):
+    """The 9 PM reminder: what can still be won today and the dollars riding on it.
+    s = today's STATS so far (None = nothing logged), f = today's Fitbit data and Day-page taps."""
+    f = f or {}
+    fl = f.get("flags", {})
+    mult = BUST_MULT if busted_now(state) else 1
+    free, rest, wd = free_day(today), on_break(today), today.weekday()
+    names, win, lose = [], 0, 0
+
+    def add(label, pay, miss):
+        nonlocal win, lose
+        names.append(label); win += pay; lose += 0 if free else miss * mult
+    if s is None:
+        add("food log (no log also misses calories, protein and fat)", 4, 4)
+    else:
+        h = hits(s)   # calories and fat are "stay under" goals: on track or already lost, nothing to finish tonight
+        if h.get("protein") is not True:
+            add(f"protein {s['protein']:g}/{GOALS['protein']} g" if isinstance(s.get("protein"), (int, float)) else "protein", 1, 1)
+    if not rest:
+        steps = f.get("steps") if steps_known else None
+        if steps is None:
+            add("steps (couldn't read your Fitbit)", 1, 1)
+        elif steps < GOALS["steps"]:
+            add(f"steps {steps:,}/{GOALS['steps']:,}", 1, 1)
+    done = lambda key: bool((s or {}).get(key) or fl.get(key))
+    if wd == 2 and not done("cook_extra"):
+        add("cook extra for Daisy's Thursday lunch", *COOK_EXTRA_PAY)
+    if wd == 5 and not rest and not (done("activity") or (steps_known and (f.get("steps") or 0) >= SAT_STEPS) or fit_walk(f)):
+        add("Saturday walk or activity", SAT_ACTIVITY_PAY, 0)
+    if wd == 6:
+        if not done("meal_prep"):
+            add("meal prep", *MEAL_PREP_PAY)
+        monday = week_start(today)
+        lifted = week_lift_days(monday, stats, fit)
+        if today.isoformat() not in lifted and LIFTS_PER_WEEK - len(lifted) - week_no_lift_days(monday) > 0:
+            add(f"lift ({len(lifted)}/{LIFTS_PER_WEEK} this week, last day)", *LIFT_PAY)
+    if not names:
+        text = "✅ Nothing left to finish today. Log anything else you eat in Lose It before bed."
+    else:
+        text = (f"📝 Still open tonight: {' · '.join(names)}. Worth **+${win:g}** done"
+                + (f", **−${lose:g}** if missed" if lose else (", and misses are free today (first day back)" if free else ""))
+                + ". Log the rest of today in Lose It before bed.")
+    return text + f"\n[Open Tim's Day](<{DAY_PAGE_URL}>)"
+
+
 def is_busted_on(state, d):
     for b in state.get("busts", []):
         if b["from"] <= d and (not b.get("paid") or d < b["paid"]):
@@ -909,6 +971,39 @@ def paused(d):
 def resumes(p):
     """First day the game is back on after that pause."""
     return date.fromisoformat(p[1]) + timedelta(days=1)
+
+
+def free_day(d):
+    """Is that day the first one back after a pause? Misses cost $0 on it. d = a date or an iso string."""
+    day = d if isinstance(d, date) else date.fromisoformat(str(d)[:10])
+    return any(p[0] >= FREE_DAY_FROM and resumes(p) == day for p in PAUSES)
+
+
+def fit_window(since, today):
+    """First day one Fitbit read covers."""
+    return max(since, today + timedelta(days=1) - timedelta(days=FIT_DAYS))
+
+
+def merge_fit(state, fresh, start=None):
+    """Keep this read's numbers in state["fitLog"] and return every kept day with this read's data on top.
+    fresh = read_fitbit()'s answer, or None when the read failed (then only the kept numbers come back).
+    start = first day the read covered: from there on, a workout Fitbit no longer lists is dropped."""
+    kept = state.setdefault("fitLog", {})
+    if fresh:
+        for k, v in fresh.items():
+            keep = {x: v[x] for x in FIT_KEEP if x in v}
+            if keep:
+                kept.setdefault(k, {}).update(keep)
+        if start:
+            for k, v in kept.items():
+                if k >= start.isoformat() and "exercises" in v and "exercises" not in fresh.get(k, {}):
+                    del v["exercises"]
+        for k in [k for k, v in kept.items() if not v]:
+            del kept[k]
+    out = {k: json.loads(json.dumps(v)) for k, v in kept.items()}
+    for k, v in (fresh or {}).items():
+        out.setdefault(k, {}).update(v)
+    return out
 
 
 def week_paused_days(monday):
@@ -993,9 +1088,10 @@ def day_missions(day, s, doubled=False, f=None, rank=None):
     steps = f["steps"] if f and "steps" in f else (s or {}).get("steps")
     fl = (f or {}).get("flags", {})
     rest = on_break(day)   # a missed exercise mission is left out
+    free = free_day(day)   # first day back after a pause: misses cost $0
 
     def m(label, ok, pay, miss):
-        out.append((label, ok, pay if ok else (-miss * mult if day.isoformat() >= PENALTY_START else 0)))
+        out.append((label, ok, pay if ok else (-miss * mult if day.isoformat() >= PENALTY_START and not free else 0)))
     for key, label, pay, miss in daily_for(day):
         if key == "steps":
             if rest and (steps or 0) < GOALS["steps"]:
@@ -1053,11 +1149,17 @@ def settle(state, stats, today, fit=None):
     state.pop("practice", None)  # The test week's practice dollars are gone (the test week ended Nov 22)
     # real days
     d = start
+    neg_run, came_back = 0, set()   # scored days in a row with a negative total; weeks that already paid a comeback bonus
     while d <= today - timedelta(days=1):
         k = d.isoformat()
         if not paused(d) and (k in stats or d <= today - timedelta(days=2)):
             items = day_missions(d, stats.get(k), is_busted_on(state, k), fit.get(k), lift_rank(d, stats, fit))
             amt = sum(a for _, _, a in items)
+            if k >= COMEBACK_START and amt > 0 and neg_run >= COMEBACK_AFTER and week_start(d) not in came_back:
+                came_back.add(week_start(d))
+                items.append((f"comeback bonus (first good day after {neg_run} rough ones)", True, COMEBACK_PAY))
+                amt += COMEBACK_PAY
+            neg_run = neg_run + 1 if amt < 0 else 0
             old = led.get("day:" + k)
             if not old or old["amount"] != amt:
                 led["day:" + k] = {"amount": amt, "date": k, "note": "missions"}
@@ -1203,6 +1305,10 @@ def board(state, today):
     elif rest:
         end = date.fromisoformat(rest[1])
         todays.append(f"⏸️ **Exercise break** through {end:%a %b} {end.day}. No lift or step charges.")
+    if free_day(today):
+        todays.append("🛟 **First day back:** wins pay as usual, misses cost $0 today.")
+    if pause or rest:
+        pass
     else:
         todays.append(f"✅ lifts this week: {n_l}/{LIFTS_PER_WEEK}" if n_l >= LIFTS_PER_WEEK else
                       f"⬜ **lift (any day)**: {n_l}/{LIFTS_PER_WEEK} this week `+${LIFT_PAY[0]} each · −${LIFT_PAY[1] * mult} per lift short on Sunday`")
@@ -1553,7 +1659,9 @@ def system_quests(state, quests, done, now, fresh=None):
             revealed.append(qid)
             posts.append({"title": "[SYSTEM] A quest has arrived.",
                           "description": f"**{q['title']}**\n{q['note']}\n\n⏳ Deadline: {_due_text(due)}\n"
-                                         f"🎁 Reward: +${q['reward']} · +{q['xp']} XP\n☠️ Penalty for failure: −${q['penalty']}",
+                                         f"🎁 Reward: +${q['reward']} · +{q['xp']} XP\n"
+                                         + ("🛟 No penalty today: first day back." if free_day(q["date"])
+                                            else f"☠️ Penalty for failure: −${q['penalty']}"),
                           "color": 0x2979FF})
         r = rec.get(qid)
         is_done = qid in done
@@ -1578,6 +1686,8 @@ def system_quests(state, quests, done, now, fresh=None):
             continue
         elif now >= due + timedelta(minutes=30) and (fresh is None or fresh >= due):  # only once taps are synced past the deadline
             pen = q["penalty"] * (BUST_MULT if is_busted_on(state, due.date().isoformat()) else 1)
+            if free_day(q["date"]):   # first day back after a pause: misses cost $0
+                pen = 0
             if pen:
                 led["sq:" + qid] = {"amount": -pen, "date": q["date"], "note": "surprise quest failed: " + q["title"]}
             rec[qid] = {"result": "failed", "amount": -pen, "xp": 0, "date": q["date"], "title": q["title"]}
@@ -1895,26 +2005,38 @@ def main():
             return
     weights = {k: v for k, v in stats.items()}  # keep pre-start weights for the first weekly comparison
     stats = {k: v for k, v in stats.items() if k >= GAME_START or "weight" in v}
-    fit = {}
+    fit, fit_ok = {}, True   # fit_ok False = the Fitbit read failed this run (not the same as "not set up")
+    fit_since = date.fromisoformat(GAME_START) - timedelta(days=14)
     if not os.environ.get("GAME_TEST_STATS"):
         try:
-            fit = read_fitbit(date.fromisoformat(GAME_START) - timedelta(days=14), today)
+            fit = read_fitbit(fit_since, today)
             ex = sorted({t for v in fit.values() for t, _ in v.get("exercises", [])})
             log(f"Game: Fitbit ok, {len(fit)} days, workout types seen: {', '.join(ex) or 'none'}")
         except Exception as e:  # Fitbit trouble never breaks the game; self-reported stats still count
             log(f"Game: Fitbit read failed ({type(e).__name__}: {str(e)[:120]})")
-            fit = {}
+            fit, fit_ok = {}, False
+    elif os.environ.get("GAME_TEST_FIT_FAIL"):
+        fit_ok = False
     else:
         fit = json.loads(os.environ.get("GAME_TEST_FIT", "{}"))
-    if fit:
+    fresh = fit
+    # Scoring uses every day's last good Fitbit numbers, with this read's on top (see FIT_KEEP).
+    fit = merge_fit(state, fresh if fit_ok else None, fit_window(fit_since, today) if not os.environ.get("GAME_TEST_STATS") else None)
+    fail_since = None if fit_ok else state.get("fitbit", {}).get("failSince") or now.isoformat(timespec="minutes")
+    fit_wait = bool(fail_since) and now - datetime.fromisoformat(fail_since).replace(tzinfo=ET) < FIT_FAIL_WAIT
+    if fit_wait:
+        log("Game: Fitbit read failed; not scoring days or weeks this run (kept numbers are used after 48 hours)")
+    if fresh:
         state["fitbit"] = {"ok": True, "checked": now.isoformat(timespec="minutes"),
-                           "today_steps": fit.get(today.isoformat(), {}).get("steps")}
+                           "today_steps": fresh.get(today.isoformat(), {}).get("steps")}
         for k, v in fit.items():
             if "weight" in v:
                 state.setdefault("weightLog", {})[k] = v["weight"]
         state["weightLog"] = dict(sorted(state.get("weightLog", {}).items())[-120:])
     else:
         state.setdefault("fitbit", {})["ok"] = False
+    if fail_since:
+        state["fitbit"]["failSince"] = fail_since
     for k, s in stats.items():  # Fitbit is the source of truth for steps
         f = fit.get(k, {})
         if "steps" in f:
@@ -1948,7 +2070,7 @@ def main():
     # XP for new or changed days
     changed = []
     for d, s in sorted(stats.items()):
-        if d < GAME_START or d >= today.isoformat() or paused(d):  # today can be a running total; score it tomorrow
+        if d < GAME_START or d >= today.isoformat() or paused(d) or fit_wait:  # today can be a running total; score it tomorrow
             continue
         sig = json.dumps(s, sort_keys=True)
         old = state["days"].get(d)
@@ -1965,7 +2087,7 @@ def main():
         state["days"][d] = {"xp": xp, "hits": h, "sig": sig}
         changed.append((d, s, xp, h, lines, bool(old)))
 
-    msgs = settle(state, weights, settle_day(today, now, mailbox_fresh()), fit)
+    msgs = [] if fit_wait else settle(state, weights, settle_day(today, now, mailbox_fresh()), fit)
     notes = apply_moves(state, moves)
     try:  # hobby quests (XP only); never allowed to break the game
         if not os.environ.get("GAME_TEST_STATS"):
@@ -2030,7 +2152,9 @@ def main():
             if not paused(today) and today.weekday() in days and at <= now < at + timedelta(hours=2) and key not in sent:
                 msg = text
                 if hhmm == "17:00" and not on_break(today):  # 5 PM step check decides tonight's pedal time
-                    msg = (text + "\n" if text else "") + pedal_line(fit.get(today.isoformat(), {}).get("steps") if fit else None)
+                    msg = (text + "\n" if text else "") + pedal_line(fit.get(today.isoformat(), {}).get("steps") if fit and fit_ok else None)
+                if hhmm == "21:00":  # what's still open tonight and the dollars on it
+                    msg = tonight_line(today, stats.get(today.isoformat()), fit.get(today.isoformat()), state, stats, fit, fit_ok)
                 if hhmm == "22:45":  # bedtime nudge: this sleep week's count (tonight's night counts toward tomorrow's week)
                     msg += "\n" + bedtime_line(state, today)
                 post({"content": "📟 " + msg})
@@ -2110,6 +2234,7 @@ def main():
         "yesterday": yl["amount"] if yl else None,
         "pauses": [list(p) for p in PAUSES],  # the Day page hides missions, quests and money on these days
         "breaks": [list(b) for b in EXERCISE_BREAKS],  # and exercise missions and nudges on these
+        "freeDay": free_day(today),  # first day back after a pause: misses cost $0 (the Day page says so)
         "busted": busted_now(state), "owed": owed(state),
         "due": (date.fromisoformat(due).strftime("%a %b ") + str(date.fromisoformat(due).day)) if due else "",
         "level": lname, "xp": state["xp"], "next": nx[1] if nx else None,
