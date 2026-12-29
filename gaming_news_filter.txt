@@ -1,0 +1,163 @@
+# What the news bot posts in #gaming-news. Edit freely: one word or phrase per line.
+# Capitals, accents and curly quotes don't matter. ^ in front means "the title starts with".
+# A title is checked from top to bottom:
+#   1. [never]     any match: dropped, whatever the game is
+#   2. [my games]  any match: posted
+#   3. [always]    any match: posted
+#   4. [big games] posted only if the title also has something from [big news]
+#   5. anything else: dropped
+
+[never]
+Famitsu Sales
+This Week's Japanese Game Releases
+Arcade Archives
+Console Archives
+Share of the Week
+PlayStation Podcast
+Players' Choice
+top downloads
+sales top
+Partner Awards
+greetings
+Southeast Asia
+Philippines Only
+^[Asia]
+fighter guide
+soundtrack
+Collector's Pack
+
+[my games]
+Final Fantasy
+Monster Hunter
+Pokemon
+Elden Ring
+Grand Theft Auto
+GTA
+Baldur's Gate
+Octopath Traveler
+Metaphor: ReFantazio
+Stranger of Paradise
+
+[always]
+PlayStation Plus Monthly Games
+PlayStation Plus Game Catalog
+^State of Play
+^Next State of Play
+PlayStation Showcase
+^Nintendo Direct
+^Summer Game Fest
+^The Game Awards
+^PS Blog Game of the Year
+Holiday Sale
+Black Friday
+Days of Play
+price increase
+price cut
+PS5 price
+PlayStation 6
+PS6
+trophies
+
+[big games]
+God of War
+Marvel's
+Spider-Man
+Ghost of Yotei
+The Last of Us
+Horizon Zero Dawn
+Horizon Forbidden West
+Horizon 3
+Astro Bot
+Gran Turismo 7
+Death Stranding
+Bloodborne
+Dark Souls
+Sekiro
+The Duskbloods
+Armored Core
+Nioh
+Resident Evil
+Devil May Cry
+Dragon's Dogma
+Onimusha
+Street Fighter
+Mega Man
+Okami
+Kingdom Hearts
+Dragon Quest
+Chrono Trigger
+NieR
+Persona
+Shin Megami Tensei
+^Tales of
+Xenoblade
+Zelda
+Super Mario
+Metroid
+Fire Emblem
+Metal Gear
+Silent Hill
+Castlevania
+Yakuza
+Like a Dragon
+Sonic the Hedgehog
+Phantom Blade Zero
+Black Myth
+Stellar Blade
+Clair Obscur
+Hollow Knight
+Hades II
+The Witcher
+Cyberpunk
+Assassin's Creed
+Star Wars
+BioShock
+Mass Effect
+Dragon Age
+Elder Scrolls
+Fallout
+^Halo
+^Fable
+Gears of War
+Red Dead
+Call of Duty
+Modern Warfare
+Battlefield
+Borderlands
+Diablo
+Tomb Raider
+Until Dawn
+Metro 2039
+Control Resonant
+Alan Wake
+007 First Light
+Spyro
+Crash Bandicoot
+
+[big news]
+announced
+announces
+announcing
+announcement
+launches
+launch date
+release date
+delayed
+postponed
+canceled
+cancelled
+revealed
+reveal
+teased
+first trailer
+first gameplay
+first details
+story trailer
+cinematic trailer
+The Game Awards
+State of Play trailer
+pre-orders
+demo
+expansion
+remake
+remaster

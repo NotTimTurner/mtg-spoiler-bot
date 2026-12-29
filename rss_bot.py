@@ -7,6 +7,8 @@ Posts each article once and remembers it in rss_seen.json. The first time a
 feed is seen, only its newest article is posted (the rest are marked seen) so
 the channel isn't flooded. Never fails the workflow.
 
+#gaming-news is filtered: gaming_news_filter.txt says which titles are worth posting.
+
 Env vars:
   GAMING_NEWS_WEBHOOK_URL   webhook in #gaming-news
   GUNPLA_NEWS_WEBHOOK_URL   webhook in #gunpla-news
@@ -17,6 +19,7 @@ Env vars:
 import html
 import re
 import time
+import unicodedata
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -70,6 +73,13 @@ HIGHLIGHTS = {
 }
 RELEASE_RE = re.compile(r"Release Date:\s*([A-Z][a-z]+\.?(?: \d{1,2},?)? \d{4}|TBA)", re.I)
 PRICE_RE = re.compile(r"Price:\s*([\d,]+\s*(?:yen|JPY)|[$¥]\s?[\d,]+(?:\.\d\d)?)", re.I)
+# Feeds that only post titles their filter file lets through (rules explained in the file)
+FILTERS = {"Gematsu": HERE / "gaming_news_filter.txt", "PlayStation Blog": HERE / "gaming_news_filter.txt"}
+FILTER_SECTIONS = ("never", "my games", "always", "big games", "big news")
+RECENT_KEY = "recent:gaming"      # titles posted lately, so the two sites don't both post one story
+RECENT_FOR = timedelta(days=2)
+STORY_FILLER = set("a an and as at by for from in into is it its more new now of on or out the to today with "
+                   "ps5 ps4 xbox series switch pc steam announced lineup".split())
 STATE_FILE = HERE / "rss_seen.json"
 MAX_PER_FEED = 3          # per run, so a busy feed can't flood the channel
 MAX_AGE = timedelta(days=3)
@@ -156,6 +166,50 @@ def parse_feed(raw):
     return [i for i in items if i["id"] and i["title"]]
 
 
+def plain(s):
+    """Lower case, no accents, straight quotes: 'Pokémon’s' -> "pokemon's"."""
+    s = html.unescape(s).replace("\u2019", "'").replace("\u2018", "'").replace("\u2013", "-")
+    s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def load_filter(path):
+    """{section: regex} from a filter file, or None (post everything) if it can't be used."""
+    phrases, section = {name: [] for name in FILTER_SECTIONS}, None
+    try:
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
+    except (OSError, UnicodeDecodeError) as ex:
+        log(f"RSS: {path.name}: {type(ex).__name__}; posting everything")
+        return None
+    for line in map(plain, lines):
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("[") and line.endswith("]") and line[1:-1] in phrases:
+            section = line[1:-1]
+        elif section:
+            start = line.startswith("^")
+            phrases[section].append(("^" if start else r"(?<!\w)") + re.escape(line[start:].strip()) + r"(?!\w)")
+    if not any(phrases[s] for s in ("my games", "always", "big games")):
+        log(f"RSS: {path.name}: nothing to look for in it; posting everything")
+        return None
+    return {name: re.compile("|".join(p) or r"(?!)") for name, p in phrases.items()}
+
+
+def worth_posting(title, rules):
+    t = plain(title)
+    if rules["never"].search(t):
+        return False
+    return bool(rules["my games"].search(t) or rules["always"].search(t)
+                or (rules["big games"].search(t) and rules["big news"].search(t)))
+
+
+def same_story(a, b):
+    """Two sites' titles about one piece of news: most of the shorter title's words are in the other."""
+    a, b = ({w for w in re.findall(r"\w+", plain(t).replace("'s", "")) if not re.fullmatch(r"20\d\d", w)} - STORY_FILLER for t in (a, b))
+    both = len(a & b)
+    return both >= 3 and both >= 0.6 * min(len(a), len(b))
+
+
 def fetch(url):
     return get_bytes(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/xml, */*"})
 
@@ -238,6 +292,17 @@ def main():
         new = [i for i in items if i["id"] not in seen_set and not (thread and i["link"] in group_set)]
         fresh = [i for i in new if not i["date"] or now - i["date"] <= MAX_AGE]
         fresh.sort(key=lambda i: i["date"] or now)  # oldest first, so channel reads in order
+        rules = load_filter(FILTERS[name]) if name in FILTERS else None
+        if name in FILTERS:
+            recent = [x for x in state.get(RECENT_KEY, []) if now - datetime.fromisoformat(x["at"]) <= RECENT_FOR]
+            state[RECENT_KEY] = recent
+        if rules:   # dropped ones leave fresh, so they are remembered below like stale ones
+            keep = [i for i in fresh if worth_posting(i["title"], rules)
+                    and not any(x["feed"] != name and same_story(x["title"], i["title"]) for x in recent)]
+            for i in fresh:
+                if i not in keep:
+                    log(f"RSS: {name}: filtered out: {i['title']}")
+            fresh = keep
         to_post = fresh[-1:] if first_run else fresh[:MAX_PER_FEED]
         log(f"RSS: {name}: {len(items)} items, {len(new)} new, posting {len(to_post)}"
               + (" (first run)" if first_run else ""))
@@ -246,6 +311,8 @@ def main():
             try:
                 post(webhook, name, color, item, thread)
                 posted_ids.add(item["id"]); total += 1
+                if name in FILTERS:
+                    recent.append({"feed": name, "title": item["title"], "at": now.isoformat()})
                 if thread:
                     group.append(item["link"]); group_set.add(item["link"])
             except Exception as ex:

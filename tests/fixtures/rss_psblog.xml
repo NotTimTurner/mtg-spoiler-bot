@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+ <title>Test psblog</title>
+ <item>
+  <title>Test Saga: Final Fantasy demo out today</title>
+  <link>https://news.test/ps-1</link>
+  <guid isPermaLink="false">ps-1</guid>
+  <pubDate>{{now-1h|rfc822}}</pubDate>
+  <description>Short summary.</description>
+ </item>
+ <item>
+  <title>Share of the Week: Final Fantasy</title>
+  <link>https://news.test/ps-2</link>
+  <guid isPermaLink="false">ps-2</guid>
+  <pubDate>{{now-2h|rfc822}}</pubDate>
+  <description>Short summary.</description>
+ </item>
+ <item>
+  <title>God of War Test delayed to May 20</title>
+  <link>https://news.test/ps-3</link>
+  <guid isPermaLink="false">ps-3</guid>
+  <pubDate>{{now-2h|rfc822}}</pubDate>
+  <description>Short summary.</description>
+ </item>
+</channel>
+</rss>

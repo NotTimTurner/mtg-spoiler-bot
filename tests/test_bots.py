@@ -1,6 +1,8 @@
 """Every bot end to end, offline: fixtures in, fake webhooks out, state files checked."""
 import gzip
 import json
+import pathlib
+import tempfile
 import unittest
 from datetime import timedelta
 from zoneinfo import ZoneInfo
@@ -387,8 +389,49 @@ class News(unittest.TestCase):
     def test_playstation_blog_goes_to_gaming_news(self):
         r = run("rss")
         ps = [c for c in r.posts if c.json["username"] == "PlayStation Blog"]
-        self.assertEqual(len(ps), 2)
+        self.assertEqual([c.json["embeds"][0]["title"] for c in ps],
+                         ["Test Saga: Final Fantasy demo out today"])   # not the photo contest, nor Gematsu's delay story
         self.assertTrue(all("test-gaming-news" in c.url for c in ps))
+
+    def test_gaming_news_junk_is_dropped_and_remembered(self):
+        r = run("rss")
+        self.assertEqual([c.json["embeds"][0]["title"] for c in r.posts if c.json["username"] == "Gematsu"],
+                         ["God of War Test delayed to May 20, 2027"])
+        self.assertEqual(sorted(r.state("rss_seen.json")["Gematsu"]), ["gematsu-1", "gematsu-2", "gematsu-3"])
+        self.assertIn("ps-3", r.state("rss_seen.json")["PlayStation Blog"])    # the repeated story
+
+    def test_gaming_news_filter_file(self):
+        rss = import_bot("rss_bot")
+        rules = rss.load_filter(rss.FILTERS["Gematsu"])
+        for title in ("PlayStation Plus Monthly Games for December: Tony Hawk’s Pro Skater 3+4",
+                      "PlayStation Store’s Holiday Sale promotion starts December 21",
+                      "Pokémon Pokopia DLC ‘Expansion Pass Part 2’ details new features",
+                      "Final Fantasy X: 25th Anniversary Interview", "Marvel’s Iron Man announced for PS5, Xbox Series, and PC",
+                      "Mega Man: Dual Override launches April 23 on PS5 &amp; PS4", "The Game Awards 2026 winners announced"):
+            self.assertTrue(rss.worth_posting(title, rules), title)
+        for title in ("Famitsu Sales: 12/14/26 - 12/20/26 [Update]", "Share of the Week: Grand Theft Auto VI",
+                      "Arcade Archives Gaiapolis launches December 24", "Maximum Thunderness launches January 12, 2027",
+                      "Marvel’s Wolverine update now available, adds new suit, expanded combat options",
+                      "(Philippines Only) PlayStation Holiday Sale 2026", "Onimusha: Way of the Sword sales top two million",
+                      "The Legend of Heroes: Trails beyond the Horizon II announced for PS5", "Megaton Musashi announced"):
+            self.assertFalse(rss.worth_posting(title, rules), title)
+
+    def test_gaming_news_filter_missing_or_empty_posts_everything(self):
+        rss = import_bot("rss_bot")
+        self.assertIsNone(rss.load_filter(rss.HERE / "no_such_filter.txt"))
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "f.txt"
+            p.write_text("[never]\nFamitsu\n", encoding="utf-8")
+            self.assertIsNone(rss.load_filter(p))
+
+    def test_one_story_from_two_sites(self):
+        same = import_bot("rss_bot").same_story
+        self.assertTrue(same("PlayStation Plus Monthly Games lineup for December 2026 announced",
+                             "PlayStation Plus Monthly Games for December: Tony Hawk’s Pro Skater 3+4, Dragon Ball Xenoverse 2"))
+        self.assertTrue(same("Mega Man: Dual Override launches April 23, 2027", "Mega Man: Dual Override launches April 23 on PS5 & PS4"))
+        self.assertFalse(same("God of War Laufey delayed to May 20, 2027",
+                              "God of War Laufey’s new Story Trailer showcases Faye’s deadly magic"))
+        self.assertFalse(same("Kingdom Hearts IV announced", "Kingdom Hearts Collection launches March 3"))
 
     def test_magic_news_sites_go_to_mtg_news(self):
         r = run("rss")

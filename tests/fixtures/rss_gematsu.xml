@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+ <title>Test gematsu</title>
+ <item>
+  <title>God of War Test delayed to May 20, 2027</title>
+  <link>https://news.test/gematsu-1</link>
+  <guid isPermaLink="false">gematsu-1</guid>
+  <pubDate>{{now-2h|rfc822}}</pubDate>
+  <description>Short summary.</description>
+ </item>
+ <item>
+  <title>Tiny Test Cafe launches March 3, 2027</title>
+  <link>https://news.test/gematsu-2</link>
+  <guid isPermaLink="false">gematsu-2</guid>
+  <pubDate>{{now-3h|rfc822}}</pubDate>
+  <description>Short summary.</description>
+ </item>
+ <item>
+  <title>Famitsu Sales: 12/14/26 - 12/20/26</title>
+  <link>https://news.test/gematsu-3</link>
+  <guid isPermaLink="false">gematsu-3</guid>
+  <pubDate>{{now-4h|rfc822}}</pubDate>
+  <description>Short summary.</description>
+ </item>
+</channel>
+</rss>
