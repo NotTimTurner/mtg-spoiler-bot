@@ -1,44 +1,10 @@
-"""Parsing that has broken before: MTGCompare regexes, Scryfall bulk formats, placeholder
+"""Parsing that has broken before: Scryfall bulk formats, placeholder
 images, alt-art detection; plus the other scrapers' parsers."""
 import gzip
 import io
 import unittest
 
 from harness import fixture, import_bot
-
-
-class MTGCompareParsing(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.bot = import_bot("mtgcompare_bot")
-
-    def test_hot100_layout(self):
-        items = self.bot.parse(fixture("mtgcompare_hot100.html").decode())
-        self.assertEqual(set(items), {"/us/p/test-play-booster-box", "/us/p/test-collector-box"})
-        box = items["/us/p/test-play-booster-box"]
-        self.assertEqual((box["pct"], box["old"], box["new"], box["stores"], box["total"]), (29.4, 84.99, 60.0, 3, 9))
-        self.assertEqual(box["title"], "Test Set Play Booster Box")
-
-    def test_prices_with_thousands_and_absolute_links(self):
-        items = self.bot.parse(fixture("mtgcompare_hot100.html").decode())
-        cb = items["/us/p/test-collector-box"]
-        self.assertEqual((cb["old"], cb["new"]), (1249.99, 999.99))
-        self.assertEqual(cb["title"], "Test Set Collector Booster Box & Extras")  # &amp; unescaped
-
-    def test_filters_small_packs_single_store_small_drops_and_rises(self):
-        items = self.bot.parse(fixture("mtgcompare_hot100.html").decode())
-        for slug in ("test-play-booster", "test-bundle", "test-prerelease", "test-commander-deck"):
-            self.assertNotIn(f"/us/p/{slug}", items)
-
-    def test_price_moves_layout(self):
-        items = self.bot.parse(fixture("mtgcompare_price_moves.html").decode())
-        sl = items["/us/p/test-secret-lair-drop"]
-        self.assertEqual((sl["pct"], sl["old"], sl["new"], sl["stores"]), (16.0, 125.49, 105.0, 2))
-        self.assertEqual(sl["title"], "Test Secret Lair Drop")  # no image: title from the slug
-        self.assertEqual(items["/us/p/test-play-booster-box"]["new"], 69.5)  # "1 day ago" also matches
-
-    def test_layout_change_finds_nothing_instead_of_crashing(self):
-        self.assertEqual(self.bot.parse("<a href='/us/p/x'>▲ new layout</a>"), {})
 
 
 class ScryfallBulkFormat(unittest.TestCase):

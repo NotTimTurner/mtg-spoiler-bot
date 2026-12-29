@@ -167,7 +167,7 @@ class Result:
         return json.loads(text) if text else None
 
 
-RUNTIME_STATE = ("bot_health.json", "mtgcompare_state.json", "game_state.enc")
+RUNTIME_STATE = ("bot_health.json", "game_state.enc")
 
 
 def run_bot(script, routes=(), env=None, files=None, delete=(), dry=False, extra_files=None):

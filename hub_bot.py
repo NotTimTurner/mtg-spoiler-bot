@@ -272,7 +272,7 @@ def post_totals():
 
 def recap_lines(state):
     total = post_totals()
-    counts = {"spoilers": total("spoilers"), "drops": total("mtgcompare") + total("deals"),
+    counts = {"spoilers": total("spoilers"), "drops": total("slickdeals") + total("deals"),
               "arena": total("arena"), "news": total("rss")}
     prev = state.get("postCounts") or {}
     state["postCounts"] = counts
@@ -281,7 +281,7 @@ def recap_lines(state):
         return ["(counts start tomorrow)"]
     d = {k: max(counts[k] - prev.get(k, 0), 0) for k in counts}
     out = [f"{d['spoilers']} new spoiler{'s' if d['spoilers'] != 1 else ''} in <#{CH_SPOILERS}>",
-           f"{d['drops']} deal{'s' if d['drops'] != 1 else ''} / price drop{'s' if d['drops'] != 1 else ''} and "
+           f"{d['drops']} deal{'s' if d['drops'] != 1 else ''} and "
            f"{d['arena']} Arena deal post{'s' if d['arena'] != 1 else ''} in <#{CH_DEALS}>"]
     return out
 

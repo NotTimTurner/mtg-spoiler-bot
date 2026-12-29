@@ -8,7 +8,7 @@ Nothing touches the network or Discord, and the repo's state files aren't change
     python tests/run_bot.py arena --live   # also go through the posting code (fake webhooks)
     python tests/run_bot.py all
 
-Bots: spoiler, deals, arena, mtgcompare, pogo, free_games, rss, price, hub, game
+Bots: spoiler, deals, arena, pogo, free_games, rss, price, hub, game
 """
 import json
 import sys

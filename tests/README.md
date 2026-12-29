@@ -15,7 +15,7 @@ Dry-run one bot (or `all`) against the saved responses and see what it would pos
 
 | File | What it covers |
 |---|---|
-| `test_parsing.py` | MTGCompare regexes (both page layouts), Scryfall bulk files (JSON Lines and the old array), placeholder images, alt-art detection, RSS/Atom, Arena Gold/Gems, Drive queue, Pokémon names |
+| `test_parsing.py` | Scryfall bulk files (JSON Lines and the old array), placeholder images, alt-art detection, RSS/Atom, Arena Gold/Gems, Drive queue, Pokémon names |
 | `test_bots.py` | each bot end to end: what it posts, where, and what state it saves; thread re-creation; rate limits; dry runs post nothing |
 | `test_health.py` | healthcheck limits, alert once per problem, heartbeats from the bots |
 | `test_video_bot.py` | YouTube alerts, lore order and scoreboard cards, API-to-RSS fallback, no unaired packs shown, sealing pack results |

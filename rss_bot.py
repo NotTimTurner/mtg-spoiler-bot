@@ -39,31 +39,31 @@ FEEDS = [
     ("FFXIV Lodestone", "https://na.finalfantasyxiv.com/lodestone/news/topics.xml", "FF14_NEWS_WEBHOOK_URL", 0x3F6FB5),
 ]
 
-# Slickdeals searches posted into two #deals forum threads: the narrow searches into
-# DEAL_THREAD, then whatever is left from the broad ones into SEALED_THREAD, the thread
-# MonitoRSS posted them in until Dec 27, 2026.
+# Slickdeals searches, all posted into one #deals forum thread: the only sealed deals feed.
 SLICKDEALS = "https://slickdeals.net/newsearch.php?q={}&searcharea=deals&searchin=first&rss=1"
-DEAL_THREAD = {
-    "key": "thread:slickdeals_extra",         # seen list shared by all searches, so a deal posts once
-    "name": "Slickdeals: Secret Lair, Collector & Commander",
-    "file": HERE / "slickdeals_thread.txt",
-    "tags": ["1572361864002666497", "1572361916251377806"],   # Sealed, Secret Lair (same IDs as deals_bot.py)
-    # "magic" alone also finds Magic Erasers and Magic Keyboards
-    "title_re": re.compile(r"\bmagic\b(?! (?:eraser|keyboard|mouse|trackpad|bullet)).*?(?:gathering|booster|deck|bundle|commander)"
-                           r"|\bmtg\b|secret lair|commander deck|collector booster", re.I),
-}
 SEALED_THREAD = {
-    **DEAL_THREAD,
+    "key": "thread:slickdeals_extra",         # seen list shared by all searches, so a deal posts once
     "name": "Slickdeals: MTG Sealed",
     "file": HERE / "slickdeals_sealed_thread.txt",
     "default": "1572958099801899080",
-    "tags": ["1572361864002666497"],          # Sealed
+    "tags": ["1572361864002666497"],          # Sealed (same ID as deals_bot.py)
 }
-for _q, _thread in (("secret lair", DEAL_THREAD), ("collector booster", DEAL_THREAD),
-                    ("commander deck", DEAL_THREAD), ("mtg", DEAL_THREAD),
-                    ("magic the gathering booster", SEALED_THREAD), ("magic the gathering", SEALED_THREAD)):
+for _q in ("secret lair", "collector booster", "commander deck", "mtg", "play booster box", "magic the gathering"):
     FEEDS.append((f"Slickdeals: {_q}", SLICKDEALS.format(_q.replace(" ", "+")),
-                  "DEALS_DISCORD_WEBHOOK_URL", 0x1E88E5, _thread))
+                  "DEALS_DISCORD_WEBHOOK_URL", 0x1E88E5, SEALED_THREAD))
+MAGIC_RE = re.compile(r"\bmagic\W+(?:the\W+)?gathering\b|\bmtg\b|secret lair|commander deck|collector booster", re.I)
+# Boxes, bundles, decks and kits, or a set of 6+ packs. Single packs, and sales on "card packs", are left out.
+SEALED_RE = re.compile(r"\b(?:box(?:es)?|bundles?|decks?|kits?|displays?|secret lairs?|superdrop)\b"
+                       r"|\b(?:[6-9]|[1-9]\d)[ -]?packs?\b", re.I)
+NOT_SEALED_RE = re.compile(r"deck (?:box|case)(?! set)|\bsleeves?\b|binder|play ?mat|top ?loader|one-touch|dice tray|card storage"
+                           r"|giveaway|win free|\b(?:mtg|magic|gathering) arena\b", re.I)
+
+
+def is_sealed(title):
+    """Is this Slickdeals title a deal on sealed Magic product (not a single pack or an accessory)?"""
+    return bool(MAGIC_RE.search(title) and SEALED_RE.search(title) and not NOT_SEALED_RE.search(title))
+
+
 # Feed posts whose title matches get a label and, when the article gives them, its release
 # date and price (Gundam Kits Collection writes "Release Date: January 2027 Price: 26,400 yen").
 # No stable P-Bandai or Gunpla release-calendar feed exists (checked Dec 5, 2026), so
@@ -267,7 +267,7 @@ def post(webhook, name, color, item, thread=None):
 def main():
     state = load_json(STATE_FILE, {})
     now = datetime.now(timezone.utc)
-    total = 0
+    total = deals = 0
     feeds_ok, problem = 0, None
     for name, url, env_name, color, *rest in FEEDS:
         thread = rest[0] if rest else None
@@ -285,8 +285,8 @@ def main():
         first_run = name not in state
         seen = state.get(name, [])
         seen_set = set(seen)
-        if thread:   # keep Magic deals only, and skip deals another search already posted
-            items = [i for i in items if thread["title_re"].search(i["title"])]
+        if thread:   # keep sealed Magic deals only, and skip deals another search already posted
+            items = [i for i in items if is_sealed(html.unescape(i["title"]))]
             group = state.setdefault(thread["key"], [])
             group_set = set(group)
         new = [i for i in items if i["id"] not in seen_set and not (thread and i["link"] in group_set)]
@@ -314,6 +314,7 @@ def main():
                 if name in FILTERS:
                     recent.append({"feed": name, "title": item["title"], "at": now.isoformat()})
                 if thread:
+                    deals += 1
                     group.append(item["link"]); group_set.add(item["link"])
             except Exception as ex:
                 log(f"RSS: {name}: post error: {ex}")
@@ -336,6 +337,7 @@ def main():
         save_json(STATE_FILE, state)
     log(f"RSS: {total} article(s) posted")
     beat("rss", ok=feeds_ok > 0, posted=0 if DRY_RUN else total, skip=problem)
+    beat("slickdeals", ok=feeds_ok > 0, posted=0 if DRY_RUN else deals)   # counted in #today's recap
 
 
 if __name__ == "__main__":

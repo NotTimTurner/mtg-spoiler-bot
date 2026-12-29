@@ -60,11 +60,6 @@ class Rules(unittest.TestCase):
         # but it still alerts when the bot itself stops checking
         self.assertIn("deals:ok", HC.problems(data, at("2026-12-07T16:00:00+00:00")))
 
-    def test_mtgcompare_allows_half_a_day(self):
-        data = {"since": "2026-11-01T00:00:00+00:00", "bots": {"mtgcompare": {"last_ok": "2026-12-01T12:05:00+00:00"}}}
-        self.assertNotIn("mtgcompare:ok", HC.problems(data, at("2026-12-01T23:30:00+00:00")))
-        self.assertIn("mtgcompare:ok", HC.problems(data, at("2026-12-02T02:30:00+00:00")))
-
     def test_today_due_by_730_et(self):
         data = {"since": "2026-11-29T00:00:00+00:00", "bots": {"today": {"last_post": "2026-11-30T11:30:00+00:00"}}}
         self.assertNotIn("today:daily", HC.problems(data, at("2026-12-01T12:00:00+00:00")))   # 7:00 ET
@@ -136,7 +131,7 @@ class Heartbeats(unittest.TestCase):
         self.assertIn("fetch/parse error (URLError)", rec["last_skip"]["reason"])
 
     def test_successful_runs_record_ok_and_posts(self):
-        for name, bot in (("free_games", "free_games"), ("mtgcompare", "mtgcompare"), ("hub", "today")):
+        for name, bot in (("free_games", "free_games"), ("hub", "today")):
             with self.subTest(bot=name):
                 sc = getattr(scenarios, name)()
                 r = run_bot(sc["script"], sc["routes"], sc["env"], sc.get("files"), sc.get("delete", ()))

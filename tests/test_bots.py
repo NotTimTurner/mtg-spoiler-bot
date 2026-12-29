@@ -234,38 +234,6 @@ class Arena(unittest.TestCase):
         self.assertEqual(r.files["arena_thread.txt"].strip(), "new-thread-1")
 
 
-class MTGCompare(unittest.TestCase):
-    def test_posts_biggest_drops_first_once(self):
-        r = run("mtgcompare")
-        self.assertEqual([c.json["content"].split("**")[1] for c in r.posts],
-                         ["Test Set Play Booster Box", "Test Set Collector Booster Box & Extras", "Test Secret Lair Drop"])
-        seen = r.state("mtgcompare_seen.json")
-        again = run("mtgcompare", files={"mtgcompare_seen.json": json.dumps(seen)})
-        self.assertEqual(again.posts, [])
-
-    def test_once_per_slot_however_late_the_run(self):
-        sc = scenarios.mtgcompare()
-        env = {k: v for k, v in sc["env"].items() if k != "FORCE"}
-        first = run_bot(sc["script"], sc["routes"], env, sc["files"], sc["delete"])
-        self.assertEqual(len(first.posts), 3)                        # no state yet: checks right away
-        slot = first.state("mtgcompare_state.json")["lastSlot"]
-        second = run_bot(sc["script"], sc["routes"], env,
-                         {**sc["files"], "mtgcompare_state.json": json.dumps({"lastSlot": slot})}, sc["delete"])
-        self.assertEqual(second.posts, [])
-        self.assertIn("already checked", second.stdout)
-
-    def test_slots(self):
-        from datetime import datetime, timezone
-        from harness import import_bot
-        slot = import_bot("mtgcompare_bot").current_slot
-        utc = lambda s: datetime.fromisoformat(s).replace(tzinfo=timezone.utc)
-        self.assertEqual(slot(utc("2026-12-01T12:00")), "2026-12-01T12")
-        self.assertEqual(slot(utc("2026-12-01T12:50")), "2026-12-01T12")   # a late run still counts for 12:00
-        self.assertEqual(slot(utc("2026-12-01T22:59")), "2026-12-01T12")
-        self.assertEqual(slot(utc("2026-12-01T23:40")), "2026-12-01T23")
-        self.assertEqual(slot(utc("2026-12-02T03:00")), "2026-12-01T23")   # after midnight: yesterday's 23:00
-
-
 class PokemonGo(unittest.TestCase):
     def test_upcoming_events_only(self):
         r = run("pogo")
@@ -362,29 +330,30 @@ class FreeGames(unittest.TestCase):
 class News(unittest.TestCase):
     def test_feeds_and_slickdeals_dedupe(self):
         r = run("rss")
-        thread_posts = [c for c in r.posts if "thread_id=5550001" in c.url]
-        self.assertEqual(len(thread_posts), 2)  # same 2 Magic deals found by 6 searches: posted once
-        self.assertFalse([c for c in r.posts if "thread_id=1572958099801899080" in c.url])
+        thread_posts = [c for c in r.posts if "thread_id=1572958099801899080" in c.url]
+        self.assertEqual(len(thread_posts), 2)  # same 2 Magic deals found by 6 searches: posted once, all in one thread
+        self.assertEqual(r.state("bot_health.json")["bots"]["slickdeals"]["posts_total"], 2)
         self.assertNotIn("Kitchen Knife", " ".join(embed_titles(r)))
         self.assertNotIn("Very old story", " ".join(embed_titles(r)))
 
-    def test_broad_slickdeals_searches_go_to_the_sealed_thread(self):
-        sc = scenarios.rss()
-        only_broad = [("slickdeals.net/newsearch.php?q=magic", serve("rss_slickdeals.xml")),
-                      ("slickdeals.net", lambda req: Resp(b"<rss><channel></channel></rss>"))]
-        routes = [x for r in sc["routes"] for x in (only_broad if r[0] == "slickdeals.net" else [r])]
-        r = run_bot(sc["script"], routes, sc["env"], sc["files"])
-        self.assertEqual(len([c for c in r.posts if "thread_id=1572958099801899080" in c.url]), 2)
-        self.assertFalse([c for c in r.posts if "thread_id=5550001" in c.url])
-
-    def test_slickdeals_titles_that_only_say_magic(self):
-        wanted = import_bot("rss_bot").DEAL_THREAD["title_re"].search
-        for title in ("12-Count Mr. Clean Magic Eraser (Upgraded Version) $7.07", "Apple Magic Keyboard bundle",
-                      "Kids' Magic Show Tickets"):
-            self.assertFalse(wanted(title), title)
-        for title in ("Magic: The Gathering Play Booster Box", "Magic the Gathering starter kit", "Magic Avatar Bundle",
-                      "MTG Foundations $99"):
+    def test_slickdeals_posts_sealed_product_only(self):
+        wanted = import_bot("rss_bot").is_sealed
+        for title in ("Magic: The Gathering Marvel Super Heroes Play Booster Box (30 Packs) $103.95",
+                      "$299.98 | Magic: The Gathering Edge of Eternities - Collector Booster Box (12 Packs) at Amazon",
+                      "Magic: The Gathering The Hobbit Gift Bundle $87.95 - Amazon", "MTG Foundations Commander Deck Bundle (5 Decks)",
+                      "Magic The Gathering: Tales of Middle-Earth Commander Deck 2 + Collector Booster Sample Pack $58.93",
+                      "Magic: The Gathering Reality Fracture Secret Lair Bundle $99.99", "Magic the gathering Marvel 6 pack plus lands $17.91",
+                      "Magic: The Gathering The Lord of the Rings and The Hobbit Booster Kit $50.99",
+                      "Magic: The Gathering Avatar The Last Airbender Beginner Box $16.99", "Magic: The Gathering Star Trek 30-Pack Play Booster"):
             self.assertTrue(wanted(title), title)
+        for title in ("Magic: The Gathering Star Trek Play Booster Pack $4.49", "MTG Bloomburrow Collector Booster $21",
+                      "Save up to 40% on select Magic: The Gathering Star Trek card packs Bestbuy.com",
+                      "Magic: The Gathering Star Trek Prerelease Pack $20", "MTG Commander Deck Box with Handle, 6 Removable Boxes",
+                      "Ultra Pro - UV Magnetic ONE-Touch for Standard Size Card Booster Pack - Protect Your Magic The Gathering Cards",
+                      "Games Outpost - Nationwide Reality Fracture Magic the Gathering Giveaway", "Dairy queen- Spellbound secret lair (win free items)",
+                      "12-Count Mr. Clean Magic Eraser (Upgraded Version) $7.07", "Apple Magic Keyboard bundle",
+                      "National Geographic Epic Magic Kit with 175+ Tricks", "Pokemon Elite Trainer Box $59.99"):
+            self.assertFalse(wanted(title), title)
 
     def test_playstation_blog_goes_to_gaming_news(self):
         r = run("rss")
@@ -453,7 +422,7 @@ class News(unittest.TestCase):
 
     def test_deleted_thread_starts_a_new_one(self):
         r = run("rss", thread_gone=True)
-        self.assertEqual(r.files["slickdeals_thread.txt"].strip(), "new-thread-1")
+        self.assertEqual(r.files["slickdeals_sealed_thread.txt"].strip(), "new-thread-1")
 
 
 class PriceAlerts(unittest.TestCase):
@@ -549,7 +518,7 @@ class Hub(unittest.TestCase):
         r = run("hub")
         overnight = next(f["value"] for f in r.posts[0].json["embeds"][0]["fields"] if f["name"] == "Overnight")
         self.assertIn("12 new spoilers", overnight)
-        self.assertIn("3 deals / price drops and 1 Arena deal post", overnight)
+        self.assertIn("3 deals and 1 Arena deal post", overnight)
         self.assertEqual(r.state("hub_state.json")["postCounts"]["spoilers"], 112)
 
     def test_pogo_times(self):
@@ -621,13 +590,6 @@ class SaveAsYouPost(unittest.TestCase):
         everything = [c.json for c in scenarios_run_once()]
         self.assertEqual(len(sent_first) - 1 + len(resent), len(everything))  # and nothing lost
         self.assertEqual(second.state("game_state.json")["outbox"], [])
-
-    def test_mtgcompare_failure_keeps_earlier_posts_seen(self):
-        sc = scenarios.mtgcompare()
-        routes = [r for r in sc["routes"] if r[0] != "discord.com"] + [("discord.com", failing_on(2))]
-        r = run_bot(sc["script"], routes, sc["env"], sc["files"], sc["delete"])
-        self.assertEqual(r.raised, "SystemExit")
-        self.assertEqual(r.state("mtgcompare_seen.json"), ["/us/p/test-play-booster-box|60.00"])
 
 
 def scenarios_run_once():

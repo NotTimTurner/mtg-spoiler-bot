@@ -12,7 +12,7 @@ from harness import NOW, Resp, discord, hook, serve
 ALL_RSS_FEEDS = ["Gematsu", "PlayStation Blog", "Gundam Kits Collection", "MTG Rocks",
                  "Magic Spoiler", "Card Kingdom", "Slickdeals: secret lair",
                  "Slickdeals: collector booster", "Slickdeals: commander deck", "Slickdeals: mtg",
-                 "Slickdeals: magic the gathering booster", "Slickdeals: magic the gathering"]
+                 "Slickdeals: play booster box", "Slickdeals: magic the gathering"]
 
 
 def spoiler(**discord_opts):
@@ -49,17 +49,6 @@ def arena(**discord_opts):
                 ("discord.com", discord(**discord_opts))])
 
 
-def mtgcompare(**discord_opts):
-    return dict(
-        script="mtgcompare_bot.py",
-        env={"DEALS_DISCORD_WEBHOOK_URL": hook("deals"), "FORCE": "1"},
-        files={"mtgcompare_seen.json": "[]"}, delete=["deals_thread.txt"],
-        routes=[("/robots.txt", lambda req: Resp(b"User-agent: *\nDisallow: /admin\n", "text/plain")),
-                ("/us/hot-100", serve("mtgcompare_hot100.html")),
-                ("/us/price-moves", serve("mtgcompare_price_moves.html")),
-                ("discord.com", discord(**discord_opts))])
-
-
 def pogo(**discord_opts):
     return dict(
         script="pogo_bot.py",
@@ -84,8 +73,7 @@ def rss(**discord_opts):
         script="rss_bot.py",
         env={"GAMING_NEWS_WEBHOOK_URL": hook("gaming-news"), "GUNPLA_NEWS_WEBHOOK_URL": hook("gunpla-news"),
              "MTG_NEWS_WEBHOOK_URL": hook("mtg-news"), "DEALS_DISCORD_WEBHOOK_URL": hook("deals")},
-        files={"rss_seen.json": json.dumps({name: [] for name in ALL_RSS_FEEDS}),
-               "slickdeals_thread.txt": "5550001\n"},
+        files={"rss_seen.json": json.dumps({name: [] for name in ALL_RSS_FEEDS})},
         routes=[("gematsu.com", serve("rss_gematsu.xml")),
                 ("blog.playstation.com", serve("rss_psblog.xml")),
                 ("mtgrocks.com", serve("rss_gaming.xml")),
@@ -116,8 +104,8 @@ def hub(**discord_opts):
              "TODAY_COUNTDOWNS": "12-31|Test New Year's Eve\n2099-01-01|Far away"},
         files={"hub_state.json": json.dumps({"postCounts": {"spoilers": 100, "drops": 40, "arena": 9, "news": 300},
                                              "shinyMsgId": "shiny-card-1", "shinyMissing": 0, "shinyDay": "2000-01-01"}),
-               # running totals since yesterday's recap: +12 spoilers, +3 drops (2 MTGCompare + 1 deal), +1 Arena
-               "bot_health.json": json.dumps({"bots": {"spoilers": {"posts_total": 112}, "mtgcompare": {"posts_total": 30},
+               # running totals since yesterday's recap: +12 spoilers, +3 drops (2 Slickdeals + 1 from the queue), +1 Arena
+               "bot_health.json": json.dumps({"bots": {"spoilers": {"posts_total": 112}, "slickdeals": {"posts_total": 30},
                                                        "deals": {"posts_total": 13}, "arena": {"posts_total": 10},
                                                        "rss": {"posts_total": 310}}}),
                "missing_shinies.json": json.dumps({"missing": ["kommo-o", "porygon-z"]})},
@@ -142,5 +130,5 @@ def game(**discord_opts):
         routes=[("discord.com", discord(**discord_opts))])
 
 
-SCENARIOS = {"spoiler": spoiler, "deals": deals, "arena": arena, "mtgcompare": mtgcompare, "pogo": pogo,
+SCENARIOS = {"spoiler": spoiler, "deals": deals, "arena": arena, "pogo": pogo,
              "free_games": free_games, "rss": rss, "price": price, "hub": hub, "game": game}

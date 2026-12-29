@@ -257,20 +257,6 @@ class Feeds(unittest.TestCase):
         self.assertNotIn("seen.json", r.files)
         self.assertEqual(r.raised, "RuntimeError")
 
-    def test_mtgcompare_repeats(self):
-        mc = import_bot("mtgcompare_bot")
-        item = lambda new: {"slug": "/us/p/x", "new": new}
-        last = {"/us/p/x": [50.0, "2027-01-10"]}
-        new = lambda price, day: mc.is_new(item(price), ["/us/p/x|50.00"], last, date(2027, 1, day))
-        self.assertEqual([new(60, 12), new(45, 12), new(50, 12)], [False, True, False])
-        self.assertTrue(mc.is_new(item(60), ["/us/p/x|50.00"], last, date(2027, 2, 15)))
-
-    def test_mtgcompare_tries_again_after_a_failed_read(self):
-        sc = scenarios.mtgcompare()
-        env = {k: v for k, v in sc["env"].items() if k != "FORCE"}
-        r = run_bot(sc["script"], [], env, sc["files"], sc["delete"])
-        self.assertNotIn("lastSlot", r.state("mtgcompare_state.json"))
-
     def test_price_history_that_didnt_load_isnt_replaced(self):
         sc = scenarios.price()
         env = {k: v for k, v in sc["env"].items() if k != "FORCE"}
