@@ -14,6 +14,7 @@ Env vars:
   GUNPLA_NEWS_WEBHOOK_URL   webhook in #gunpla-news
   MTG_NEWS_WEBHOOK_URL      webhook in #mtg-news
   DEALS_DISCORD_WEBHOOK_URL webhook in #deals (forum) for the Slickdeals searches below
+  TIM_DISCORD_ID            optional: the user G Gundam news @mentions (see G_GUNDAM)
   DRY_RUN=1                 print instead of posting
 """
 import html
@@ -73,6 +74,21 @@ HIGHLIGHTS = {
 }
 RELEASE_RE = re.compile(r"Release Date:\s*([A-Z][a-z]+\.?(?: \d{1,2},?)? \d{4}|TBA)", re.I)
 PRICE_RE = re.compile(r"Price:\s*([\d,]+\s*(?:yen|JPY)|[$¥]\s?[\d,]+(?:\.\d\d)?)", re.I)
+# G Gundam news @mentions Tim. The show's names and its mobile suits, in English and Japanese; the (?<!...)
+# parts skip other series ("HG Gundam", "Build Burning Gundam", "Thunderbolt Gundam"). Checked against plain() text.
+G_GUNDAM = [
+    r"(?<!\w)g[- ]gundam(?!\w)", r"mobile fighter(?!\w)", r"shuffle alliance", r"domon kasshu", r"schwarz bruder",
+    r"(?<!\w)(?:god|shining|(?:grand )?master|dragon|nobell?|devil|dark|rising|mandala|kowloon|zeus|walter) gundam(?!\w)",
+    r"(?<!\w)(?<!build )(?<!try )(?<!kamiki )burning gundam(?!\w)", r"(?<!\w)(?<!thunder )bolt gundam(?!\w)",
+    r"(?<!\w)gundam (?:maxter|rose|spiegel)(?!\w)",
+    r"(?<!\w)gガンダム", "機動武闘伝", "ゴッドガンダム", "シャイニングガンダム", "マスターガンダム", "ドラゴンガンダム",
+    "ガンダムマックスター", "ガンダムローズ", "(?<!サンダー)ボルトガンダム", "ガンダムシュピーゲル", "ノーベルガンダム",
+    "デビルガンダム", "ライジングガンダム", "マンダラガンダム",
+]
+G_GUNDAM_FEEDS = {"Gundam Kits Collection": True, "Gematsu": False, "PlayStation Blog": False}   # True: read the article too
+# Reviews and fan builds of old kits aren't announcements, unless the title also says there's news
+NOT_NEWS_RE = re.compile(r"\b(?:review|custom|painted|built by|build by|work by|diorama|revisiting)\b", re.I)
+NEWS_RE = re.compile(r"\b(?:release|announce[sd]?|reveal(?:s|ed)?|pre-?orders?|re-?issued?|re-?releases?|p-bandai|line-?up)\b", re.I)
 # Feeds that only post titles their filter file lets through (rules explained in the file)
 FILTERS = {"Gematsu": HERE / "gaming_news_filter.txt", "PlayStation Blog": HERE / "gaming_news_filter.txt"}
 FILTER_SECTIONS = ("never", "my games", "always", "big games", "big news")
@@ -146,7 +162,7 @@ def parse_feed(raw):
             "link": text(it, "link"),
             "date": parse_date(text(it, "pubDate")),
             "summary": clean(text(it, "description") or body),
-            "text": clean(body + " " + text(it, "description"), 6000),
+            "text": clean(body + " " + text(it, "description"), 40000),
             "image": find_image(it, body),
         })
     for it in root.iter("{%s}entry" % NS["atom"]):  # Atom
@@ -160,7 +176,7 @@ def parse_feed(raw):
             "link": link.get("href", "") if link is not None else "",
             "date": parse_date(text(it, "atom:published") or text(it, "atom:updated")),
             "summary": clean(text(it, "atom:summary") or body),
-            "text": clean(body + " " + text(it, "atom:summary"), 6000),
+            "text": clean(body + " " + text(it, "atom:summary"), 40000),
             "image": find_image(it, body),
         })
     return [i for i in items if i["id"] and i["title"]]
@@ -171,6 +187,20 @@ def plain(s):
     s = html.unescape(s).replace("\u2019", "'").replace("\u2018", "'").replace("\u2013", "-")
     s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
     return re.sub(r"\s+", " ", s).strip().lower()
+
+
+G_GUNDAM_RE = re.compile("|".join(map(plain, G_GUNDAM)))
+
+
+def g_gundam(name, item):
+    """The G Gundam name this news is about ("god gundam"), or None."""
+    title = html.unescape(item["title"])
+    if name not in G_GUNDAM_FEEDS or (NOT_NEWS_RE.search(title) and not NEWS_RE.search(title)):
+        return None
+    m = G_GUNDAM_RE.search(plain(title))
+    if not m and G_GUNDAM_FEEDS[name]:
+        m = G_GUNDAM_RE.search(plain(item.get("text", "")))
+    return m.group(0) if m else None
 
 
 def load_filter(path):
@@ -257,6 +287,14 @@ def post(webhook, name, color, item, thread=None):
         log("WOULD POST:", name, "|", embed["title"], "|", item["link"], "| thread:" if thread else "", thread["name"] if thread else "")
         return
     payload = {"username": name[:80], "embeds": [embed], "allowed_mentions": {"parse": []}}
+    match = g_gundam(name, item)
+    if match:
+        tim = env("TIM_DISCORD_ID").strip()
+        ping = tim.isdigit()
+        payload["content"] = (f"<@{tim}> " if ping else "") + f"🥊 **G Gundam news!** ({match.title()})"
+        if ping:
+            payload["allowed_mentions"] = {"users": [tim]}
+        log(f"RSS: {name}: G Gundam news ({match}), " + ("pinging Tim" if ping else "TIM_DISCORD_ID not set, no ping"))
     if thread:
         thread_post(webhook, payload, thread)
     else:
@@ -297,7 +335,7 @@ def main():
             recent = [x for x in state.get(RECENT_KEY, []) if now - datetime.fromisoformat(x["at"]) <= RECENT_FOR]
             state[RECENT_KEY] = recent
         if rules:   # dropped ones leave fresh, so they are remembered below like stale ones
-            keep = [i for i in fresh if worth_posting(i["title"], rules)
+            keep = [i for i in fresh if (worth_posting(i["title"], rules) or g_gundam(name, i))
                     and not any(x["feed"] != name and same_story(x["title"], i["title"]) for x in recent)]
             for i in fresh:
                 if i not in keep:

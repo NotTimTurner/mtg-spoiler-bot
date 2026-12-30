@@ -8,7 +8,7 @@ from datetime import timedelta
 from zoneinfo import ZoneInfo
 
 import scenarios
-from harness import NOW, Resp, http_error, import_bot, run_bot, serve
+from harness import NOW, Resp, fixture, http_error, import_bot, run_bot, serve
 
 
 def run(name, dry=False, files=None, delete=None, **discord_opts):
@@ -419,6 +419,38 @@ class News(unittest.TestCase):
         plain = kits["HG Test Gundam revealed"]
         self.assertNotIn("author", plain)
         self.assertEqual(plain["description"], "New HG kit.")
+
+    def test_g_gundam_names(self):
+        rss = import_bot("rss_bot")
+        hit = lambda title, text="", feed="Gundam Kits Collection": rss.g_gundam(feed, {"title": title, "text": text})
+        for title in ("P-Bandai: HGFC 1/144 Gundam Spiegel - Release Info", "1/144 G Gundam Models are getting Reissued",
+                      "RG 1/144 God Gundam announced", "MG 1/100 SHINING GUNDAM - Release Info", "HGFC Master Gundam & Fuunsaiki",
+                      "HG Gundam Maxter re-release", "HG Burning Gundam revealed", "Mobile Fighter G-Gundam Blu-ray",
+                      "HGFC 1/144 ゴッドガンダム", "機動武闘伝Gガンダム", "P-Bandai: God Gundam [Custom Color] - Release Info"):
+            self.assertTrue(hit(title), title)
+        for title in ("HG Gundam Aerial - Release Info", "RG Gundam Ver. 2.0", "HG 1/144 Build Burning Gundam",
+                      "HGBF Try Burning Gundam", "HG Kamiki Burning Gundam", "HG Full Armor Gundam [Thunderbolt Ver.]",
+                      "Gundam Thunderbolt Gundam", "SD Gundam G Generation Eternal", "HGガンダム", "サンダーボルトガンダム",
+                      "HG Rising Freedom Gundam", "Master Grade Gundam Ver. Ka", "MG God Gundam - Custom Build",
+                      "REVIEW: RG God Gundam"):
+            self.assertFalse(hit(title), title)
+        self.assertEqual(hit("GunPla Lineup May 2027", "HG Zaku, HG Gundam Rose [Re-release]"), "gundam rose")
+        self.assertFalse(hit("Some shooter announced", "also G Gundam", "Gematsu"))      # game sites: title only
+        self.assertFalse(hit("G Gundam card deck", feed="MTG Rocks"))
+
+    def test_g_gundam_news_pings_tim_only(self):
+        feed = fixture("atom_gunpla.xml").replace(b"HG Test Gundam revealed", b"HG God Gundam revealed")
+        for tim, start, allowed in (("4242", "<@4242> ", {"users": ["4242"]}), ("", "\U0001f94a", {"parse": []})):
+            sc = scenarios.rss()
+            sc["env"]["TIM_DISCORD_ID"] = tim
+            sc["routes"].insert(0, ("gundamkitscollection.com", lambda req: Resp(feed, "application/xml")))
+            r = run_bot(sc["script"], sc["routes"], sc["env"], sc["files"])
+            kits = {c.json["embeds"][0]["title"]: c.json for c in r.posts if c.json["username"] == "Gundam Kits Collection"}
+            self.assertTrue(kits["HG God Gundam revealed"]["content"].startswith(start))
+            self.assertEqual(kits["HG God Gundam revealed"]["allowed_mentions"], allowed)
+            other = kits["P-Bandai: HG Test Gundam [Clear Color] - Release Info"]
+            self.assertNotIn("content", other)
+            self.assertEqual(other["allowed_mentions"], {"parse": []})
 
     def test_deleted_thread_starts_a_new_one(self):
         r = run("rss", thread_gone=True)
