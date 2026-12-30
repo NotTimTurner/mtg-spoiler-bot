@@ -41,6 +41,22 @@ class WeekClose(unittest.TestCase):
         self.assertEqual(self.settle(state, lifts, "2027-01-20"), 5)               # a good read: perfect week, no -$3
         self.assertFalse(state.get("busts"))
 
+    def test_stays_open_until_monday_noon(self):
+        self.stats = {k: {x: y for x, y in v.items() if x != "workout"} for k, v in self.stats.items()}
+        lifts = {f"2027-01-{d}": {"steps": 11000, "exercises": [["WEIGHTS", 40]]} for d in (11, 13)}
+        late = {**lifts, "2027-01-17": {"steps": 11000, "exercises": [["WEIGHTS", 40]]}}
+        closes = lambda state, fit, now: (self.gb.settle(state, self.stats, now.date(), fit, None, now),
+                                          state["ledger"].get("week:2027-01-11", {}).get("amount"))[1]
+        at = lambda d, h, m=0: datetime(2027, 1, d, h, m, tzinfo=self.gb.ET)
+        state = {"xp": 0, "ledger": {}, "days": {}}
+        self.assertIsNone(closes(state, lifts, at(18, 0, 10)))
+        self.assertIsNone(closes(state, lifts, at(18, 11, 59)))
+        self.assertIn("day:2027-01-17", state["ledger"])              # the days themselves are scored as before
+        synced = closes(state, late, at(18, 12))                      # Sunday's lift synced on Monday morning
+        missed = closes({"xp": 0, "ledger": {}, "days": {}}, lifts, at(18, 12))
+        self.assertGreater(synced, missed)
+        self.assertEqual(closes(state, lifts, at(19, 9)), synced)     # closed once, never again
+
     def test_doesnt_wait_for_good(self):
         state = {"xp": 0, "ledger": {}, "days": {}}
         self.assertIsNone(self.settle(state, {}, "2027-01-24", "2027-01-15"))
@@ -130,6 +146,11 @@ class QuestLog(unittest.TestCase):
             self.assertEqual([b["won"] for b in state.get("bossLog", [])], [] if won is None else [won])
             self.assertEqual(state["boss"]["week"], "2027-01-18")
             self.assertEqual(len(state["bossOpen"]), 1 if won is None else 0)
+        short = {"boss": {"week": "2027-01-11", "key": "fat"}, "xp": 0}
+        lost = {f"2027-01-{d}": BAD for d in range(11, 18)}
+        for now, log in (("2027-01-18T11:50:00", []), ("2027-01-18T12:10:00", [False])):
+            _, state = self.game(now, lost, dict(short))
+            self.assertEqual([b["won"] for b in state.get("bossLog", [])], log)
         _, state = self.game("2027-01-18T09:00:00", dict(week, **{"2027-01-17": GOOD}),
                              {"boss": {"week": "2027-01-18", "key": "cal"}, "bossOpen": [{"week": "2027-01-11", "key": "fat"}]})
         self.assertEqual(state["bossLog"], [{"week": "2027-01-11", "key": "fat", "won": True}])   # Sunday logged on Monday morning

@@ -415,6 +415,9 @@ def mailbox_fresh():
     return MAILBOX_INFO["synced"] if MAILBOX_INFO["found"] else None
 
 
+WEEK_CLOSE_HOUR = 12   # last week's payday waits until Monday noon ET (Tim, Dec 29, 2026)
+
+
 def settle_day(today, now, fresh):
     """`today` for settling: while the database copy is stale (PC off), days missing data wait instead of failing."""
     if fresh is None or now - fresh <= MAILBOX_STALE:
@@ -1182,11 +1185,18 @@ def fmt(x):
     return ("+" if x > 0 else ("−" if x < 0 else "")) + f"${abs(x):g}"
 
 
-def settle(state, stats, today, fit=None, fit_gap=None):
+def week_open(sun, now):
+    """Is the week ending on `sun` still open? It closes Monday at WEEK_CLOSE_HOUR, so a Sunday lift that syncs
+    Monday morning still counts."""
+    return now.replace(tzinfo=None) < datetime(sun.year, sun.month, sun.day, WEEK_CLOSE_HOUR) + timedelta(days=1)
+
+
+def settle(state, stats, today, fit=None, fit_gap=None, now=None):
     fit = fit or {}
     """Recompute every finished day's dollars (idempotent), close finished weeks, pay level-ups.
     fit_gap = the first day (iso) of a Fitbit outage that's still going on. A closed week is never scored again, so a
     week that ran into the outage waits for a good read, for at most a week.
+    now = the time (ET), which keeps last week open until Monday noon (see week_open).
     Returns a list of (kind, payload) messages for anything new or changed."""
     led = state.setdefault("ledger", {})
     msgs = []
@@ -1210,11 +1220,13 @@ def settle(state, stats, today, fit=None, fit_gap=None):
                 led["day:" + k] = {"amount": amt, "date": k, "note": "missions"}
                 msgs.append(("day", (d, items, amt, old["amount"] if old else None)))
         d += timedelta(days=1)
-    # week close: Monday payday once Sunday is logged (Tuesday at the latest)
+    # week close: Monday payday, from noon, once Sunday is logged (Tuesday at the latest)
     w = start
     while w + timedelta(days=6) <= today - timedelta(days=1):
         sun = w + timedelta(days=6)
         wk = w.isoformat()
+        if now and "week:" + wk not in led and week_open(sun, now):
+            break
         if fit_gap and "week:" + wk not in led and sun.isoformat() >= fit_gap and today < sun + timedelta(days=8):
             break
         if "week:" + wk not in led and (sun.isoformat() in stats or sun <= today - timedelta(days=2)):
@@ -2240,12 +2252,14 @@ def main():
         if fit_wait or not (sun.isoformat() in state["days"] or today >= sun + timedelta(days=2)):
             continue
         got, need = boss_progress(state, date.fromisoformat(old["week"]), old["key"])
+        if got < need and week_open(sun, now):   # a late sync can still win it
+            continue
         state.setdefault("bossLog", []).append({"week": old["week"], "key": old["key"], "won": got >= need})
         if got >= need:
             state["xp"] += 100
         state["bossOpen"].remove(old)
 
-    msgs = [] if fit_wait else settle(state, weights, settle_day(today, now, mailbox_fresh()), fit, fit_gap)
+    msgs = [] if fit_wait else settle(state, weights, settle_day(today, now, mailbox_fresh()), fit, fit_gap, now)
     notes = apply_moves(state, moves, today)
     try:  # hobby quests (XP only); never allowed to break the game
         if not os.environ.get("GAME_TEST_STATS"):
