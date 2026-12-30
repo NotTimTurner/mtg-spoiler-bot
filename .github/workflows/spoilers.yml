@@ -81,6 +81,7 @@ jobs:
           MTG_NEWS_WEBHOOK_URL: ${{ secrets.MTG_NEWS_WEBHOOK_URL }}
           FF14_NEWS_WEBHOOK_URL: ${{ secrets.FF14_NEWS_WEBHOOK_URL }}
           DEALS_DISCORD_WEBHOOK_URL: ${{ secrets.DEALS_DISCORD_WEBHOOK_URL }}
+          TIM_DISCORD_ID: ${{ secrets.TIM_DISCORD_ID }}   # optional; G Gundam news @mentions Tim
         run: python3 rss_bot.py
 
       - name: Install Python packages (once for game, hub and saving)
