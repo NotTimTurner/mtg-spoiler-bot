@@ -602,7 +602,8 @@
   "urn:uuid:1dfb5908-bb57-41d2-b3b3-ce3f6d1cc07b",
   "urn:uuid:9647386d-e875-4c2f-a2e2-70e4d54e325f",
   "urn:uuid:db6fe0f8-84c5-414f-a4a3-af973e486f9d",
-  "urn:uuid:4dbd52f6-afa8-48f4-9c52-e8f7a1212498"
+  "urn:uuid:4dbd52f6-afa8-48f4-9c52-e8f7a1212498",
+  "urn:uuid:8745344d-61c6-4e87-bb01-199ada8c5e1d"
  ],
  "FFXIV Lodestone": [
   "tag:na.finalfantasyxiv.com,2023-04-01:/lodestone/lodestone/topics/detail/ee0cb14d661f45ee70f9ef511246a7a8323189b1",
@@ -695,7 +696,13 @@
   "https://blog.cardkingdom.com/?p=50426",
   "https://blog.cardkingdom.com/?p=50502"
  ],
- "recent:gaming": [],
+ "recent:gaming": [
+  {
+   "feed": "PlayStation Blog",
+   "title": "PlayStation Plus Monthly Games for January: Ghost of Y\u014dtei Legends, Kena: Bridge of Spirits, Party Animals, Tails of Iron 2: Whiskers of Winter",
+   "at": "2026-12-30T16:45:30.309258+00:00"
+  }
+ ],
  "Slickdeals: play booster box": [
   "thread-20399439",
   "thread-20310288",
