@@ -26,6 +26,7 @@ class WeekClose(unittest.TestCase):
     def setUp(self):
         self.gb = import_bot("game_bot")
         self.gb.MONEY_START = "2027-01-11"
+        self.gb.EXERCISE_BREAKS[:] = []   # a normal week
         self.stats = {f"2027-01-{d}": dict(GOOD, cook_extra=True, meal_prep=True, activity=True) for d in range(11, 18)}
 
     def settle(self, state, fit, day, gap=None):

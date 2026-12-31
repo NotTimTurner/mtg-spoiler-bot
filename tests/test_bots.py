@@ -834,7 +834,7 @@ class ExerciseBreak(unittest.TestCase):
     def close(self, stats, until=(2027, 1, 20), fit=None):
         from datetime import date, timedelta
         gb = import_bot("game_bot")
-        self.assertIn(("2026-12-28", "2027-01-10"), gb.EXERCISE_BREAKS)
+        gb.EXERCISE_BREAKS[:] = [("2026-12-28", "2027-01-10")]   # these tests use a break that ends Jan 10
         gb.MONEY_START = "2027-01-04"
         state = {"xp": 0, "days": {}, "ledger": {"week:pre": {"amount": 100, "date": "2027-01-03"}}, "busts": []}
         msgs, d = [], date(2027, 1, 5)
@@ -873,6 +873,7 @@ class ExerciseBreak(unittest.TestCase):
     def test_streaks(self):
         from datetime import date
         gb = import_bot("game_bot")
+        gb.EXERCISE_BREAKS[:] = [("2026-12-28", "2027-01-10")]   # these tests use a break that ends Jan 10
         good = {"logged": True, "steps": True}
         state = {"days": {"2026-12-23": {"hits": good}, "2027-01-05": {"hits": good}, "2027-01-11": {"hits": good},
                           **{f"2027-01-{i:02d}": {"hits": {"logged": True, "steps": False}} for i in (4, 6, 8, 9, 10)}}}
@@ -904,14 +905,28 @@ class ExerciseBreak(unittest.TestCase):
     def test_no_lift_boss(self):
         from datetime import date
         gb = import_bot("game_bot")
+        gb.EXERCISE_BREAKS[:] = [("2026-12-28", "2027-01-10")]   # these tests use a break that ends Jan 10
         for monday, days, boss in ((date(2027, 1, 11), range(4, 11), False), (date(2027, 1, 18), range(11, 18), True)):
             state = {"days": {f"2027-01-{i:02d}": {"hits": {"lift": False, "cal": True}} for i in days}}
             self.assertEqual(gb.pick_boss(state, monday) == "lift", boss)
 
+    def test_break_runs_through_jan_17(self):
+        gb = import_bot("game_bot")
+        self.assertTrue(all(gb.on_break(f"2027-01-{i:02d}") for i in range(4, 18)))
+        self.assertIsNone(gb.on_break("2027-01-18"))
+        gb.MONEY_START = "2027-01-11"
+        week = {f"2027-01-{i}": {**self.FOOD, "cook_extra": True, "meal_prep": True} for i in range(11, 18)}
+        state = {"xp": 0, "days": {}, "ledger": {}, "busts": []}
+        gb.settle(state, week, gb.date(2027, 1, 22), None)
+        amounts = {k: e["amount"] for k, e in state["ledger"].items()}
+        self.assertEqual([amounts[f"day:2027-01-{i}"] for i in range(11, 18)], [4, 4, 5, 4, 4, 4, 7])   # food only, nothing charged
+        self.assertEqual(amounts["week:2027-01-11"], 5)                                                 # no lift charge, perfect week kept
+        self.assertEqual(amounts["day:2027-01-19"], -5)                                                 # normal rules are back
+
     def test_no_exercise_nudges(self):
         sc = scenarios.game()
         words = ("Lift A", "Lift B", "Lift C", "walk", "🚲", "pedal", "10k steps", "Couldn't read your Fitbit")
-        for day, hhmm in ((4, "12:10"), (4, "17:30"), (5, "17:30"), (6, "17:30"), (7, "17:30"), (8, "17:30"), (9, "09:10"), (9, "17:30"), (10, "17:30"), (10, "21:10")):
+        for day, hhmm in ((4, "12:10"), (4, "17:30"), (5, "17:30"), (6, "17:30"), (7, "17:30"), (8, "17:30"), (9, "09:10"), (9, "17:30"), (10, "17:30"), (10, "21:10"), (12, "17:30"), (17, "17:30")):
             with self.subTest(day=day, at=hhmm):
                 env = {**sc["env"], "GAME_TEST_NOW": f"2027-01-{day:02d}T{hhmm}:00", "GAME_TEST_FIT": "{}", "GAME_TEST_STATS": json.dumps({"2027-01-04": self.FOOD})}
                 r = run_bot(sc["script"], sc["routes"], env, sc["files"])
@@ -926,8 +941,8 @@ class ExerciseBreak(unittest.TestCase):
                 self.assertEqual(len(said), 0 if hhmm == "17:30" and day != 6 else 1, said)
                 state = r.state("game_state.json")
                 self.assertEqual(state["board"]["pedalMin"], 0)
-                self.assertIn(["2026-12-28", "2027-01-10"], state["board"]["breaks"])
-                self.assertEqual(state["todayLine"]["workout"], "Exercise break, back on Mon Jan 11")
+                self.assertIn(["2026-12-28", "2027-01-17"], state["board"]["breaks"])
+                self.assertEqual(state["todayLine"]["workout"], "Exercise break, back on Mon Jan 18")
 
 
 class Dec27Rules(unittest.TestCase):
@@ -968,6 +983,7 @@ class Dec27Rules(unittest.TestCase):
     def comeback(self, stats, today, start="2027-01-11"):
         from datetime import date
         gb = import_bot("game_bot")
+        gb.EXERCISE_BREAKS[:] = [("2026-12-28", "2027-01-10")]   # these tests use a break that ends Jan 10
         gb.MONEY_START = start
         state = {"xp": 0, "days": {}, "ledger": {"week:pre": {"amount": 500, "date": "2027-01-10"}}, "busts": []}
         msgs = gb.settle(state, stats, date.fromisoformat(today), {})
@@ -1071,8 +1087,8 @@ class Dec27Rules(unittest.TestCase):
         sun = gb.tonight_line(date(2027, 1, 10), self.GOOD, {"steps": 300}, {"busts": []}, {}, {})
         self.assertIn("Still open tonight: meal prep. Worth **+$3** done, **−$3** if missed", sun)
         sc = scenarios.game()
-        env = {**sc["env"], "GAME_TEST_NOW": "2027-01-12T21:10:00", "GAME_TEST_FIT": json.dumps({"2027-01-12": {"steps": 6400}}),
-               "GAME_TEST_STATS": json.dumps({"2027-01-12": {"cal": 1500, "budget": 1848, "protein": 92, "fat": 30}})}
+        env = {**sc["env"], "GAME_TEST_NOW": "2027-01-19T21:10:00", "GAME_TEST_FIT": json.dumps({"2027-01-19": {"steps": 6400}}),
+               "GAME_TEST_STATS": json.dumps({"2027-01-19": {"cal": 1500, "budget": 1848, "protein": 92, "fat": 30}})}
         r = run_bot(sc["script"], sc["routes"], env, sc["files"])
         said = [c.json["content"] for c in r.posts if str(c.json.get("content", "")).startswith("📟")]
         self.assertEqual(len(said), 1)

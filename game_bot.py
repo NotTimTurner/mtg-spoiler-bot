@@ -870,7 +870,7 @@ PAUSES = [("2026-12-24", "2027-01-03")]
 # a missed exercise mission (steps, Saturday walk) is left out instead of charged, there are no exercise reminders or
 # exercise quests, and a miss doesn't break an exercise streak. Each day covers one missing lift and none of it costs the
 # perfect-week bonus. Exercise that does get done still pays. Like PAUSES, an old break has to stay in this list.
-EXERCISE_BREAKS = [("2026-12-28", "2027-01-10")]
+EXERCISE_BREAKS = [("2026-12-28", "2027-01-17")]
 EXERCISE_KEYS = ("steps", "lift", "pedal")   # state["days"] hits
 EXERCISE_FACTS = ("steps", "lift", "pedal", "active_min")   # ach_facts fields
 EXERCISE_WORDS = re.compile(   # a surprise quest that asks for exercise, by its title and note
