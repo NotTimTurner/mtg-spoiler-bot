@@ -24,6 +24,27 @@
   "Z1HzF5zswlo",
   "3uHV4NcbSts",
   "C_oI5EFeCVI",
-  "s7YSP1x_-G8"
- ]
+  "s7YSP1x_-G8",
+  "jrqiFFReAts"
+ ],
+ "lore": [
+  {
+   "id": "jrqiFFReAts",
+   "title": "Magic Origins Story Explained (Full) | MTG Lore TL;DR"
+  }
+ ],
+ "cards": {
+  "lore1": {
+   "id": "1588602897833394353",
+   "payload": {
+    "embeds": [
+     {
+      "title": "\ud83d\udcd6 MTG Lore TL;DR: watch in this order",
+      "description": "1. [Magic Origins Story Explained (Full)](https://youtu.be/jrqiFFReAts)",
+      "color": 4157365
+     }
+    ]
+   }
+  }
+ }
 }
