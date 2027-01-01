@@ -25,7 +25,8 @@
   "3uHV4NcbSts",
   "C_oI5EFeCVI",
   "s7YSP1x_-G8",
-  "jrqiFFReAts"
+  "jrqiFFReAts",
+  "hWZxzHY93Z0"
  ],
  "lore": [
   {
@@ -45,6 +46,54 @@
      }
     ]
    }
+  },
+  "score": {
+   "id": "1588693473844928715",
+   "payload": {
+    "embeds": [
+     {
+      "title": "\ud83d\udce6 Pack a Day scoreboard",
+      "color": 16088064,
+      "fields": [
+       {
+        "name": "Packs opened",
+        "value": "1",
+        "inline": true
+       },
+       {
+        "name": "Spent",
+        "value": "$3.18",
+        "inline": true
+       },
+       {
+        "name": "Pulled",
+        "value": "$17.36",
+        "inline": true
+       },
+       {
+        "name": "Overall",
+        "value": "Up $14.18",
+        "inline": true
+       },
+       {
+        "name": "Best pull",
+        "value": "Mj\u00f6lnir, Hammer of Thor ($15.68, pack 1)",
+        "inline": true
+       },
+       {
+        "name": "Boxes",
+        "value": "**Marvel**: pack 1 of 30, $17.36 back of $95.39"
+       }
+      ],
+      "footer": {
+       "text": "Prices are from when each pack was opened. Cards under $0.25 don't count."
+      }
+     }
+    ]
+   }
   }
+ },
+ "packs": {
+  "1": "hWZxzHY93Z0"
  }
 }
